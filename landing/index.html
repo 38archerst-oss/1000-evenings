@@ -19,10 +19,11 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to main content</a>
 
 <div class="container">
   <nav class="nav" aria-label="Main">
-    <a class="wordmark" href="/">
+    <a class="wordmark" href="/" translate="no">
       <img src="assets/symbol.svg" alt="" width="32" height="32">
       1000 Evenings
     </a>
@@ -35,7 +36,7 @@
       <p class="lead">Snap your meals, see what your sugar does, keep your food.</p>
       <form class="quick" id="quick-form" novalidate>
         <label class="visually-hidden" for="quick-email">Email address</label>
-        <input id="quick-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+        <input id="quick-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="name@example.com" required>
         <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn" type="submit">Join the waitlist</button>
         <p class="status" id="quick-status" role="status" aria-live="polite"></p>
@@ -75,7 +76,7 @@
   </header>
 </div>
 
-<main class="container">
+<main class="container" id="main">
 
   <section class="sec" aria-labelledby="how">
     <div class="sec-head"><h2 id="how">Three things, every day</h2></div>
@@ -158,8 +159,8 @@
     </div>
     <form id="join-form" novalidate>
       <div class="pair">
-        <div class="field"><label for="first-name">First name</label><input id="first-name" name="first_name" type="text" autocomplete="given-name" maxlength="60"></div>
-        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="first-name">First name</label><input id="first-name" name="first_name" type="text" autocomplete="given-name" enterkeyhint="next" maxlength="60"></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="name@example.com" required></div>
       </div>
       <div class="pair">
         <div class="field">
@@ -173,10 +174,11 @@
             <option value="curious">I’m just curious</option>
           </select>
         </div>
-        <div class="field"><label for="cuisine">The food you cook most</label><input id="cuisine" name="cuisine" type="text" maxlength="60" placeholder="e.g. Sri Lankan, Gujarati"></div>
+        <div class="field"><label for="cuisine">The food you cook most</label><input id="cuisine" name="cuisine" type="text" autocomplete="off" maxlength="60" placeholder="e.g. Sri Lankan, Gujarati…"></div>
       </div>
       <label class="check"><input id="vegetarian" name="vegetarian" type="checkbox"> I eat vegetarian most of the time</label>
-      <label class="check"><input id="consent" name="consent" type="checkbox" required> Email me about early access. I can unsubscribe any time. <a href="privacy.html">Privacy</a></label>
+      <label class="check"><input id="consent" name="consent" type="checkbox" required> Email me about early access. I can unsubscribe any time.</label>
+      <p class="small">We keep your details in Australia and never sell them. <a href="privacy.html">Read the privacy note</a>.</p>
       <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><button class="btn" type="submit">Join the waitlist</button></div>
       <p class="status" id="join-status" role="status" aria-live="polite"></p>
@@ -190,15 +192,15 @@
       <details><summary>Do I need a CGM?</summary><p>No. A finger-prick meter works well: the app reminds you to check two hours after a meal. If you already wear a CGM, it can use those readings too.</p></details>
       <details><summary>When does it launch?</summary><p>We’re testing with a small group in early 2027 and plan to open in Australia later in 2027, on iPhone and Android. Waitlist members hear first.</p></details>
       <details><summary>What will it cost?</summary><p>There will be a free version. Plus, with unlimited meal photos and the coach, is planned at A$12.99 a month or A$99 a year.</p></details>
-      <details><summary>What happens to my data?</summary><p>Your waitlist details are stored in Australia and used only to tell you about early access. We never sell them. Ask us to delete them any time at info@1000evenings.com.</p></details>
+      <details><summary>What happens to my data?</summary><p>Your waitlist details are stored in Australia and used only to tell you about early access. We never sell them. Ask us to delete them any time at <a href="mailto:info@1000evenings.com">info@1000evenings.com</a>.</p></details>
     </div>
   </section>
 
 </main>
 
 <footer class="container foot">
-  <span class="wordmark"><img src="assets/symbol.svg" alt="" width="32" height="32"> 1000 Evenings</span>
-  <p>Questions: info@1000evenings.com. <a href="privacy.html">Privacy</a>. © 2026 1000 Autumns Pty Ltd.</p>
+  <span class="wordmark" translate="no"><img src="assets/symbol.svg" alt="" width="32" height="32" loading="lazy"> 1000 Evenings</span>
+  <p>Questions: <a href="mailto:info@1000evenings.com">info@1000evenings.com</a>. <a href="privacy.html">Privacy</a>. © 2026 1000 Autumns Pty Ltd.</p>
 </footer>
 
 <script src="app.js" defer></script>
