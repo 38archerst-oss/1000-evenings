@@ -1,0 +1,558 @@
+<title>1000 Evenings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap">
+<style>
+/* Hallmark · shape: Long Document (a business plan read in full) · genre: atmospheric · theme: Refract (deal 1/3, seed 1000-summers-business-plan-6da2·7b079c7b·2026-12-20·r0) · job: read the plan and give feedback · draw: manual (long document)
+ * hero: Stage, head left, the product in the light right · nav: wordmark and one action · footer: wordmark over a short note · imagery: the product built, in slots · signature: the after-lunch glucose screen lying in moving pool light · refract: water, dusk colourway (custom tokens for 1000 Evenings)
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (range), the document is long, so sections alternate rows, tables and the screen grid instead of repeating one block */
+/* waive 58, 77: a business plan for reviewers is a long document; word count per screen is deliberate */
+/* waive F4: .p-btn is a button drawn inside the app mock-ups, not a page control */
+/* waive 69: the A$99 price recurs because the table, model and questions each need it */
+/* waive section-count: 12 sections, the plan's own outline */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem;
+  --text-display: clamp(2.5rem, 4.4vw + 1rem, 4.75rem); --text-section: clamp(1.9rem, 2vw + 1rem, 2.9rem); --text-title: clamp(1.2rem, 0.6vw + 0.95rem, 1.5rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.35rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-short: 220ms;
+  --container: 1200px; --measure: 720px; --gutter: 56px; --gap-columns: 28px; --section-gap: 112px;
+  --color-paper: oklch(97.6% 0.008 60); --color-paper-2: oklch(95.6% 0.01 60); --color-paper-3: oklch(92.8% 0.012 60);
+  --color-ink: oklch(24% 0.045 280); --color-ink-2: oklch(37% 0.04 280); --color-muted: oklch(51% 0.03 280);
+  --color-rule: oklch(89% 0.012 60); --color-rule-2: oklch(93% 0.01 60);
+  --color-accent: oklch(45% 0.12 280); --color-accent-hi: oklch(39% 0.12 282); --color-accent-ink: oklch(99% 0.004 60); --color-accent-soft: oklch(94% 0.025 285); --color-focus: oklch(52% 0.15 280);
+  --color-shade: oklch(80% 0.07 45); --color-shade-2: oklch(68% 0.08 300); --color-light: oklch(99.5% 0.01 80);
+  --spec-1: oklch(78% 0.15 32); --spec-2: oklch(90% 0.15 105); --spec-3: oklch(82% 0.13 175);
+  --color-rise: oklch(58% 0.16 35); --color-good: oklch(50% 0.12 150); --color-caution: oklch(62% 0.13 75);
+  --food-rice: oklch(95% 0.02 90); --food-dal: oklch(78% 0.14 80); --food-greens: oklch(58% 0.1 135); --food-chilli: oklch(58% 0.16 35);
+  --edge-btn: inset 0 1px 0 oklch(100% 0 0 / 0.25); --color-caution-ink: oklch(45% 0.1 70);
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.9), inset 0 0 0 1px oklch(100% 0 0 / 0.55);
+  --shadow-card: 18px 28px 48px -26px oklch(45% 0.08 290 / 0.35), 2px 3px 6px -2px oklch(35% 0.05 280 / 0.12);
+  --shadow-cast: 28px 40px 70px -30px oklch(55% 0.1 40 / 0.45);
+  --font-display: "Funnel Display", ui-sans-serif, system-ui, sans-serif; --font-body: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 22px; --radius-inner: 12px; --radius-pill: 999px;
+  --tracking-display: -0.032em; --display-weight: 400;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-accent-soft); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+a { color: var(--color-accent); text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+a:hover { color: var(--color-accent-hi); }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--color-ink); }
+h1 { font-size: var(--text-display); max-width: 13ch; }
+h2 { font-size: var(--text-section); max-width: 24ch; }
+h3 { font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.015em; }
+p { margin: 0; text-wrap: pretty; color: var(--color-ink-2); max-width: 65ch; }
+ul, ol { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--space-xs); color: var(--color-ink-2); max-width: 68ch; }
+li::marker { color: var(--color-muted); }
+b, strong { color: var(--color-ink); font-weight: 500; }
+svg { display: block; }
+figure { margin: 0; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.lead { font-size: var(--text-lead); line-height: 1.45; color: var(--color-muted); max-width: 46ch; }
+.small { font-size: var(--text-sm); color: var(--color-muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* nav */
+.nav { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding-block: var(--space-lg); }
+.wordmark { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.02em; color: var(--color-ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.wordmark svg { width: 22px; height: 22px; }
+
+/* buttons */
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font: 500 var(--text-md)/1 var(--font-body); text-decoration: none; box-shadow: var(--edge-btn), var(--shadow-card); transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-accent-hi); color: var(--color-accent-ink); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn--clear { background: color-mix(in oklab, var(--color-light) 82%, transparent); color: var(--color-ink); box-shadow: var(--edge-light), var(--shadow-card); }
+.btn--clear:hover { background: var(--color-light); color: var(--color-ink); }
+.btn--small { min-height: 40px; padding: 0 var(--space-md); font-size: var(--text-sm); }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: center; padding-block: var(--space-lg) var(--space-3xl); }
+.hero-copy { display: grid; gap: var(--space-lg); align-content: center; }
+.hero-note { font-size: var(--text-sm); color: var(--color-muted); }
+.pool { position: relative; border-radius: var(--radius-card); overflow: hidden; background: var(--color-shade); min-height: 560px; display: grid; place-items: center; padding: var(--space-xl) var(--space-lg); }
+.pool canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pool .panel { position: relative; width: min(100%, 360px); box-shadow: var(--edge-light), var(--shadow-cast); }
+
+/* clear panels (the app screens) */
+.panel { background: color-mix(in oklab, var(--color-light) 86%, transparent); border-radius: var(--radius-card); box-shadow: var(--edge-light), var(--shadow-card); padding: var(--space-md); display: grid; gap: var(--space-sm); align-content: start; font-size: 0.82rem; line-height: 1.4; color: var(--color-ink-2); }
+.p-head { display: grid; gap: var(--space-3xs); }
+.p-title { font-family: var(--font-display); font-size: 1.2rem; color: var(--color-ink); letter-spacing: -0.015em; line-height: 1.15; }
+.p-sub { font-size: 0.74rem; color: var(--color-muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-xs); }
+.tile { background: var(--color-paper-2); border-radius: var(--radius-inner); padding: var(--space-xs) var(--space-sm); display: grid; gap: 1px; min-width: 0; }
+.tile .k { font-size: 0.72rem; color: var(--color-muted); }
+.tile .v { font-family: var(--font-display); font-size: 1.35rem; color: var(--color-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .v.up { color: var(--color-rise); }
+.tile .u { font-size: 0.7rem; color: var(--color-muted); }
+.note-box { background: var(--color-accent-soft); border-radius: var(--radius-inner); padding: var(--space-sm); color: var(--color-ink); }
+.check { display: flex; gap: var(--space-xs); align-items: center; padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); }
+.box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--color-accent); flex: none; }
+.box.on { background: var(--color-accent); }
+.p-btn { border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); text-align: center; padding: var(--space-xs); font-weight: 500; }
+.p-btn.line { background: transparent; color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.meter { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 1.5rem; align-items: center; gap: var(--space-xs); }
+.track { height: 6px; border-radius: var(--radius-pill); background: var(--color-rule); overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--color-caution); border-radius: inherit; }
+.bubble { padding: var(--space-xs) var(--space-sm); border-radius: 14px; max-width: 88%; }
+.bubble.ai { background: var(--color-paper-2); justify-self: start; border-bottom-left-radius: 4px; }
+.bubble.me { background: var(--color-accent); color: var(--color-accent-ink); justify-self: end; border-bottom-right-radius: 4px; }
+.field { border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--color-rule); padding: var(--space-xs) var(--space-sm); color: var(--color-muted); }
+.conn { display: flex; justify-content: space-between; gap: var(--space-xs); padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); align-items: center; }
+.conn span:last-child { font-size: 0.72rem; color: var(--color-muted); white-space: nowrap; }
+.conn .on { color: var(--color-good); }
+.conn small { display: block; font-size: 0.7rem; color: var(--color-muted); }
+.chart text { font-family: var(--font-body); }
+
+/* document */
+.doc { display: grid; gap: var(--section-gap); padding-block: var(--space-2xl) var(--section-gap); }
+.sec { display: grid; gap: var(--space-lg); }
+.sec-head { display: grid; gap: var(--space-sm); padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--space-lg); padding-block: var(--space-lg); border-bottom: 1px solid var(--color-rule); }
+.row:first-child { border-top: 1px solid var(--color-rule); }
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-2xl) var(--gap-columns); }
+.shot { display: grid; gap: var(--space-md); align-content: start; }
+.shot [data-slot] { border-radius: var(--radius-card); background: var(--color-paper-2); padding: var(--space-lg); display: grid; }
+.shot figcaption { display: grid; gap: var(--space-2xs); }
+.shot figcaption b { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; letter-spacing: -0.01em; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.95rem; }
+th, td { text-align: left; padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: 1px solid var(--color-rule); vertical-align: top; color: var(--color-ink-2); }
+th { font-weight: 500; color: var(--color-muted); font-size: var(--text-sm); }
+td:first-child { color: var(--color-ink); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
+tr.total td { color: var(--color-ink); font-weight: 500; }
+.status { display: inline-block; font-size: var(--text-xs); font-weight: 500; padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); white-space: nowrap; background: var(--color-paper-3); color: var(--color-ink-2); }
+.status.yes { background: color-mix(in oklab, var(--color-good) 14%, var(--color-paper)); color: var(--color-good); }
+.status.part { background: color-mix(in oklab, var(--color-caution) 18%, var(--color-paper)); color: var(--color-caution-ink); }
+.figure-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--gap-columns); }
+.figure { display: grid; gap: var(--space-2xs); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+.figure .big { font-family: var(--font-display); font-weight: 300; font-size: clamp(2.6rem, 3vw + 1rem, 3.6rem); letter-spacing: -0.03em; line-height: 1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.aside { background: var(--color-paper-2); border-radius: var(--radius-card); padding: var(--space-lg); display: grid; gap: var(--space-xs); max-width: var(--measure); }
+.close { background: var(--color-paper-2); }
+.close-inner { display: grid; gap: var(--space-lg); padding-block: var(--space-3xl); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap: 80px; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .pool { min-height: 460px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+}
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap: 64px; } }
+@page { size: A4; margin: 14mm 0; }
+@media print {
+  :root { --gutter: 14mm; --section-gap: 40px; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .nav .btn, .hero .actions { display: none; }
+  .hero { padding-block: 0 var(--space-xl); }
+  .pool { min-height: 420px; }
+  .doc { padding-block: var(--space-lg); }
+  .sec-head, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .sec-head + *, h3 + .rows { break-before: avoid; page-break-before: avoid; }
+  .sec { display: block; } .sec > * + * { margin-top: var(--space-lg); }
+  .row, .shot, .figure, tr, .aside, .panel { break-inside: avoid; }
+  .tbl { overflow: visible; }
+  table { min-width: 0; }
+  .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
+  .close { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .foot { break-before: avoid; padding-block: var(--space-md); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+</style>
+
+<div class="container">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="#top" id="top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="var(--color-accent)"/><circle cx="12" cy="12" r="10" fill="none" stroke="var(--color-shade-2)" stroke-width="1.5"/></svg>
+      1000 Evenings
+    </a>
+    <a class="btn btn--clear btn--small" href="#feedback">Give feedback</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>Steady sugar, on the food you love.</h1>
+      <p class="lead">A blood sugar app for South Asian and vegetarian families.</p>
+      <div class="actions">
+        <a class="btn" href="#plan">Read the plan</a>
+        <a class="btn btn--clear" href="#app">See the app</a>
+      </div>
+      <p class="hero-note">Business plan draft, December 2026. Screens show example data.</p>
+    </div>
+
+    <div class="pool">
+      <canvas id="light" aria-hidden="true"></canvas>
+      <div class="panel" data-slot="hero-screen" data-alt="1000 Evenings app showing glucose after lunch">
+        <div class="p-head"><span class="p-title">How lunch landed</span><span class="p-sub">Rice, dal and beans curry, eaten at 1:05 pm</span></div>
+        <svg class="chart" viewBox="0 0 300 150" width="100%" role="img" aria-label="Glucose rises from 6.1 to a peak of 9.2 an hour after lunch, then settles to 7.4 at two hours">
+          <rect x="34" y="62" width="262" height="44" fill="var(--color-accent-soft)"/>
+          <g stroke="var(--color-rule)" stroke-width="1"><line x1="34" y1="18" x2="296" y2="18"/><line x1="34" y1="62" x2="296" y2="62"/><line x1="34" y1="106" x2="296" y2="106"/></g>
+          <g fill="var(--color-muted)" font-size="10"><text x="6" y="22">10</text><text x="12" y="66">8</text><text x="12" y="110">6</text><text x="34" y="140">1 pm</text><text x="148" y="140">2 pm</text><text x="262" y="140">3 pm</text></g>
+          <line x1="40" y1="18" x2="40" y2="118" stroke="var(--color-shade-2)" stroke-dasharray="3 3"/>
+          <polyline fill="none" stroke="var(--color-accent)" stroke-width="2.5" stroke-linejoin="round" points="36,108 62,101 88,73 114,46 140,40 166,48 192,64 218,78 244,85 270,89 294,91"/>
+          <circle cx="140" cy="40" r="4" fill="var(--color-rise)"/>
+          <text x="146" y="34" font-size="11" fill="var(--color-ink)">9.2</text>
+        </svg>
+        <div class="tiles">
+          <div class="tile"><span class="k">After 30 min</span><span class="v">+1.6</span></div>
+          <div class="tile"><span class="k">After 1 hr</span><span class="v up">+3.1</span></div>
+          <div class="tile"><span class="k">After 2 hrs</span><span class="v">+1.3</span></div>
+        </div>
+        <div class="note-box">On days you walked after lunch, your peak was about 1.0 lower.</div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<main class="container doc" id="plan">
+
+  <section class="sec">
+    <div class="sec-head"><h2>The plan on one page</h2></div>
+    <div class="rows">
+      <div class="row"><h3>The problem</h3><p>South Asians develop type 2 diabetes earlier and at lower body weights. Diet apps are built around Western food, so nobody tells people what rice, roti, dal, idli or sweets do to <i>their</i> blood sugar. Their readings sit in separate apps that never talk to each other.</p></div>
+      <div class="row"><h3>The product</h3><p>One app that brings together watch stats, CGM or finger-prick readings, and food photos. It matches each meal to what glucose did next. An AI coach who knows all of it keeps people motivated day to day.</p></div>
+      <div class="row"><h3>Who it’s for</h3><p>South Asian adults in Australia with high blood sugar or a family history of it, and vegetarians of any background who eat carb-heavy meals and struggle to get enough protein. Then the UK, NZ and Canada.</p></div>
+      <div class="row"><h3>How it earns</h3><p>A free app, a Plus subscription at A$12.99 a month or A$99 a year, a paid 14-day CGM “Glucose Sprint”, and group programs run with community organisations and employers.</p></div>
+    </div>
+    <div class="aside"><b>What I’d like from you</b><p>Is the problem real for people you know? Would they pay A$99 a year? What would make you trust or distrust it? Who should I talk to first?</p></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Why today’s tools don’t work for these families</h2></div>
+    <ul>
+      <li><b>The food doesn’t fit.</b> Calorie apps have weak data for home-cooked dal, sambol, kottu, thosai, biryani or mithai. Low-carb programs tell people to cut the food their family eats every day.</li>
+      <li><b>The data is scattered.</b> Steps sit in the watch app, glucose in the meter or CGM app, meals nowhere. Nothing links “what I ate” to “what my sugar did”.</li>
+      <li><b>CGMs are expensive.</b> In Australia the government subsidy covers type 1 diabetes only. People with type 2 pay about A$200 a month, so most will use a finger-prick meter. The app has to work well with one.</li>
+      <li><b>Vegetarians lose muscle.</b> When people eat less, low protein means they lose muscle along with fat, and that makes blood sugar harder to manage over time.</li>
+      <li><b>Motivation fades.</b> Health apps keep only about 3% of users after 30 days. Logging alone doesn’t keep people going. Feedback and encouragement do.</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="app">
+    <div class="sec-head"><h2>What 1000 Evenings looks like</h2><p>Concept screens for a made-up user, Priya, 46, vegetarian, in Sydney. All numbers are example data.</p></div>
+    <div class="screens">
+
+      <figure class="shot">
+        <div data-slot="screen-today" data-alt="Today screen">
+          <div class="panel">
+            <div class="p-head"><span class="p-sub">Good morning, Priya</span><span class="p-title">Your morning check-in</span></div>
+            <div class="tiles">
+              <div class="tile"><span class="k">Fasting</span><span class="v">6.4</span><span class="u">mmol/L, down 0.3 this week</span></div>
+              <div class="tile"><span class="k">Sleep</span><span class="v">7h 05</span><span class="u">from your watch</span></div>
+            </div>
+            <div class="tiles">
+              <div class="tile"><span class="k">Steps yesterday</span><span class="v">8,940</span></div>
+              <div class="tile"><span class="k">Resting heart rate</span><span class="v">64</span></div>
+            </div>
+            <div>
+              <div class="check"><span class="box on"></span>Finger prick before breakfast</div>
+              <div class="check"><span class="box on"></span>Weigh in (Mondays)</div>
+              <div class="check"><span class="box"></span>Photo your breakfast</div>
+              <div class="check"><span class="box"></span>Ten-minute walk after lunch</div>
+            </div>
+            <div class="p-btn">Log a reading</div>
+          </div>
+        </div>
+        <figcaption><b>Today</b><span class="small">A short morning check-in pulls in last night’s sleep and yesterday’s steps from the watch, beside today’s fasting reading.</span></figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div data-slot="screen-meal" data-alt="Meal photo result">
+          <div class="panel">
+            <svg viewBox="0 0 260 120" width="100%" role="img" aria-label="Drawing of a plate with rice, dal, beans and chilli sambol">
+              <rect width="260" height="120" rx="12" fill="var(--color-paper-3)"/>
+              <circle cx="130" cy="60" r="50" fill="var(--color-light)" stroke="var(--color-rule)" stroke-width="2"/>
+              <circle cx="112" cy="52" r="25" fill="var(--food-rice)" stroke="var(--color-rule)"/>
+              <circle cx="150" cy="47" r="16" fill="var(--food-dal)"/>
+              <circle cx="148" cy="78" r="14" fill="var(--food-greens)"/>
+              <circle cx="115" cy="85" r="9" fill="var(--food-chilli)"/>
+            </svg>
+            <div class="p-head"><span class="p-title">Rice, dal and beans curry</span><span class="p-sub">About 1½ cups of rice. AI estimate, tap to adjust</span></div>
+            <div class="tiles">
+              <div class="tile"><span class="k">Carbs</span><span class="v">78g</span></div>
+              <div class="tile"><span class="k">Sugar</span><span class="v">6g</span></div>
+              <div class="tile"><span class="k">Protein</span><span class="v">16g</span></div>
+            </div>
+            <div class="meter"><span>Steady sugar</span><span class="track"><i style="width:45%"></i></span><span class="num">4.5</span></div>
+            <div class="meter"><span>Protein</span><span class="track"><i style="width:40%"></i></span><span class="num">4</span></div>
+            <div class="note-box">Next time: half the rice, plus a palm of paneer or a boiled egg. About 30g fewer carbs and 12g more protein.</div>
+            <div class="p-btn line">Remind me to check at 2 hours</div>
+          </div>
+        </div>
+        <figcaption><b>Meal photo</b><span class="small">Snap a plate or a nutrition label. The app estimates carbs, sugar and protein, scores the meal and suggests a swap that keeps the dish.</span></figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div data-slot="screen-coach" data-alt="AI coach conversation">
+          <div class="panel">
+            <span class="p-title">Your coach</span>
+            <div class="bubble ai">Good week, Priya. Your fasting average is down from 6.7 to 6.4, and you walked after dinner on 5 of 7 nights.</div>
+            <div class="bubble me">I had two laddoos at a family function and my sugar went to 10. Have I ruined it?</div>
+            <div class="bubble ai">Not at all. One evening doesn’t undo a week. Tomorrow’s fasting reading might be a little higher, which is normal. Back to your usual breakfast and a walk after lunch. Shall I plan a lighter vegetarian dinner for tomorrow?</div>
+            <div class="bubble me">Yes please</div>
+            <div class="field">Ask about your meals, readings or goals</div>
+            <span class="p-sub">General wellness guidance only. Medication questions go to your GP.</span>
+          </div>
+        </div>
+        <figcaption><b>AI coach</b><span class="small">A conversation with an AI that sees your trends, meals, steps and sleep. It encourages, plans meals and stays inside wellness limits.</span></figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div data-slot="screen-week" data-alt="Weekly report">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Your week</span><span class="p-sub">8 to 14 December</span></div>
+            <svg class="chart" viewBox="0 0 260 96" width="100%" role="img" aria-label="Fasting glucose by day, falling from 6.8 on Monday to 6.3 on Sunday">
+              <text x="0" y="12" font-size="10" fill="var(--color-muted)">Fasting, mmol/L: 6.8 on Monday, 6.3 on Sunday</text>
+              <g fill="var(--color-shade-2)">
+                <rect x="4" y="24" width="28" height="56" rx="5"/><rect x="41" y="28" width="28" height="52" rx="5"/><rect x="78" y="26" width="28" height="54" rx="5"/>
+                <rect x="115" y="32" width="28" height="48" rx="5"/><rect x="152" y="34" width="28" height="46" rx="5"/><rect x="189" y="31" width="28" height="49" rx="5"/>
+              </g>
+              <rect x="226" y="37" width="28" height="43" rx="5" fill="var(--color-accent)"/>
+              <g fill="var(--color-muted)" font-size="9"><text x="14" y="93">M</text><text x="51" y="93">T</text><text x="88" y="93">W</text><text x="125" y="93">T</text><text x="162" y="93">F</text><text x="199" y="93">S</text><text x="236" y="93">S</text></g>
+            </svg>
+            <div class="tiles">
+              <div class="tile"><span class="k">Weight</span><span class="v">−0.6</span><span class="u">kg</span></div>
+              <div class="tile"><span class="k">Strength</span><span class="v">3</span><span class="u">sessions</span></div>
+              <div class="tile"><span class="k">Protein</span><span class="v">71g</span><span class="u">goal 85g</span></div>
+            </div>
+            <div class="note-box">Next week: add protein at breakfast. Curd, paneer bhurji or a whey shake.</div>
+            <div class="p-btn line">Make a summary for my GP</div>
+          </div>
+        </div>
+        <figcaption><b>Weekly report</b><span class="small">A plain-English summary of the week, one thing to focus on next, and a tidy PDF to take to the GP.</span></figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div data-slot="screen-connect" data-alt="Device connections">
+          <div class="panel">
+            <span class="p-title">Connect your devices</span>
+            <div>
+              <div class="conn"><span>Apple Health or Health Connect<small>Steps, sleep, heart rate, workouts</small></span><span class="on">Connected</span></div>
+              <div class="conn"><span>Watch<small>Apple Watch, Galaxy, Pixel, Fitbit, Garmin</small></span><span class="on">Through Health</span></div>
+              <div class="conn"><span>Glucose meter<small>Bluetooth meter, photo of the screen, or type it in</small></span><span class="on">Set up</span></div>
+              <div class="conn"><span>CGM<small>Dexcom, Libre, Sibionics and more</small></span><span>Add</span></div>
+              <div class="conn"><span>Upload a CGM file<small>LibreView or Clarity export</small></span><span>Import</span></div>
+              <div class="conn"><span>Smart scale<small>Weight and body fat</small></span><span>Add</span></div>
+            </div>
+            <div class="note-box">Your data is stored in Australia, never sold and never used for ads. Delete it any time.</div>
+          </div>
+        </div>
+        <figcaption><b>Connections</b><span class="small">One place that reads whatever the user already owns. Nothing is required but a phone.</span></figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div data-slot="screen-foods" data-alt="Your foods ranked">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Your foods, ranked</span><span class="p-sub">From 14 days of meals and readings</span></div>
+            <div>
+              <div class="conn"><span>Thosai and sambar</span><span class="num">+1.9</span></div>
+              <div class="conn"><span>Paneer and vegetable curry, 1 roti</span><span class="num">+2.1</span></div>
+              <div class="conn"><span>Idli, 3 pieces</span><span class="num">+2.6</span></div>
+              <div class="conn"><span>Rice, dal and beans curry</span><span class="num">+3.1</span></div>
+              <div class="conn"><span>Kiribath with lunu miris</span><span class="num">+3.8</span></div>
+            </div>
+            <span class="p-sub">Rise in mmol/L one hour after eating. Lower is steadier.</span>
+            <div class="note-box">Your steadiest breakfasts include protein. Your biggest rises follow white rice eaten without a walk afterwards.</div>
+          </div>
+        </div>
+        <figcaption><b>Your foods, ranked</b><span class="small">After a 14-day Glucose Sprint, people see which of their own dishes keep them steady and which spike them.</span></figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>What each feature needs, and whether it can be built</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Feature</th><th>How it works</th><th>Can we build it?</th></tr></thead>
+      <tr><td>Watch stats</td><td>Read steps, sleep, heart rate, HRV and workouts from Apple Health on iPhone or Health Connect on Android. Apple Watch, Samsung, Pixel, Fitbit and Oura already write there, and so does basic Garmin data. Garmin-only scores like Body Battery need Garmin’s developer program, which starts charging per user in April 2027.</td><td><span class="status yes">Yes, at launch</span></td></tr>
+      <tr><td>CGM monitoring</td><td>Dexcom writes to Apple Health about 3 hours behind. Dexcom’s own API is free but capped at 5 users until Dexcom approves the app. Libre and other brands vary by phone and country and need testing on real devices. A LibreView or Clarity file upload always works. Not live, so never a replacement for the CGM’s own alarms.</td><td><span class="status part">Partly, brand by brand</span></td></tr>
+      <tr><td>Finger-prick readings</td><td>Type the number in, or photograph the meter screen and the AI reads it. Bluetooth meters such as Accu-Chek and Contour write to Apple Health through their own apps. Reminders ask for a fasting reading and a 2-hour reading after chosen meals.</td><td><span class="status yes">Yes, at launch</span></td></tr>
+      <tr><td>Food photos</td><td>Claude Haiku 5.5 names the dish and estimates portion, carbs, sugar, fibre and protein, then scores it. The user can correct the portion. Barcode lookup handles packaged food. The model is taught South Asian and vegetarian dishes and typical Australian portions.</td><td><span class="status yes">Yes, after an accuracy test</span></td></tr>
+      <tr><td>Meal and glucose match</td><td>Line up each meal with the CGM’s next 2 hours, or with the 2-hour finger prick. Over time, show each person their steadiest and spikiest dishes.</td><td><span class="status yes">Yes</span></td></tr>
+      <tr><td>AI coach chat</td><td>Claude gets a short summary of the user’s recent stats, meals and goals with each conversation. It encourages, plans meals and explains patterns. Built-in limits: no diagnosis or medication advice, a GP referral for anything clinical, and a “contact your doctor” message for very high or low readings.</td><td><span class="status yes">Yes, at launch</span></td></tr>
+      <tr><td>GP summary</td><td>One-tap PDF with fasting and 2-hour averages, weight trend, activity and meal patterns.</td><td><span class="status yes">Yes</span></td></tr>
+      <tr><td>Languages and family</td><td>Sinhala, Tamil, Hindi and more. A family member can be added as a support person to cook and plan with.</td><td><span class="status">Later</span></td></tr>
+    </table></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Who we serve first</h2></div>
+    <div class="figure-row">
+      <div class="figure"><span class="big">1.2m</span><span class="small">Australians registered with type 2 diabetes (AIHW)</span></div>
+      <div class="figure"><span class="big">~10%</span><span class="small">Rise in type 2 registrations over two years (Diabetes Australia)</span></div>
+      <div class="figure"><span class="big">A$200</span><span class="small">Rough monthly cost of a CGM for someone with type 2 diabetes, with no subsidy</span></div>
+    </div>
+    <div class="rows">
+      <div class="row"><h3>South Asian families</h3><p>A large, fast-growing community in Australia, with a much higher risk of type 2 diabetes at lower body weights. Many families eat rice and wheat at almost every meal.</p></div>
+      <div class="row"><h3>Vegetarians</h3><p>Western low-carb plans lean on meat and don’t suit them. Their real challenge is steady carbs and enough protein, which is exactly what the app coaches.</p></div>
+      <div class="row"><h3>Where we start</h3><p>Western Sydney and Melbourne, reached through temples, gurdwaras, community associations, GPs, pharmacies and dietitians.</p></div>
+      <div class="row"><h3>Where we go next</h3><p>The UK, NZ and Canada have large South Asian communities and the same gap. The app and its AI travel without a big local team.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="competition">
+    <div class="sec-head"><h2>Competition, and where we win</h2><p>Plenty of apps touch this space. None covers South Asian and vegetarian families in Australia, with or without a CGM.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Group</th><th>Main players</th><th>What they do well</th><th>Where they fall short for our users</th></tr></thead>
+      <tr><td>South Asian apps from India</td><td>HealthifyMe, Sugarfit, BeatO, Fitterfly</td><td>HealthifyMe’s photo AI knows Indian food, has an AI coach and sells a CGM add-on (from US$69 in the US), and is expanding into North America. Sugarfit and BeatO sell CGM bundles</td><td>Built for India: Indian brands, prices and portions. Little for Sri Lankan, Tamil or diaspora cooking with Australian supermarket products. No link to Australian GPs or dietitians</td></tr>
+      <tr><td>Australian diabetes programs</td><td>Defeat Diabetes (A$129 a year), mySugr (Roche)</td><td>Defeat Diabetes is doctor-led, partnered with Diabetes Australia, with published studies. mySugr is a free, polished logbook</td><td>Defeat Diabetes is Western low-carb: cut the rice. mySugr is mostly for logging insulin. Neither matches meal photos to readings</td></tr>
+      <tr><td>CGM wellness apps</td><td>Levels, Nutrisense, Signos (US), ZOE (UK), Stelo and Lingo (US)</td><td>Clear meal-to-glucose curves</td><td>Need a CGM, about A$200 a month in Australia. Mostly not sold here. ZOE’s glucose sensor study excludes people with diabetes</td></tr>
+      <tr><td>Photo calorie apps</td><td>MyFitnessPal Meal Scan, Cal AI and others</td><td>Fast food logging</td><td>No glucose readings, weak on home-cooked curries, no coaching</td></tr>
+      <tr><td>Free general AI</td><td>ChatGPT, Gemini, Claude apps</td><td>Anyone can photograph a plate and ask</td><td>No memory of your readings, no reminders, no trends, no GP summary</td></tr>
+    </table></div>
+
+    <h3>What we lean on</h3>
+    <div class="rows">
+      <div class="row"><h3>Meal matching with a finger prick</h3><p>Everyone else needs a CGM to link meals and glucose. We remind people to prick 2 hours after a meal and build the same picture from that. With no CGM subsidy for type 2 in Australia, this is the opening. <b>Build first.</b></p></div>
+      <div class="row"><h3>Keep the dish, change the plate</h3><p>Low-carb programs say cut the rice. We say halve it and add paneer or an egg. Families who eat together keep habits they can live with. <b>Build first.</b></p></div>
+      <div class="row"><h3>A coach that knows the culture</h3><p>Plans for Diwali, Avurudu, Eid, Pongal, weddings and temple food, and for fasts such as Ramadan, Navratri and Ekadashi. We haven’t seen a competitor do this. <b>Build first.</b></p></div>
+      <div class="row"><h3>Diaspora food, not India’s</h3><p>Sri Lankan, Tamil, Gujarati, Punjabi and Bengali home cooking, measured the way people serve it (cups of rice, number of roti), with barcodes for products on Australian shelves.</p></div>
+      <div class="row"><h3>Protein for vegetarians</h3><p>Keeping muscle while losing weight with dal, paneer, curd, tofu and whey. CGM apps ignore this, and it matters more as people eat less.</p></div>
+      <div class="row"><h3>Family mode</h3><p>Often the person cooking isn’t the person with high sugar. A support person gets the meal plans and shopping list.</p></div>
+      <div class="row"><h3>Your foods, ranked</h3><p>A 14-day sprint ends with a ranked list of the person’s own dishes. It’s something to show family and friends, and a reason to recommend the app.</p></div>
+      <div class="row"><h3>Fits Australian healthcare</h3><p>A GP summary PDF and dietitian partners who work with Medicare care plans. Indian and US apps can’t easily copy this, and it builds trust with doctors who refer patients.</p></div>
+      <div class="row"><h3>Languages and voice</h3><p>Sinhala, Tamil, Hindi and Punjabi voice notes for parents and grandparents who won’t type.</p></div>
+      <div class="row"><h3>Price and trust</h3><p>A$99 a year against A$129 for Defeat Diabetes and US$100+ a month for CGM apps. Data stays in Australia and is never sold.</p></div>
+    </div>
+    <div class="aside"><b>What’s hard to copy</b><p>Features can be copied. Harder to copy: relationships with temples, community groups, GPs and dietitians; a food database built from real diaspora meals and the readings that followed; and a founder who lived it. The biggest threats are HealthifyMe targeting the Australian diaspora and Defeat Diabetes adding photo AI.</p></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>How it makes money</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Offer</th><th>What the customer gets</th><th class="r">Price to test</th></tr></thead>
+      <tr><td>Free</td><td>Morning check-in, watch sync, 3 meal photos a day, weekly summary</td><td class="r">A$0</td></tr>
+      <tr><td>1000 Evenings Plus</td><td>Unlimited meal photos, meal and glucose matching, AI coach, protein plan, GP summary</td><td class="r">A$12.99 a month or A$99 a year</td></tr>
+      <tr><td>14-day Glucose Sprint</td><td>A guided food experiment with a CGM sensor bought from a pharmacy, ending in a “your foods, ranked” report</td><td class="r">A$49 one-off</td></tr>
+      <tr><td>Community and workplace programs</td><td>An 8-week group program with a dietitian, run through temples, associations and employers</td><td class="r">Per group</td></tr>
+      <tr><td>Dietitian partners</td><td>Referrals to Accredited Practising Dietitians. GP care plans may give Medicare rebates (current rules to be checked)</td><td class="r">Referral fee or partnership</td></tr>
+    </table></div>
+    <p class="small">Wellness wording only: “build steadier blood sugar habits”, never “treat”, “reverse” or “remission”. Diabetes counts as a serious condition for the TGA, so any treatment claim would make the app a regulated medical device.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>How people will find it</h2></div>
+    <ol>
+      <li><b>The founder’s story.</b> The founder brought their own fasting glucose down with food, walking and strength training. Told openly, it’s the most believable thing we have.</li>
+      <li><b>Community mornings.</b> Free “know your numbers” talks at temples, gurdwaras and South Asian associations, with a four-week free trial code.</li>
+      <li><b>Health professionals.</b> Dietitians and GPs with South Asian patients get a clinician view of their patients' summaries, with the patient’s consent.</li>
+      <li><b>Short videos.</b> In English and community languages, such as “what thosai does to your sugar”, with real readings.</li>
+      <li><b>Small paid tests.</b> Instagram and Facebook ads aimed at South Asian communities, but only after the free channels show which message works.</li>
+    </ol>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Costs and a simple three-year picture</h2><p>Assumptions to challenge, not forecasts. Revenue is after the 15% app store fee. A$1 is roughly US$0.65.</p></div>
+    <div class="figure-row">
+      <div class="figure"><span class="big">A$8.50</span><span class="small">Net revenue per paying user a month (60% yearly plans, 40% monthly)</span></div>
+      <div class="figure"><span class="big">A$0.55</span><span class="small">AI and hosting per paying user a month (Claude Haiku 5.5 and Sonnet 5.5, Supabase in Sydney)</span></div>
+      <div class="figure"><span class="big">~93%</span><span class="small">Gross margin before marketing and people</span></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="r">Year 1</th><th class="r">Year 2</th><th class="r">Year 3</th></tr></thead>
+      <tr><td>Paying users at year end</td><td class="r">400</td><td class="r">2,000</td><td class="r">6,000</td></tr>
+      <tr><td>Subscription revenue</td><td class="r">A$20k</td><td class="r">A$122k</td><td class="r">A$408k</td></tr>
+      <tr><td>Sprints and programs</td><td class="r">A$5k</td><td class="r">A$30k</td><td class="r">A$90k</td></tr>
+      <tr class="total"><td>Total revenue</td><td class="r">A$25k</td><td class="r">A$152k</td><td class="r">A$498k</td></tr>
+      <tr><td>Marketing, about A$50 per new paying user</td><td class="r">A$20k</td><td class="r">A$90k</td><td class="r">A$230k</td></tr>
+      <tr><td>AI, hosting and tools</td><td class="r">A$5k</td><td class="r">A$15k</td><td class="r">A$40k</td></tr>
+      <tr><td>Dietitian adviser, legal, regulatory review, insurance</td><td class="r">A$15k</td><td class="r">A$25k</td><td class="r">A$40k</td></tr>
+      <tr><td>Part-time support and community help</td><td class="r">A$0</td><td class="r">A$30k</td><td class="r">A$90k</td></tr>
+      <tr class="total"><td>Result</td><td class="r">−A$15k</td><td class="r">−A$8k</td><td class="r">+A$98k</td></tr>
+    </table></div>
+    <p class="small">Revenue uses the average number of paying users across each year. Founder time isn’t costed. The make-or-break numbers are how many users stay past three months and what each one costs to win. The pilot below measures both before money goes into ads.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>What could go wrong, and what we’ll do</h2></div>
+    <div class="rows">
+      <div class="row"><h3>Treated as a medical device</h3><p>Wellness wording only, no medication advice, and a regulatory consultant reviews the app and store listing before launch.</p></div>
+      <div class="row"><h3>Unsafe for people on insulin or sulfonylureas</h3><p>A medication question at sign-up. People on these medicines get extra caution and a “check with your GP before changing your diet” step. Very high or low readings bring up a “contact your doctor” message.</p></div>
+      <div class="row"><h3>Food estimates are wrong</h3><p>Test accuracy on 100 weighed South Asian meals before launch, show ranges, let people correct portions and learn from those corrections.</p></div>
+      <div class="row"><h3>People stop using it</h3><p>A short morning check-in, a weekly report worth reading, a coach that notices progress, and a family support person.</p></div>
+      <div class="row"><h3>CGM brands change access</h3><p>The app works fully with a finger-prick meter. CGM is a bonus, and file upload is the fallback.</p></div>
+      <div class="row"><h3>Health data privacy</h3><p>Stored in Sydney, consent at every step, never sold, never used for ads, full delete, and a privacy policy written for health information.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Prove it first, then build it</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>When</th><th>Step</th><th>Pass mark</th></tr></thead>
+      <tr><td class="num">Jan 2027</td><td>Talk to 15 to 20 people in the target group. Photograph 100 weighed meals and test AI accuracy</td><td>Most name food confusion as a top struggle. Calories within 25% on 70% of meals</td></tr>
+      <tr><td class="num">Feb 2027</td><td>A 1000 Evenings landing page with a waitlist and the price shown</td><td>8% or more of visitors join</td></tr>
+      <tr><td class="num">Feb to Mar 2027</td><td>A 4-week WhatsApp pilot with 10 to 15 people, the founder replying with Claude’s help</td><td>Half still active in week 4, and 30% would pay A$99</td></tr>
+      <tr><td class="num">Apr to Jun 2027</td><td>Version 1: morning check-in, watch sync, finger-prick log, meal photos, coach, weekly report</td><td>Beta users stay active</td></tr>
+      <tr><td class="num">Jul 2027</td><td>Launch in Australia on iPhone and Android</td><td>400 paying users by June 2028</td></tr>
+      <tr><td class="num">Late 2027</td><td>CGM connections, the Glucose Sprint, community programs</td><td>Sprint buyers move to Plus</td></tr>
+      <tr><td class="num">2028</td><td>The UK and NZ, plus community languages</td><td>To be set after launch</td></tr>
+    </table></div>
+  </section>
+
+</main>
+
+<section class="close" id="feedback">
+  <div class="container close-inner">
+    <h2>Five questions for you</h2>
+    <ol>
+      <li>Do you, or people close to you, struggle with blood sugar on South Asian or vegetarian food? What have you tried?</li>
+      <li>Which feature would you use every day, and which would you never touch?</li>
+      <li>Would you pay A$12.99 a month or A$99 a year? What would make it worth more?</li>
+      <li>Does the name 1000 Evenings feel right for this?</li>
+      <li>Who should we partner with first: a temple, a community group, a dietitian or a GP practice?</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="container foot">
+  <span class="wordmark">1000 Evenings</span>
+  <span>Sources: AIHW; NDSS CGM eligibility; Diabetes Australia; TGA software exclusions 14A and 14B; Defeat Diabetes and Sugarfit pricing; Garmin developer program updates, October 2026; Anthropic API pricing, November 2026; eMarketer on app retention.</span>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('light');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const W = 160, H = 120;
+  const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
+  const bctx = buf.getContext('2d');
+  const img = bctx.createImageData(W, H);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = getComputedStyle(document.documentElement);
+  const shade = css.getPropertyValue('--color-shade').trim();
+  const sky = css.getPropertyValue('--color-shade-2').trim();
+  let visible = true, t = 3.2;
+  function size() { const r = canvas.getBoundingClientRect(); canvas.width = Math.max(1, Math.round(r.width)); canvas.height = Math.max(1, Math.round(r.height)); }
+  function frame() {
+    const d = img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = (Math.sin(x * 0.11 + t) + Math.sin(y * 0.13 - t * 1.2) + Math.sin((x + y) * 0.07 + t * 0.6) + Math.sin(Math.hypot(x - 80, y - 60) * 0.09 - t * 0.9)) / 4;
+      const a = Math.pow(1 - Math.abs(v), 7);
+      const i = (y * W + x) * 4;
+      d[i] = 255; d[i + 1] = 255; d[i + 2] = 255; d[i + 3] = Math.round(a * 190);
+    }
+    bctx.putImageData(img, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    g.addColorStop(0, sky); g.addColorStop(1, shade);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.filter = 'blur(1.5px)';
+    ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+    ctx.filter = 'none';
+  }
+  function loop() { if (visible) { t += 0.012; frame(); } requestAnimationFrame(loop); }
+  size(); frame();
+  addEventListener('resize', () => { size(); frame(); });
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(canvas);
+  if (!still) requestAnimationFrame(loop);
+})();
+</script>

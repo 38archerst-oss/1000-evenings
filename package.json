@@ -1,0 +1,19 @@
+{
+  "name": "metabolic-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.30",
+    "puppeteer": "^23.11.1"
+  },
+  "dependencies": {
+    "@lucasmarkes/hairline": "^0.5.1"
+  }
+}

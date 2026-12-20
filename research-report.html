@@ -1,0 +1,158 @@
+<title>Blood Sugar Coach Research</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: single reading column, wide tables scroll in their own box; turmeric accent on deep teal ink */
+:root{
+  --bg:#f6f8f7; --surface:#ffffff; --ink:#12302f; --muted:#4f6664; --line:#d6e0de;
+  --accent:#b9780a; --accent-soft:#fbf1dc; --good:#1f7a4d; --warn:#a4570b; --bad:#b3261e;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1716; --surface:#16211f; --ink:#e3ecea; --muted:#9db1ae; --line:#2a3b38;
+  --accent:#e7a93a; --accent-soft:#2b2412; --good:#5cc28d; --warn:#e9a25a; --bad:#f08a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1716; --surface:#16211f; --ink:#e3ecea; --muted:#9db1ae; --line:#2a3b38;
+  --accent:#e7a93a; --accent-soft:#2b2412; --good:#5cc28d; --warn:#e9a25a; --bad:#f08a80; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2.1rem} h2{font-size:1.45rem;padding-top:8px;border-top:2px solid var(--line)} h3{font-size:1.08rem}
+p{margin:0} section{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lede{font-size:1.1rem;color:var(--muted);max-width:65ch}
+.verdict{background:var(--accent-soft);border-left:4px solid var(--accent);padding:18px 20px;border-radius:6px;display:flex;flex-direction:column;gap:8px}
+ul,ol{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:6px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tests{display:flex;flex-direction:column;gap:14px}
+.test{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.test header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.pill{font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pass{color:var(--good)} .kill{color:var(--bad)}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.words>div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+@media (max-width:560px){.words{grid-template-columns:1fr}}
+.small{font-size:.85rem;color:var(--muted)}
+a{color:var(--accent)}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">Research &amp; rethink · 20 Dec 2026</span>
+    <h1>Blood Sugar Coach: is the idea worth building?</h1>
+    <p class="lede">A second look at the Gemini-drafted spec as a business, with Claude as the AI, a wellness positioning, and a plan to test demand before writing much code.</p>
+  </header>
+
+  <div class="verdict">
+    <strong>Short answer: worth testing, but not as written.</strong>
+    <p>The spec is built around CGM sensors. In Australia people with type 2 diabetes pay about $200 a month for a CGM, so most of your audience won't have one. The stronger business is a <b>metabolic wellness coach for South Asian families</b>. It works without a CGM, it understands rice, roti, dal and home cooking, and it protects muscle while people lose liver and belly fat. A CGM becomes an optional 14-day "sprint" add-on. Run the four tests below (about 8–10 weeks, under $1,000) before building the full app.</p>
+  </div>
+
+  <section>
+    <h2>1. What the research changed</h2>
+    <div class="tbl"><table>
+      <tr><th>Original spec</th><th>What I found</th><th>Rethink</th></tr>
+      <tr><td>CGM data at the centre</td><td>The government CGM subsidy covers type 1 only. For type 2 users it costs about $200 a month out of pocket (Diabetes Australia, NDSS). The cheap over-the-counter sensors (Stelo, Lingo) are US-only.</td><td>The core loop works without a CGM: a morning finger-prick or weight and waist, food photos, a weekly report. CGM is an optional add-on.</td></tr>
+      <tr><td>"Diabetes remission" coach that "detects hepatic insulin resistance"</td><td>TGA software exclusions 14A and 14B only cover conditions that are <i>not serious</i>. Diabetes is serious, so any diabetes claim makes it a regulated medical device.</td><td>Wellness brand: "blood sugar habits", "liver-friendly eating", "works alongside your GP". No disease claims in the app or the marketing.</td></tr>
+      <tr><td>Generic users, seeded with one person's numbers</td><td>The biggest local player, Defeat Diabetes ($129/yr, partnered with Diabetes Australia), is built around Western low-carb food. Nobody local serves South Asian cooking.</td><td>A clear niche: the South Asian diaspora in AU, UK, NZ and Canada, a high-risk group that is underserved. Your own story is the founder story, not hard-coded logic.</td></tr>
+      <tr><td>Gemini Flash-Lite for vision</td><td>Claude Haiku 5.5 costs about 40% of Gemini 3.1 Flash-Lite per token (see section 4).</td><td>Use Claude Haiku 5.5 for photos and chat and Sonnet 5.5 for weekly reports, but only if it passes the accuracy test.</td></tr>
+      <tr><td>Build everything, then launch</td><td>Health apps keep only about 3% of users after 30 days (eMarketer). Retention is the business risk, not the tech.</td><td>Test demand and retention by hand first, with a concierge pilot on WhatsApp.</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>2. Market and competitors</h2>
+    <ul>
+      <li><b>About 1.2 million Australians</b> (4.6%) are registered with type 2 diabetes on the NDSS (AIHW). Diabetes Australia reports numbers rose about 10% in two years. South Asians develop it earlier and at lower body weights, which matches the personal fat threshold research (Taylor, ReTUNE; Sattar 2022 South Asian remission study).</li>
+      <li>I did not verify a current Australian prediabetes figure. Treat any number you see quoted as unchecked.</li>
+    </ul>
+    <div class="tbl"><table>
+      <tr><th>Competitor</th><th>Where</th><th>Model and price</th><th>Gap you can use</th></tr>
+      <tr><td>Defeat Diabetes</td><td>Australia</td><td class="num">$129 AUD/yr</td><td>Strong and evidence-backed, but Western low-carb recipes and no food photo AI for home cooking</td></tr>
+      <tr><td>Sugarfit</td><td>India</td><td class="num">₹29,990/yr, CGM + coaches</td><td>Proves South Asians pay for this. App store reviews complain about service and reliability</td></tr>
+      <tr><td>Twin Health</td><td>US</td><td>Sold to employers, outcome-based pricing</td><td>Not consumer, not in Australia</td></tr>
+      <tr><td>Levels, Nutrisense, Signos</td><td>US</td><td class="num">~$100+ USD/mo with CGM</td><td>Expensive, CGM-dependent, not culturally specific</td></tr>
+      <tr><td>Stelo (Dexcom), Lingo (Abbott)</td><td>US</td><td>Sensor makers' own apps, now with AI tips</td><td>Single brand, not available in Australia</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>3. The business, reworked</h2>
+    <p>You said a wellness theme with products and services works for you. Here is how that could fit together. I couldn't find "1000 Autumns" online, so tell me what it is and I'll match the theme more closely.</p>
+    <div class="tbl"><table>
+      <tr><th>Offer</th><th>What it is</th><th>Price to test</th></tr>
+      <tr><td>Free app</td><td>Morning check-in, 3 photo scans a day, weekly summary</td><td class="num">$0</td></tr>
+      <tr><td>Plus subscription</td><td>Unlimited photo coach, South Asian meal swaps, strength and protein plan to protect muscle, GP summary PDF</td><td class="num">Test $79 / $99 / $129 a year</td></tr>
+      <tr><td>14-day Glucose Sprint</td><td>A guided experiment with a sensor the user buys from a pharmacy. Daily food tests, then a personal "your foods ranked" report</td><td class="num">~$49 one-off</td></tr>
+      <tr><td>Group programs</td><td>8-week programs run with temples, gurdwaras, community associations and workplaces</td><td>Per head or per group</td></tr>
+      <tr><td>Dietitian referrals</td><td>Partner with Accredited Practising Dietitians. GP care plans can give Medicare rebates for allied health visits (check the current rules)</td><td>Referral or partnership</td></tr>
+    </table></div>
+    <p class="small">Don't sell CGM sensors yourself at the start, because supplying medical devices brings its own TGA rules. Any "staples" product lists should be recommendations only, with no health claims.</p>
+
+    <h3>Wellness wording guide</h3>
+    <div class="words">
+      <div><strong class="pass">Say</strong><ul><li>Build better blood sugar habits</li><li>Liver-friendly, muscle-friendly eating</li><li>See how your meals affect your readings</li><li>Share a summary with your GP</li></ul></div>
+      <div><strong class="kill">Avoid</strong><ul><li>Reverse or cure diabetes, remission</li><li>Detects insulin resistance</li><li>Reduce your medication</li><li>Treatment or dosing advice</li></ul></div>
+    </div>
+    <p class="small">Get a regulatory consultant to review the app copy and store listing once before launch.</p>
+  </section>
+
+  <section>
+    <h2>4. AI cost: Claude vs Gemini</h2>
+    <p>Assumptions per user per month: 90 food photos (about 1,000 image tokens plus about 1,500 prompt tokens in and 400 tokens out each), 30 short chats (3,000 in / 500 out), and 4 weekly reports.</p>
+    <div class="tbl"><table>
+      <tr><th>Model</th><th>Price per 1M tokens (in / out)</th><th>Photos</th><th>Chat</th><th>Per user / month</th></tr>
+      <tr><td><b>Claude Haiku 5.5</b></td><td class="num">$0.10 / $0.50</td><td class="num">$0.04</td><td class="num">$0.02</td><td class="num"><b>~$0.06</b></td></tr>
+      <tr><td>Gemini 3.1 Flash-Lite</td><td class="num">$0.25 / $1.50</td><td class="num">$0.11</td><td class="num">$0.05</td><td class="num">~$0.16</td></tr>
+      <tr><td>+ Claude Sonnet 5.5 weekly report</td><td class="num">$2 / $10</td><td colspan="2">4 reports × (10k in, 1.5k out)</td><td class="num">+$0.14</td></tr>
+    </table></div>
+    <p>All figures in USD, from list prices in Nov–Dec 2026. Gemini 3.8 Flash's price doubles on 1 Jan 2027. Either way AI costs well under $0.25 per user, so a $99/yr subscription keeps over 90% gross margin after the App Store's 15% small-business fee. <b>The cost that matters is finding and keeping users, not AI.</b> The model choice should come down to accuracy on South Asian food, which is Test 4.</p>
+  </section>
+
+  <section>
+    <h2>5. How to test it before building</h2>
+    <p>Run these in order. Each has a pass mark decided in advance, so the results can't be talked up afterwards.</p>
+    <div class="tests">
+      <div class="test"><header><h3>Test 1 · Problem interviews</h3><span class="pill">2 weeks · $0</span></header>
+        <p>Talk to 15–20 South Asian adults in Australia with type 2 diabetes or prediabetes. Ask what they eat, what they've tried, what made them quit, and what they spend now. Don't pitch the app.</p>
+        <p><span class="pass">Pass:</span> 60%+ name food confusion (rice, roti, portions, family meals) as a top struggle, and 40%+ have tried an app or program and dropped it.</p></div>
+      <div class="test"><header><h3>Test 2 · Landing page and waitlist</h3><span class="pill">2–3 weeks · ~$400 ads</span></header>
+        <p>A one-page site with the price shown, hosted on your Netlify or Cloudflare account, plus a small Instagram and Facebook ad test aimed at South Asian communities. Try two headlines and two prices.</p>
+        <p><span class="pass">Pass:</span> 8%+ of visitors join the waitlist, and some pre-order at a founding-member price.</p></div>
+      <div class="test"><header><h3>Test 3 · Concierge pilot</h3><span class="pill">4 weeks · 10–15 people</span></header>
+        <p>Pick people from the waitlist. They send food photos and morning readings on WhatsApp, and you reply with Claude-drafted feedback that you check first. Run a weekly check-in call. Get written consent. Exclude anyone on insulin or sulfonylureas unless their GP agrees, because cutting calories on those medicines can cause hypos.</p>
+        <p><span class="pass">Pass:</span> 50%+ still active at day 28, and 30%+ pay for a year when asked at the end.</p></div>
+      <div class="test"><header><h3>Test 4 · AI accuracy check</h3><span class="pill">1 week · under $5 of AI</span></header>
+        <p>Photograph about 100 home-cooked South Asian meals and weigh the ingredients to get the real calories and macros. Run the same photos through Claude Haiku 5.5, Sonnet 5.5 and Gemini Flash-Lite. Have a dietitian rate the coaching comments.</p>
+        <p><span class="pass">Pass:</span> calories within ±25% on 70%+ of meals, and the dietitian finds no unsafe advice.</p></div>
+    </div>
+    <p><span class="kill">Stop or change direction if</span> interviews show people mainly want medication help, or the pilot loses most people within two weeks. Then try a different audience first, such as families cooking for a diabetic parent, or GLP-1 users who want to keep muscle, before writing more code.</p>
+  </section>
+
+  <section>
+    <h2>6. Build plan once the tests pass</h2>
+    <ol>
+      <li><b>Web app first</b>, installable on a phone: React + TypeScript + Tailwind; Supabase (Sydney region) for login and data; a Supabase edge function that calls Claude so the API key stays hidden; barcode lookup for packaged food; Sentry for crash reports; PostHog for usage, with no health data sent to it.</li>
+      <li><b>Phone app wrapper</b> with Capacitor: Apple Health and Health Connect, CSV import (LibreView, Clarity) and Nightscout for the Glucose Sprint.</li>
+      <li><b>Later:</b> Dexcom API (Full Access review), subscriptions (RevenueCat or Stripe), and more languages (Hindi, Tamil, Sinhala, Urdu, Punjabi).</li>
+    </ol>
+    <p class="small">Connected for this project: Supabase, Sentry, Netlify, Cloudflare, PostHog. You'll need Stripe or RevenueCat before taking payments.</p>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <ul class="small">
+      <li>TGA: <a href="https://www.tga.gov.au/resources/guidance/understanding-health-self-management-software-exclusion">health self-management software exclusion</a>, <a href="https://www.tga.gov.au/resources/guidance/understanding-general-health-or-wellness-software-exclusion">general health or wellness exclusion</a></li>
+      <li><a href="https://www.ndss.com.au/products/continuous-glucose-monitoring/">NDSS CGM eligibility</a>; <a href="https://www.diabetesaustralia.com.au/wp-content/uploads/DA-budget-submission-CGM-public.pdf">Diabetes Australia CGM submission</a></li>
+      <li><a href="https://www.aihw.gov.au/reports/diabetes/diabetes/contents/how-common-is-diabetes/type-2-diabetes">AIHW: type 2 diabetes in Australia</a></li>
+      <li><a href="https://www.defeatdiabetes.com.au/">Defeat Diabetes</a>; <a href="https://www.sugarfit.com/">Sugarfit</a>; <a href="https://usa.twinhealth.com/">Twin Health</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9904218/">Sattar et al. 2022, South Asian remission</a>; <a href="https://www.ncl.ac.uk/magres/research/diabetes/reversal/">Newcastle: personal fat threshold</a>; <a href="https://www.thelancet.com/journals/landia/article/PIIS2213-8587(23)00385-6/fulltext">DiRECT 5-year</a></li>
+      <li>AI pricing: Anthropic model price list (Nov 2026); Gemini prices from third-party trackers, Dec 2026</li>
+    </ul>
+  </section>
+</div>

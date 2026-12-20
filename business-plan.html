@@ -1,0 +1,381 @@
+<title>1000 Autumns Steady</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: 1000 Autumns brand (cream, bark, forest olive, square corners). One reading column; app mock-ups in a wrapping grid of phone frames */
+:root{
+  --bg:#f5efe5; --paper:#fbf8f2; --ink:#2a231e; --muted:#6b5f55; --line:#ddd2c3;
+  --bark:#9a5730; --forest:#3f4a37; --leaf:#5d7a4a; --gold:#c08a2e; --rise:#b5562f;
+  --phone:#fffdf9; --phone-ink:#2a231e; --chip:#efe6d8;
+  --font:"Jost",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1c1814; --paper:#25201b; --ink:#efe7db; --muted:#b5a898; --line:#3d342c;
+  --bark:#d38a5c; --forest:#a9b89a; --leaf:#93b37c; --gold:#e0ad55; --rise:#e88a62;
+  --phone:#2b251f; --phone-ink:#efe7db; --chip:#3a3129; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c1814; --paper:#25201b; --ink:#efe7db; --muted:#b5a898; --line:#3d342c;
+  --bark:#d38a5c; --forest:#a9b89a; --leaf:#93b37c; --gold:#e0ad55; --rise:#e88a62;
+  --phone:#2b251f; --phone-ink:#efe7db; --chip:#3a3129; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.6;font-weight:400}
+.wrap{max-width:900px;margin:0 auto;padding-block:48px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+h1,h2,h3,h4{font-weight:500;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:400}
+h2{font-size:1.75rem;font-weight:400}
+h3{font-size:1.15rem}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bark);font-weight:500}
+.lede{font-size:1.2rem;color:var(--muted);font-weight:300}
+.sechead{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:20px}
+ul,ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
+.note{font-size:.88rem;color:var(--muted)}
+.callout{background:var(--paper);border:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.callout.warn{border-left:3px solid var(--rise)}
+.callout.key{border-left:3px solid var(--forest)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:.92rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.yes{color:var(--leaf);border-color:var(--leaf)} .tag.maybe{color:var(--gold);border-color:var(--gold)} .tag.later{color:var(--muted)}
+
+/* phone mock-ups */
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 20px}
+.shot{display:flex;flex-direction:column;gap:10px;align-items:center}
+.shot figcaption{font-size:.88rem;color:var(--muted);text-align:center;max-width:270px}
+.shot figcaption b{color:var(--ink);font-weight:500;display:block}
+figure{margin:0}
+.phone{width:100%;max-width:270px;aspect-ratio:9/18.5;background:var(--phone);color:var(--phone-ink);border:8px solid var(--ink);border-radius:30px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden;font-size:12px;line-height:1.4;box-shadow:12px 16px 28px rgba(20,16,12,.18)}
+.ph-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}
+.ph-title{font-size:16px;font-weight:500}
+.ph-sub{font-size:10.5px;color:var(--muted)}
+.tile{background:var(--chip);padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+.tile .big{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .lbl{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px} .row>*{flex:1;min-width:0}
+.check{display:flex;gap:8px;align-items:center;font-size:11.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+.box{width:13px;height:13px;border:1.5px solid var(--forest);flex:none}
+.box.on{background:var(--forest)}
+.btn{background:var(--bark);color:#fff8ef;text-align:center;padding:8px;font-size:11.5px;font-weight:500;margin-top:auto}
+.btn.ghost{background:transparent;color:var(--bark);border:1px solid var(--bark)}
+.bar{height:5px;background:var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--leaf)}
+.score{display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:8px}
+.score .bar{flex:1}
+.bubble{padding:8px 10px;max-width:88%;font-size:11.5px}
+.bubble.ai{background:var(--chip);align-self:flex-start}
+.bubble.me{background:var(--forest);color:var(--bg);align-self:flex-end}
+.chat{display:flex;flex-direction:column;gap:7px;flex:1}
+.input{border:1px solid var(--line);padding:7px 9px;color:var(--muted);font-size:11px}
+.conn{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:11.5px;gap:6px}
+.conn small{display:block;color:var(--muted);font-size:9.5px}
+.dot{font-size:9.5px;white-space:nowrap}
+.dot.on{color:var(--leaf)} .dot.off{color:var(--muted)}
+svg text{font-family:var(--font)}
+.ex{font-size:9px;color:var(--muted);text-align:center}
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <span class="eyebrow">1000 Autumns · Business plan draft · December 2026</span>
+  <h1>Steady: a daily blood sugar ritual for South Asian and vegetarian families</h1>
+  <p class="lede">A companion app from 1000 Autumns. It brings your watch, glucose readings and meals together in one place, and gives you a calm AI coach who knows your numbers.</p>
+  <p class="note">Working name "Steady". Draft for feedback. Figures are planning assumptions, not forecasts. All app screens use made-up example data.</p>
+</header>
+
+<section>
+  <div class="sechead"><span class="eyebrow">01 · Summary</span><h2>The plan in one page</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>The problem</h3><p>South Asians develop type 2 diabetes earlier and at lower body weights. Most diet apps are built around Western food. People don't know what rice, roti, dal, idli or sweets actually do to <i>their</i> blood sugar, and their readings sit in separate apps that never talk to each other.</p></div>
+    <div class="card"><h3>The product</h3><p>One app that pulls in watch stats, CGM or finger-prick readings, and food photos. It matches each meal to what your glucose did next. An AI coach who knows all of it helps you build a steady morning-to-night routine.</p></div>
+    <div class="card"><h3>Who it's for</h3><p>Start with South Asian adults in Australia with high blood sugar or a family history, and vegetarians of any background, who often eat carb-heavy meals and struggle to get enough protein. Then the UK, NZ and Canada.</p></div>
+    <div class="card"><h3>Why 1000 Autumns</h3><p>The brand already stands for a slow daily ritual rooted in Sri Lankan food culture. Steady carries that into an everyday habit. The app and the Daily Ritual drink support each other's audience without the app making health claims about the drink.</p></div>
+  </div>
+  <div class="callout key"><strong>The ask from reviewers</strong><p>Is the problem real for people you know? Would they pay A$99 a year? What would make you trust or distrust it? Who should we talk to first?</p></div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">02 · Problem</span><h2>Why existing tools fall short</h2></div>
+  <ul>
+    <li><b>The food doesn't fit.</b> Calorie apps have weak data for home-cooked dal, sambol, kottu, thosai, biryani or mithai. Low-carb programs like Defeat Diabetes tell people to cut the foods their family eats every day.</li>
+    <li><b>The data is scattered.</b> Steps sit in the watch app, glucose in the meter or CGM app, meals nowhere. Nobody connects "what I ate" with "what my sugar did".</li>
+    <li><b>CGMs are expensive.</b> In Australia the government subsidy covers type 1 diabetes only. People with type 2 pay about A$200 a month. Most of our audience will use a finger-prick meter, so the app has to work well with one.</li>
+    <li><b>Vegetarians lose muscle.</b> When people cut back on food, low protein means they lose muscle as well as fat. That makes blood sugar harder to manage over time.</li>
+    <li><b>Motivation fades.</b> Health apps keep only about 3% of users after 30 days. Logging alone doesn't keep people going. Feedback and encouragement do.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">03 · The app</span><h2>What Steady looks like</h2><p class="note">Concept screens with example data for a made-up user, "Priya", 46, vegetarian, Sydney.</p></div>
+
+  <div class="screens">
+
+    <figure class="shot">
+      <div class="phone">
+        <div class="ph-top"><span>6:42</span><span>Steady</span></div>
+        <div><div class="ph-sub">Good morning, Priya</div><div class="ph-title">Your morning ritual</div></div>
+        <div class="row">
+          <div class="tile"><span class="lbl">Fasting</span><span class="big">6.4</span><span class="ph-sub">mmol/L · −0.3 this week</span></div>
+          <div class="tile"><span class="lbl">Sleep</span><span class="big">7h 05</span><span class="ph-sub">from your watch</span></div>
+        </div>
+        <div class="row">
+          <div class="tile"><span class="lbl">Yesterday</span><span class="big">8,940</span><span class="ph-sub">steps</span></div>
+          <div class="tile"><span class="lbl">Resting HR</span><span class="big">64</span><span class="ph-sub">bpm</span></div>
+        </div>
+        <div>
+          <div class="check"><span class="box on"></span>Finger prick before breakfast</div>
+          <div class="check"><span class="box on"></span>Weigh in (Mondays)</div>
+          <div class="check"><span class="box"></span>Photo your breakfast</div>
+          <div class="check"><span class="box"></span>10-minute walk after lunch</div>
+        </div>
+        <div class="btn">Log a reading</div>
+      </div>
+      <figcaption><b>Today</b>A short morning check-in pulls in last night's sleep and yesterday's steps from the watch, alongside today's fasting reading.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <div class="phone">
+        <div class="ph-top"><span>13:05</span><span>Meal scan</span></div>
+        <svg viewBox="0 0 240 120" width="100%" role="img" aria-label="Illustration of a plate with rice, dal and vegetables">
+          <rect width="240" height="120" fill="var(--chip)"/>
+          <circle cx="120" cy="60" r="52" fill="var(--phone)" stroke="var(--line)" stroke-width="2"/>
+          <circle cx="102" cy="52" r="26" fill="#f3ecdc" stroke="var(--line)"/>
+          <circle cx="140" cy="48" r="16" fill="#d9a441"/>
+          <circle cx="138" cy="78" r="14" fill="#6f8f4e"/>
+          <circle cx="106" cy="86" r="9" fill="#b5562f"/>
+        </svg>
+        <div><div class="ph-title">Rice, dal &amp; beans curry</div><div class="ph-sub">About 1½ cups rice · AI estimate, tap to adjust</div></div>
+        <div class="row">
+          <div class="tile"><span class="lbl">Carbs</span><span class="big">78g</span></div>
+          <div class="tile"><span class="lbl">Sugar</span><span class="big">6g</span></div>
+          <div class="tile"><span class="lbl">Protein</span><span class="big">16g</span></div>
+        </div>
+        <div class="score"><span>Steady sugar</span><span class="bar"><i style="width:45%"></i></span><span>4.5</span></div>
+        <div class="score"><span>Protein</span><span class="bar"><i style="width:40%"></i></span><span>4</span></div>
+        <div class="tile"><span class="lbl">Try next time</span><span>Half the rice, add a palm of paneer or a boiled egg, and keep the beans. Roughly −30g carbs, +12g protein.</span></div>
+        <div class="btn ghost">Remind me to check at 2 hours</div>
+      </div>
+      <figcaption><b>Meal photo</b>Snap a plate or a nutrition label. Steady estimates carbs, sugar and protein, scores the meal, and suggests a swap that keeps the dish.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <div class="phone">
+        <div class="ph-top"><span>15:20</span><span>After lunch</span></div>
+        <div><div class="ph-title">How lunch landed</div><div class="ph-sub">Rice, dal &amp; beans curry · 13:05</div></div>
+        <svg viewBox="0 0 240 130" width="100%" role="img" aria-label="Glucose curve rising from 6.1 to a peak of 9.2 an hour after lunch, back to 7.4 at two hours">
+          <rect width="240" height="130" fill="var(--chip)"/>
+          <g stroke="var(--line)" stroke-width="1">
+            <line x1="28" y1="20" x2="232" y2="20"/><line x1="28" y1="55" x2="232" y2="55"/><line x1="28" y1="90" x2="232" y2="90"/>
+          </g>
+          <rect x="28" y="55" width="204" height="35" fill="var(--leaf)" opacity=".12"/>
+          <g fill="var(--muted)" font-size="9">
+            <text x="4" y="23">10</text><text x="8" y="58">8</text><text x="8" y="93">6</text>
+            <text x="28" y="122">13:00</text><text x="96" y="122">14:00</text><text x="164" y="122">15:00</text>
+          </g>
+          <polyline fill="none" stroke="var(--bark)" stroke-width="2.5" points="30,92 50,86 70,62 90,40 110,35 130,42 150,56 170,68 190,74 210,78 230,80"/>
+          <line x1="34" y1="20" x2="34" y2="108" stroke="var(--forest)" stroke-dasharray="3 3"/>
+          <circle cx="110" cy="35" r="3.5" fill="var(--bark)"/>
+          <text x="114" y="30" font-size="9" fill="var(--ink)">9.2</text>
+        </svg>
+        <div class="row">
+          <div class="tile"><span class="lbl">+30 min</span><span class="big">+1.6</span></div>
+          <div class="tile"><span class="lbl">+60 min</span><span class="big" style="color:var(--rise)">+3.1</span></div>
+          <div class="tile"><span class="lbl">+2 hrs</span><span class="big">+1.3</span></div>
+        </div>
+        <div class="tile"><span>Your peak was higher than after Tuesday's thosai and sambar (+1.9). On days you walked after lunch, the peak was about 1.0 lower.</span></div>
+        <div class="ex">No CGM? A 2-hour finger prick fills in the +2 hrs box.</div>
+      </div>
+      <figcaption><b>Meal to glucose match</b>Each meal photo is lined up with the CGM curve, or a 2-hour finger prick, so people learn which of their own dishes spike them.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <div class="phone">
+        <div class="ph-top"><span>20:10</span><span>Coach</span></div>
+        <div class="ph-title">Talk to your coach</div>
+        <div class="chat">
+          <div class="bubble ai">Nice week, Priya. Your fasting average is down from 6.7 to 6.4, and you walked after dinner on 5 of 7 nights.</div>
+          <div class="bubble me">I had two laddoos at a family function and my sugar went to 10. Have I ruined it?</div>
+          <div class="bubble ai">Not at all. One evening doesn't undo a week. Tomorrow morning might read a little higher, which is normal. Get back to your usual breakfast and a walk after lunch. Want me to plan a lighter dinner for tomorrow?</div>
+          <div class="bubble me">Yes please, vegetarian</div>
+        </div>
+        <div class="input">Ask about your meals, readings or goals…</div>
+        <div class="ex">Gives general wellness guidance only. Medication questions go to your GP.</div>
+      </div>
+      <figcaption><b>AI coach</b>A conversation with an AI that can see your trends, meals, steps and sleep. It encourages you, plans meals, and stays inside wellness limits.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <div class="phone">
+        <div class="ph-top"><span>Sun</span><span>Weekly</span></div>
+        <div><div class="ph-title">Your week</div><div class="ph-sub">8–14 December</div></div>
+        <svg viewBox="0 0 240 86" width="100%" role="img" aria-label="Fasting glucose by day, trending from 6.8 down to 6.3">
+          <rect width="240" height="86" fill="var(--chip)"/>
+          <g fill="var(--bark)">
+            <rect x="16" y="20" width="22" height="50"/><rect x="48" y="24" width="22" height="46"/><rect x="80" y="22" width="22" height="48"/>
+            <rect x="112" y="28" width="22" height="42"/><rect x="144" y="30" width="22" height="40"/><rect x="176" y="27" width="22" height="43"/><rect x="208" y="33" width="22" height="37"/>
+          </g>
+          <g fill="var(--muted)" font-size="8.5"><text x="20" y="81">M</text><text x="53" y="81">T</text><text x="84" y="81">W</text><text x="117" y="81">T</text><text x="150" y="81">F</text><text x="181" y="81">S</text><text x="213" y="81">S</text></g>
+          <text x="16" y="13" font-size="8.5" fill="var(--ink)">Fasting mmol/L · 6.8 → 6.3</text>
+        </svg>
+        <div class="row">
+          <div class="tile"><span class="lbl">Weight</span><span class="big">−0.6</span><span class="ph-sub">kg</span></div>
+          <div class="tile"><span class="lbl">Strength</span><span class="big">3</span><span class="ph-sub">sessions</span></div>
+        </div>
+        <div class="row">
+          <div class="tile"><span class="lbl">Protein avg</span><span class="big">71g</span><span class="ph-sub">goal 85g</span></div>
+          <div class="tile"><span class="lbl">Meals logged</span><span class="big">17</span></div>
+        </div>
+        <div class="tile"><span class="lbl">Focus for next week</span><span>Add protein at breakfast: curd, paneer bhurji or a whey shake.</span></div>
+        <div class="btn ghost">Make a summary for my GP</div>
+      </div>
+      <figcaption><b>Weekly report</b>A plain-English summary of the week, one thing to focus on next, and a tidy PDF to take to your GP.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <div class="phone">
+        <div class="ph-top"><span>Settings</span><span>Connections</span></div>
+        <div class="ph-title">Connect your devices</div>
+        <div>
+          <div class="conn"><div>Apple Health / Health Connect<small>steps, sleep, heart rate, workouts</small></div><span class="dot on">Connected</span></div>
+          <div class="conn"><div>Watch<small>Apple Watch, Galaxy, Pixel, Fitbit, Garmin</small></div><span class="dot on">Via Health</span></div>
+          <div class="conn"><div>Glucose meter<small>Bluetooth meter, or type it in</small></div><span class="dot on">Manual</span></div>
+          <div class="conn"><div>CGM<small>Dexcom, Libre, Sibionics and more</small></div><span class="dot off">Add</span></div>
+          <div class="conn"><div>Upload CGM file<small>LibreView or Clarity export</small></div><span class="dot off">Import</span></div>
+          <div class="conn"><div>Smart scale<small>weight, body fat</small></div><span class="dot off">Add</span></div>
+        </div>
+        <div class="tile"><span>Your data stays in Australia and is never sold or used for ads. Delete it any time.</span></div>
+      </div>
+      <figcaption><b>Connections</b>One hub reads whatever the user already owns. Nothing is required except a phone.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">04 · Features</span><h2>What each feature needs, and whether it's possible</h2></div>
+  <div class="tbl"><table>
+    <tr><th>Feature</th><th>How it works</th><th>Can we do it?</th></tr>
+    <tr><td><b>Watch stats</b></td><td>Read steps, sleep, heart rate, HRV and workouts from Apple Health on iPhone, or Health Connect on Android. Apple Watch, Samsung, Pixel, Fitbit and Oura already write there. Garmin writes basic data there too. Garmin-only scores (Body Battery, Training Readiness) need Garmin's developer program, which charges per user from April 2027.</td><td><span class="tag yes">Yes, at launch</span></td></tr>
+    <tr><td><b>CGM monitoring</b></td><td>Dexcom writes to Apple Health, delayed about 3 hours. Dexcom's own API is free for testing but limited to 5 users until Dexcom approves the app. Libre and other brands vary by phone and country, so this needs testing on real devices. A LibreView or Clarity file upload always works as a fallback. Not live, so never a replacement for the CGM's own alarms.</td><td><span class="tag maybe">Partly, brand by brand</span></td></tr>
+    <tr><td><b>Finger-prick readings</b></td><td>Type the number in, or snap a photo of the meter screen and the AI reads it. Bluetooth meters such as Accu-Chek and Contour write to Apple Health through their own apps. Reminders ask for a fasting reading and a 2-hour reading after chosen meals.</td><td><span class="tag yes">Yes, at launch</span></td></tr>
+    <tr><td><b>Food photos</b></td><td>Claude Haiku 5.5 estimates the dish, portion, carbs, sugar, fibre and protein, and scores it. The user can correct the portion. Barcode lookup covers packaged food. The model is taught South Asian and vegetarian dishes and their usual Australian portions.</td><td><span class="tag yes">Yes. Accuracy to be tested first</span></td></tr>
+    <tr><td><b>Meal to glucose match</b></td><td>Line up each meal's time with CGM readings for the next 2 hours, or with the 2-hour finger prick. Over time, show each person their own "steadiest" and "spikiest" dishes.</td><td><span class="tag yes">Yes</span></td></tr>
+    <tr><td><b>AI coach chat</b></td><td>Claude receives a compact summary of the user's recent stats, meals and goals with each conversation. It encourages, plans meals and explains patterns. Built-in limits: no diagnosis or medication advice. It points to a GP for anything clinical and flags very high or low readings with a "contact your doctor" message.</td><td><span class="tag yes">Yes, at launch</span></td></tr>
+    <tr><td><b>GP summary</b></td><td>One-tap PDF: fasting and 2-hour averages, weight trend, activity and meal patterns.</td><td><span class="tag yes">Yes</span></td></tr>
+    <tr><td><b>Languages and family</b></td><td>Sinhala, Tamil, Hindi and more. A family member can be added as a "support person" to cook and plan meals with.</td><td><span class="tag later">Later</span></td></tr>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">05 · Market</span><h2>Who we serve first</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>Australia today</h3><p>About 1.2 million people are registered with type 2 diabetes (AIHW), and Diabetes Australia reports numbers up about 10% in two years. Many more have high blood sugar but no diagnosis. Australia's South Asian community is large and growing fast, and has a much higher risk of type 2 diabetes.</p></div>
+    <div class="card"><h3>Vegetarians</h3><p>Many South Asian families are fully or mostly vegetarian. Their daily food is often high in rice, wheat and lentils and low in protein. Western low-carb plans lean on meat and don't suit them. That's a clear gap.</p></div>
+    <div class="card"><h3>Beachhead</h3><p>Sydney and Melbourne South Asian communities. 1000 Autumns is already based in Western Sydney, and people can be reached through temples, gurdwaras, community groups, GPs and pharmacies.</p></div>
+    <div class="card"><h3>Next</h3><p>The UK, NZ and Canada have large South Asian diasporas and the same unmet need. The app and AI travel without a big local team.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Competitor</th><th>Strength</th><th>Where Steady is different</th></tr>
+    <tr><td>Defeat Diabetes (AU, A$129/yr)</td><td>Doctor-led, partnered with Diabetes Australia, published studies</td><td>Keeps your cultural food. Photo coaching. Watch and CGM matching. Vegetarian protein focus</td></tr>
+    <tr><td>Sugarfit (India)</td><td>Shows South Asians pay for CGM-led coaching programs</td><td>Not in Australia. Expensive. App store reviews raise service complaints</td></tr>
+    <tr><td>Levels, Nutrisense, Signos (US)</td><td>Polished CGM apps</td><td>Need a CGM, cost US$100+ a month, built around Western food</td></tr>
+    <tr><td>MyFitnessPal and similar</td><td>Huge food databases</td><td>No glucose matching, weak data for South Asian home cooking, no coach</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">06 · Business model</span><h2>How it makes money</h2></div>
+  <div class="tbl"><table>
+    <tr><th>Stream</th><th>What the customer gets</th><th class="num">Price (to test)</th></tr>
+    <tr><td>Free</td><td>Morning check-in, watch sync, 3 meal photos a day, weekly summary</td><td class="num">A$0</td></tr>
+    <tr><td>Steady Plus</td><td>Unlimited meal photos, meal-to-glucose matching, AI coach chat, protein plan, GP summary</td><td class="num">A$12.99/mo or A$99/yr</td></tr>
+    <tr><td>14-day Glucose Sprint</td><td>Guided food experiment with a CGM sensor the user buys from a pharmacy. Ends with a "your foods ranked" report</td><td class="num">A$49 one-off</td></tr>
+    <tr><td>Community and workplace programs</td><td>8-week group program with a dietitian, run through temples, associations and employers</td><td class="num">Per group</td></tr>
+    <tr><td>1000 Autumns products</td><td>Daily Ritual drink and future products, shown only as a morning ritual option and logged like any other food</td><td class="num">Shop pricing</td></tr>
+  </table></div>
+  <div class="callout warn"><strong>Keep the two businesses' claims separate</strong><p>The app must never say the Daily Ritual drink lowers blood sugar or helps diabetes. Under TGA and ACCC rules that turns a food into an unapproved therapeutic claim. The coach treats it like any other food and logs its sugar. Customers should see Steady as honest first and a shop second.</p></div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">07 · Go to market</span><h2>How people find it</h2></div>
+  <ol>
+    <li><b>Founder story.</b> The founder's own fasting glucose came down through food, walking and strength training. Shared openly, this is the most believable marketing we have.</li>
+    <li><b>The 1000 Autumns list.</b> The early-access subscribers and journal readers are the first beta group.</li>
+    <li><b>Community partners.</b> Free talks and "know your numbers" mornings at temples, gurdwaras and South Asian associations in Western Sydney, with a 4-week free trial code.</li>
+    <li><b>Health professionals.</b> Dietitians and GPs with South Asian patients get a clinician view of their patients' GP summaries (with consent).</li>
+    <li><b>Content.</b> Short videos in English and community languages: "what your thosai does to your sugar", with real CGM curves.</li>
+    <li><b>Small paid tests.</b> Instagram and Facebook ads aimed at South Asian communities, only after the free channels show what message works.</li>
+  </ol>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">08 · Numbers</span><h2>Costs and a simple three-year picture</h2><p class="note">Assumptions to challenge, not forecasts. Revenue is net of the 15% app store fee. A$1 ≈ US$0.65 (approximate).</p></div>
+  <div class="tbl"><table>
+    <tr><th>Per paying user per month</th><th class="num">Amount</th><th>Basis</th></tr>
+    <tr><td>Net revenue</td><td class="num">~A$8.50</td><td>60% annual (A$99) and 40% monthly (A$12.99), less 15% store fee</td></tr>
+    <tr><td>AI cost (photos, chat, weekly report)</td><td class="num">~A$0.40</td><td>Claude Haiku 5.5 for photos and chat, Sonnet 5.5 for reports</td></tr>
+    <tr><td>Hosting and data</td><td class="num">~A$0.15</td><td>Supabase (Sydney), error tracking, storage</td></tr>
+    <tr><td><b>Gross margin</b></td><td class="num"><b>~93%</b></td><td>Before marketing and people costs</td></tr>
+  </table></div>
+  <div class="tbl"><table>
+    <tr><th></th><th class="num">Year 1</th><th class="num">Year 2</th><th class="num">Year 3</th></tr>
+    <tr><td>Paying users at year end</td><td class="num">400</td><td class="num">2,000</td><td class="num">6,000</td></tr>
+    <tr><td>Subscription revenue</td><td class="num">A$20k</td><td class="num">A$122k</td><td class="num">A$408k</td></tr>
+    <tr><td>Sprints and programs</td><td class="num">A$5k</td><td class="num">A$30k</td><td class="num">A$90k</td></tr>
+    <tr><td><b>Total revenue</b></td><td class="num"><b>A$25k</b></td><td class="num"><b>A$152k</b></td><td class="num"><b>A$498k</b></td></tr>
+    <tr><td>Marketing (≈A$50 per new paying user)</td><td class="num">A$20k</td><td class="num">A$90k</td><td class="num">A$230k</td></tr>
+    <tr><td>AI, hosting, tools</td><td class="num">A$5k</td><td class="num">A$15k</td><td class="num">A$40k</td></tr>
+    <tr><td>Dietitian adviser, legal, regulatory review, insurance</td><td class="num">A$15k</td><td class="num">A$25k</td><td class="num">A$40k</td></tr>
+    <tr><td>Part-time help (support, community)</td><td class="num">A$0</td><td class="num">A$30k</td><td class="num">A$90k</td></tr>
+    <tr><td><b>Result</b></td><td class="num"><b>−A$15k</b></td><td class="num"><b>−A$8k</b></td><td class="num"><b>+A$98k</b></td></tr>
+  </table></div>
+  <p class="note">Paying users are averaged across each year for revenue. Founder time isn't costed. The make-or-break numbers are how many users stay past 3 months and what it costs to win each one. The pilot in section 10 measures both before money is spent on ads.</p>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">09 · Risks</span><h2>What could go wrong</h2></div>
+  <div class="tbl"><table>
+    <tr><th>Risk</th><th>What we do about it</th></tr>
+    <tr><td>Treated as a medical device by the TGA</td><td>Wellness wording only: "blood sugar habits", never "treat", "reverse" or "remission". No medication advice. Regulatory consultant reviews the app and store listing before launch.</td></tr>
+    <tr><td>Unsafe advice for people on insulin or sulfonylureas</td><td>Medication question at sign-up. Users on these medicines get extra caution and a "check with your GP before changing your diet" step. Very high or low readings show a "contact your doctor" message.</td></tr>
+    <tr><td>Food estimates are wrong</td><td>Test accuracy on 100 weighed South Asian meals before launch. Show ranges, let users correct portions, and learn from corrections.</td></tr>
+    <tr><td>People stop using it</td><td>A short morning ritual, a weekly report worth reading, a coach that notices progress, and a family support person.</td></tr>
+    <tr><td>CGM brands block or change access</td><td>The app works fully with a finger-prick meter. CGM is a bonus. File upload is the fallback.</td></tr>
+    <tr><td>Health data privacy</td><td>Data stored in Sydney. Consent at each step. Never sold, never used for ads. Full delete. Privacy policy written for health information.</td></tr>
+    <tr><td>Founder time spread across two businesses</td><td>Shared brand, audience and content. The app is built in stages with AI tools. Bring in help once revenue allows.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">10 · Roadmap</span><h2>Prove it, then build it</h2></div>
+  <div class="tbl"><table>
+    <tr><th>When</th><th>Step</th><th>Pass mark</th></tr>
+    <tr><td>Jan 2027</td><td>Talk to 15–20 people in the target group. Collect 100 weighed meal photos and test AI accuracy</td><td>Most name food confusion as a top struggle. Calories within ±25% on 70% of meals</td></tr>
+    <tr><td>Feb 2027</td><td>Steady page on 1000autumns.com with a waitlist and price shown</td><td>8%+ of visitors join the waitlist</td></tr>
+    <tr><td>Feb–Mar 2027</td><td>4-week WhatsApp pilot with 10–15 people. Founder replies using Claude</td><td>Half still active at week 4, and 30% will pay A$99</td></tr>
+    <tr><td>Apr–Jun 2027</td><td>Build version 1: morning check-in, watch sync, finger-prick log, meal photos, coach, weekly report</td><td>Beta users stay active</td></tr>
+    <tr><td>Jul 2027</td><td>Launch in Australia on iPhone and Android</td><td>400 paying users by June 2028</td></tr>
+    <tr><td>Late 2027</td><td>CGM connections, Glucose Sprint, community programs</td><td>Sprint buyers convert to Plus</td></tr>
+    <tr><td>2028</td><td>UK and NZ. Community languages</td><td>—</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">11 · Feedback</span><h2>Questions for reviewers</h2></div>
+  <ol>
+    <li>Do you, or people close to you, struggle with blood sugar and South Asian or vegetarian food? What have you tried?</li>
+    <li>Which feature would you use every day, and which would you never touch?</li>
+    <li>Would you pay A$12.99 a month, or A$99 a year? What would make it worth more?</li>
+    <li>Does it feel right for this to sit under 1000 Autumns, or should it have its own name?</li>
+    <li>Who should we partner with first: a temple, a community group, a dietitian, a GP practice?</li>
+  </ol>
+  <p class="note">Sources: AIHW (type 2 diabetes in Australia); NDSS CGM eligibility; Diabetes Australia CGM submission; TGA guidance on software exclusions 14A and 14B; Defeat Diabetes and Sugarfit published pricing; Garmin Connect Developer Program updates (Oct 2026); Anthropic API pricing (Nov 2026). Health app retention figure from eMarketer.</p>
+</section>
+
+</div>

@@ -1,0 +1,479 @@
+<title>1000 Evenings Build Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap">
+<style>
+/* Hallmark · shape: Long Document (a business plan read in full) · genre: atmospheric · theme: Refract (deal 1/3, seed 1000-summers-business-plan-6da2·7b079c7b·2026-12-20·r0) · job: review the technical plan · draw: manual (long document)
+ * hero: typographic header, no picture · nav: wordmark and one action · footer: wordmark over a short note · imagery: the product built, in slots · signature: the architecture diagram · refract: water, dusk colourway (custom tokens for 1000 Evenings)
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (range), the document is long, so sections alternate rows, tables and the screen grid instead of repeating one block */
+/* waive 58, 77: a business plan for reviewers is a long document; word count per screen is deliberate */
+/* waive F4: .p-btn is a button drawn inside the app mock-ups, not a page control */
+/* waive 69: the A$99 price recurs because the table, model and questions each need it */
+/* waive section-count: 12 sections, the plan's own outline */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem;
+  --text-display: clamp(2.5rem, 4.4vw + 1rem, 4.75rem); --text-section: clamp(1.9rem, 2vw + 1rem, 2.9rem); --text-title: clamp(1.2rem, 0.6vw + 0.95rem, 1.5rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.35rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-short: 220ms;
+  --container: 1200px; --measure: 720px; --gutter: 56px; --gap-columns: 28px; --section-gap: 112px;
+  --color-paper: oklch(97.6% 0.008 60); --color-paper-2: oklch(95.6% 0.01 60); --color-paper-3: oklch(92.8% 0.012 60);
+  --color-ink: oklch(24% 0.045 280); --color-ink-2: oklch(37% 0.04 280); --color-muted: oklch(51% 0.03 280);
+  --color-rule: oklch(89% 0.012 60); --color-rule-2: oklch(93% 0.01 60);
+  --color-accent: oklch(45% 0.12 280); --color-accent-hi: oklch(39% 0.12 282); --color-accent-ink: oklch(99% 0.004 60); --color-accent-soft: oklch(94% 0.025 285); --color-focus: oklch(52% 0.15 280);
+  --color-shade: oklch(80% 0.07 45); --color-shade-2: oklch(68% 0.08 300); --color-light: oklch(99.5% 0.01 80);
+  --spec-1: oklch(78% 0.15 32); --spec-2: oklch(90% 0.15 105); --spec-3: oklch(82% 0.13 175);
+  --color-rise: oklch(58% 0.16 35); --color-good: oklch(50% 0.12 150); --color-caution: oklch(62% 0.13 75);
+  --food-rice: oklch(95% 0.02 90); --food-dal: oklch(78% 0.14 80); --food-greens: oklch(58% 0.1 135); --food-chilli: oklch(58% 0.16 35);
+  --edge-btn: inset 0 1px 0 oklch(100% 0 0 / 0.25); --color-caution-ink: oklch(45% 0.1 70);
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.9), inset 0 0 0 1px oklch(100% 0 0 / 0.55);
+  --shadow-card: 18px 28px 48px -26px oklch(45% 0.08 290 / 0.35), 2px 3px 6px -2px oklch(35% 0.05 280 / 0.12);
+  --shadow-cast: 28px 40px 70px -30px oklch(55% 0.1 40 / 0.45);
+  --font-display: "Funnel Display", ui-sans-serif, system-ui, sans-serif; --font-body: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 22px; --radius-inner: 12px; --radius-pill: 999px;
+  --tracking-display: -0.032em; --display-weight: 400;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-accent-soft); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+a { color: var(--color-accent); text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+a:hover { color: var(--color-accent-hi); }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--color-ink); }
+h1 { font-size: var(--text-display); max-width: 13ch; }
+h2 { font-size: var(--text-section); max-width: 24ch; }
+h3 { font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.015em; }
+p { margin: 0; text-wrap: pretty; color: var(--color-ink-2); max-width: 65ch; }
+ul, ol { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--space-xs); color: var(--color-ink-2); max-width: 68ch; }
+li::marker { color: var(--color-muted); }
+b, strong { color: var(--color-ink); font-weight: 500; }
+svg { display: block; }
+figure { margin: 0; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.lead { font-size: var(--text-lead); line-height: 1.45; color: var(--color-muted); max-width: 46ch; }
+.small { font-size: var(--text-sm); color: var(--color-muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* nav */
+.nav { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding-block: var(--space-lg); }
+.wordmark { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.02em; color: var(--color-ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.wordmark svg { width: 22px; height: 22px; }
+
+/* buttons */
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font: 500 var(--text-md)/1 var(--font-body); text-decoration: none; box-shadow: var(--edge-btn), var(--shadow-card); transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-accent-hi); color: var(--color-accent-ink); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn--clear { background: color-mix(in oklab, var(--color-light) 82%, transparent); color: var(--color-ink); box-shadow: var(--edge-light), var(--shadow-card); }
+.btn--clear:hover { background: var(--color-light); color: var(--color-ink); }
+.btn--small { min-height: 40px; padding: 0 var(--space-md); font-size: var(--text-sm); }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: center; padding-block: var(--space-lg) var(--space-3xl); }
+.hero-copy { display: grid; gap: var(--space-lg); align-content: center; }
+.hero-note { font-size: var(--text-sm); color: var(--color-muted); }
+.pool { position: relative; border-radius: var(--radius-card); overflow: hidden; background: var(--color-shade); min-height: 560px; display: grid; place-items: center; padding: var(--space-xl) var(--space-lg); }
+.pool canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pool .panel { position: relative; width: min(100%, 360px); box-shadow: var(--edge-light), var(--shadow-cast); }
+
+/* clear panels (the app screens) */
+.panel { background: color-mix(in oklab, var(--color-light) 86%, transparent); border-radius: var(--radius-card); box-shadow: var(--edge-light), var(--shadow-card); padding: var(--space-md); display: grid; gap: var(--space-sm); align-content: start; font-size: 0.82rem; line-height: 1.4; color: var(--color-ink-2); }
+.p-head { display: grid; gap: var(--space-3xs); }
+.p-title { font-family: var(--font-display); font-size: 1.2rem; color: var(--color-ink); letter-spacing: -0.015em; line-height: 1.15; }
+.p-sub { font-size: 0.74rem; color: var(--color-muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-xs); }
+.tile { background: var(--color-paper-2); border-radius: var(--radius-inner); padding: var(--space-xs) var(--space-sm); display: grid; gap: 1px; min-width: 0; }
+.tile .k { font-size: 0.72rem; color: var(--color-muted); }
+.tile .v { font-family: var(--font-display); font-size: 1.35rem; color: var(--color-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .v.up { color: var(--color-rise); }
+.tile .u { font-size: 0.7rem; color: var(--color-muted); }
+.note-box { background: var(--color-accent-soft); border-radius: var(--radius-inner); padding: var(--space-sm); color: var(--color-ink); }
+.check { display: flex; gap: var(--space-xs); align-items: center; padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); }
+.box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--color-accent); flex: none; }
+.box.on { background: var(--color-accent); }
+.p-btn { border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); text-align: center; padding: var(--space-xs); font-weight: 500; }
+.p-btn.line { background: transparent; color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.meter { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 1.5rem; align-items: center; gap: var(--space-xs); }
+.track { height: 6px; border-radius: var(--radius-pill); background: var(--color-rule); overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--color-caution); border-radius: inherit; }
+.bubble { padding: var(--space-xs) var(--space-sm); border-radius: 14px; max-width: 88%; }
+.bubble.ai { background: var(--color-paper-2); justify-self: start; border-bottom-left-radius: 4px; }
+.bubble.me { background: var(--color-accent); color: var(--color-accent-ink); justify-self: end; border-bottom-right-radius: 4px; }
+.field { border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--color-rule); padding: var(--space-xs) var(--space-sm); color: var(--color-muted); }
+.conn { display: flex; justify-content: space-between; gap: var(--space-xs); padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); align-items: center; }
+.conn span:last-child { font-size: 0.72rem; color: var(--color-muted); white-space: nowrap; }
+.conn .on { color: var(--color-good); }
+.conn small { display: block; font-size: 0.7rem; color: var(--color-muted); }
+.chart text { font-family: var(--font-body); }
+
+/* document */
+.doc { display: grid; gap: var(--section-gap); padding-block: var(--space-2xl) var(--section-gap); }
+.sec { display: grid; gap: var(--space-lg); }
+.sec-head { display: grid; gap: var(--space-sm); padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--space-lg); padding-block: var(--space-lg); border-bottom: 1px solid var(--color-rule); }
+.row:first-child { border-top: 1px solid var(--color-rule); }
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-2xl) var(--gap-columns); }
+.shot { display: grid; gap: var(--space-md); align-content: start; }
+.shot [data-slot] { border-radius: var(--radius-card); background: var(--color-paper-2); padding: var(--space-lg); display: grid; }
+.shot figcaption { display: grid; gap: var(--space-2xs); }
+.shot figcaption b { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; letter-spacing: -0.01em; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.95rem; }
+th, td { text-align: left; padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: 1px solid var(--color-rule); vertical-align: top; color: var(--color-ink-2); }
+th { font-weight: 500; color: var(--color-muted); font-size: var(--text-sm); }
+td:first-child { color: var(--color-ink); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
+tr.total td { color: var(--color-ink); font-weight: 500; }
+.status { display: inline-block; font-size: var(--text-xs); font-weight: 500; padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); white-space: nowrap; background: var(--color-paper-3); color: var(--color-ink-2); }
+.status.yes { background: color-mix(in oklab, var(--color-good) 14%, var(--color-paper)); color: var(--color-good); }
+.status.part { background: color-mix(in oklab, var(--color-caution) 18%, var(--color-paper)); color: var(--color-caution-ink); }
+.figure-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--gap-columns); }
+.figure { display: grid; gap: var(--space-2xs); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+.figure .big { font-family: var(--font-display); font-weight: 300; font-size: clamp(2.6rem, 3vw + 1rem, 3.6rem); letter-spacing: -0.03em; line-height: 1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.aside { background: var(--color-paper-2); border-radius: var(--radius-card); padding: var(--space-lg); display: grid; gap: var(--space-xs); max-width: var(--measure); }
+.close { background: var(--color-paper-2); }
+.close-inner { display: grid; gap: var(--space-lg); padding-block: var(--space-3xl); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap: 80px; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .pool { min-height: 460px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+}
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap: 64px; } }
+@page { size: A4; margin: 14mm 0; }
+@media print {
+  :root { --gutter: 14mm; --section-gap: 40px; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .nav .btn, .hero .actions { display: none; }
+  .hero { padding-block: 0 var(--space-xl); }
+  .pool { min-height: 420px; }
+  .doc { padding-block: var(--space-lg); }
+  .sec-head, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .sec-head + *, h3 + .rows { break-before: avoid; page-break-before: avoid; }
+  .sec { display: block; } .sec > * + * { margin-top: var(--space-lg); }
+  .row, .shot, .figure, tr, .aside, .panel { break-inside: avoid; }
+  .tbl { overflow: visible; }
+  table { min-width: 0; }
+  .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
+  .close { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .foot { break-before: avoid; padding-block: var(--space-md); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+.doc-hero { display: grid; gap: var(--space-md); padding-block: var(--space-xl) var(--space-lg); }
+.doc-hero h1 { max-width: 18ch; }
+.diagram { overflow-x: auto; background: var(--color-paper-2); border-radius: var(--radius-card); padding: var(--space-lg); }
+.diagram svg { min-width: 680px; width: 100%; height: auto; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--color-paper-3); padding: 0 var(--space-2xs); border-radius: 4px; color: var(--color-ink); }
+@media print { .diagram { break-inside: avoid; padding: var(--space-sm); } .diagram svg { min-width: 0; } .arch-sec { break-before: page; } }
+</style>
+
+<div class="container">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="#top" id="top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="var(--color-accent)"/><circle cx="12" cy="12" r="10" fill="none" stroke="var(--color-shade-2)" stroke-width="1.5"/></svg>
+      1000 Evenings
+    </a>
+    <a class="btn btn--clear btn--small" href="#costs">Jump to costs</a>
+  </nav>
+
+  <header class="doc-hero">
+    <h1>How 1000 Evenings gets built</h1>
+    <p class="lead">Technical design, build plan, and the one-off and running costs.</p>
+    <p class="hero-note">Version 1, December 2026. Draft for review. Costs in Australian dollars at about A$1 = US$0.65.</p>
+  </header>
+</div>
+
+<main class="container doc">
+
+  <section class="sec">
+    <div class="sec-head"><h2>Summary</h2></div>
+    <div class="rows">
+      <div class="row"><h3>What we’re building</h3><p>An iPhone and Android app that collects watch stats and workouts, glucose readings (finger prick or CGM) and meal photos, matches each meal and workout to what glucose did next, and gives the user an AI coach who knows their numbers. Wellness only: no diagnosis, no medication advice.</p></div>
+      <div class="row"><h3>How</h3><p>One React and TypeScript codebase, wrapped as native apps with Capacitor. Supabase in Sydney for login, database, file storage and server functions. Claude for meal photos, meter photos, the coach and weekly reports.</p></div>
+      <div class="row"><h3>Who builds it</h3><p>The founder, working with Claude Code, about 580 hours from January to October 2027. Paid specialists cover legal, regulatory, security and dietitian review.</p></div>
+      <div class="row"><h3>What it costs</h3><p>About A$9k to A$19k one-off, with founder time not charged. Running costs start under A$50 a month in the pilot, about A$1,500 a month at launch and about A$5,900 a month at 6,000 paying users.</p></div>
+    </div>
+  </section>
+
+  <section class="sec arch-sec">
+    <div class="sec-head"><h2>Architecture</h2><p>Everything sensitive stays on the phone or in Sydney. AI and brand connections go through our own server functions, so keys never sit in the app.</p></div>
+    <div class="diagram">
+      <svg viewBox="0 0 900 1100" role="img" aria-label="Architecture diagram in five layers: data sources, the phone app, Supabase in Sydney, outside services, and monitoring">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--color-accent)"/></marker></defs>
+        <g font-size="14" fill="var(--color-ink)">
+          <rect x="10" y="20" width="880" height="150" rx="18" fill="var(--color-paper-2)" stroke="var(--color-rule)"/>
+          <text x="30" y="44" font-size="15" font-weight="500">1. Where the data comes from</text>
+          <g>
+            <rect x="24" y="58" width="160" height="92" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="36" y="82" font-weight="500">Smartwatches</text><text x="36" y="104" font-size="12" fill="var(--color-muted)">Apple Watch, Galaxy,</text><text x="36" y="120" font-size="12" fill="var(--color-muted)">Pixel, Fitbit, Garmin</text><text x="36" y="136" font-size="12" fill="var(--color-muted)">steps, workouts, sleep</text>
+            <rect x="196" y="58" width="160" height="92" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="208" y="82" font-weight="500">CGM sensors</text><text x="208" y="104" font-size="12" fill="var(--color-muted)">Dexcom, Libre,</text><text x="208" y="120" font-size="12" fill="var(--color-muted)">Sibionics and more</text>
+            <rect x="368" y="58" width="160" height="92" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="380" y="82" font-weight="500">Glucose meters</text><text x="380" y="104" font-size="12" fill="var(--color-muted)">Bluetooth, typed in,</text><text x="380" y="120" font-size="12" fill="var(--color-muted)">or a photo of the screen</text>
+            <rect x="540" y="58" width="160" height="92" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="552" y="82" font-weight="500">Camera</text><text x="552" y="104" font-size="12" fill="var(--color-muted)">meals, labels,</text><text x="552" y="120" font-size="12" fill="var(--color-muted)">barcodes</text>
+            <rect x="712" y="58" width="164" height="92" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="724" y="82" font-weight="500">Exported files</text><text x="724" y="104" font-size="12" fill="var(--color-muted)">LibreView, Clarity,</text><text x="724" y="120" font-size="12" fill="var(--color-muted)">any brand’s CSV</text>
+          </g>
+
+          <rect x="10" y="210" width="880" height="220" rx="18" fill="var(--color-accent-soft)" stroke="var(--color-shade-2)"/>
+          <text x="30" y="236" font-size="15" font-weight="500">2. On the phone: the 1000 Evenings app (React, TypeScript, Capacitor)</text>
+          <rect x="24" y="252" width="200" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="36" y="276" font-weight="500">Health sync</text><text x="36" y="296" font-size="12" fill="var(--color-muted)">Apple Health and</text><text x="36" y="312" font-size="12" fill="var(--color-muted)">Health Connect plugin</text>
+          <rect x="237" y="252" width="200" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="249" y="276" font-weight="500">Camera and barcode</text><text x="249" y="296" font-size="12" fill="var(--color-muted)">shrinks photos to</text><text x="249" y="312" font-size="12" fill="var(--color-muted)">1024px before upload</text>
+          <rect x="450" y="252" width="200" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="462" y="276" font-weight="500">Logs and file upload</text><text x="462" y="296" font-size="12" fill="var(--color-muted)">readings, workouts,</text><text x="462" y="312" font-size="12" fill="var(--color-muted)">weight, CGM exports</text>
+          <rect x="663" y="252" width="213" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="675" y="276" font-weight="500">Reminders and cache</text><text x="675" y="296" font-size="12" fill="var(--color-muted)">2-hour checks, works</text><text x="675" y="312" font-size="12" fill="var(--color-muted)">offline, syncs later</text>
+          <rect x="24" y="342" width="852" height="70" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/>
+          <text x="36" y="368" font-weight="500">Five tabs: Today, Log, Coach, Insights, Me</text><text x="36" y="390" font-size="12" fill="var(--color-muted)">Astryx interface with the 1000 Evenings theme, light and dark</text>
+
+          <rect x="10" y="470" width="880" height="300" rx="18" fill="var(--color-paper-2)" stroke="var(--color-rule)"/>
+          <text x="30" y="496" font-size="15" font-weight="500">3. Supabase, Sydney region</text>
+          <rect x="24" y="512" width="200" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="36" y="536" font-weight="500">Auth</text><text x="36" y="556" font-size="12" fill="var(--color-muted)">email, Apple, Google</text>
+          <rect x="237" y="512" width="200" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="249" y="536" font-weight="500">Postgres</text><text x="249" y="556" font-size="12" fill="var(--color-muted)">row-level security,</text><text x="249" y="572" font-size="12" fill="var(--color-muted)">each user sees only theirs</text>
+          <rect x="450" y="512" width="200" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="462" y="536" font-weight="500">Storage</text><text x="462" y="556" font-size="12" fill="var(--color-muted)">meal photos, GP PDFs,</text><text x="462" y="572" font-size="12" fill="var(--color-muted)">uploaded files</text>
+          <rect x="663" y="512" width="213" height="76" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="675" y="536" font-weight="500">Scheduled jobs</text><text x="675" y="556" font-size="12" fill="var(--color-muted)">brand syncs, Sunday</text><text x="675" y="572" font-size="12" fill="var(--color-muted)">reports, reminders</text>
+          <rect x="24" y="602" width="530" height="150" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/>
+          <text x="36" y="626" font-weight="500">Edge functions</text>
+          <g font-size="13" fill="var(--color-ink-2)"><text x="36" y="652">analyse-meal</text><text x="36" y="674">read-meter</text><text x="36" y="696">coach</text><text x="36" y="718">weekly-report</text>
+          <text x="290" y="652">import-file</text><text x="290" y="674">match-meals</text><text x="290" y="696">match-exercise</text><text x="290" y="718">cgm-connectors</text></g>
+          <rect x="567" y="602" width="309" height="150" rx="10" fill="var(--color-light)" stroke="var(--color-shade-2)"/>
+          <text x="579" y="626" font-weight="500">CGM connector layer</text>
+          <g font-size="12" fill="var(--color-muted)"><text x="579" y="650">one adapter per brand, added as needed</text><text x="579" y="670">every reading saved in mmol/L</text><text x="579" y="690">with its source and any delay</text><text x="579" y="710">duplicates from two routes removed</text><text x="579" y="730">file import when there’s no API</text></g>
+
+          <rect x="10" y="810" width="880" height="160" rx="18" fill="var(--color-paper-2)" stroke="var(--color-rule)"/>
+          <text x="30" y="836" font-size="15" font-weight="500">4. Outside services</text>
+          <rect x="24" y="852" width="160" height="96" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="36" y="876" font-weight="500">Claude API</text><text x="36" y="898" font-size="12" fill="var(--color-muted)">meals, meters,</text><text x="36" y="914" font-size="12" fill="var(--color-muted)">coach, reports</text>
+          <rect x="196" y="852" width="160" height="96" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="208" y="876" font-weight="500">Dexcom API v3</text><text x="208" y="898" font-size="12" fill="var(--color-muted)">first brand</text><text x="208" y="914" font-size="12" fill="var(--color-muted)">connector</text>
+          <rect x="368" y="852" width="160" height="96" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="380" y="876" font-weight="500">More brands</text><text x="380" y="898" font-size="12" fill="var(--color-muted)">added as each brand</text><text x="380" y="914" font-size="12" fill="var(--color-muted)">opens access; Nightscout</text>
+          <rect x="540" y="852" width="160" height="96" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="552" y="876" font-weight="500">Open Food Facts</text><text x="552" y="898" font-size="12" fill="var(--color-muted)">barcode lookups</text>
+          <rect x="712" y="852" width="164" height="96" rx="10" fill="var(--color-light)" stroke="var(--color-rule)"/><text x="724" y="876" font-weight="500">RevenueCat</text><text x="724" y="898" font-size="12" fill="var(--color-muted)">App Store and</text><text x="724" y="914" font-size="12" fill="var(--color-muted)">Play billing</text>
+
+          <rect x="10" y="1000" width="880" height="84" rx="18" fill="var(--color-paper-2)" stroke="var(--color-rule)"/>
+          <text x="30" y="1026" font-size="15" font-weight="500">5. Monitoring and delivery</text>
+          <text x="30" y="1050" font-size="12" fill="var(--color-muted)">Sentry for crashes and errors, with no health data. PostHog for anonymous usage.</text>
+          <text x="30" y="1068" font-size="12" fill="var(--color-muted)">GitHub Actions runs tests on every change and builds to TestFlight and Google Play testing.</text>
+        </g>
+        <g stroke="var(--color-accent)" stroke-width="2" fill="none" marker-end="url(#ah)">
+          <path d="M104 150 V206"/><path d="M276 150 V206"/><path d="M448 150 V206"/><path d="M620 150 V206"/><path d="M794 150 V206"/>
+          <path d="M450 430 V466"/>
+          <path d="M104 770 V806"/><path d="M276 770 V806"/><path d="M448 770 V806"/><path d="M620 770 V806"/><path d="M794 770 V806"/>
+        </g>
+        <text x="462" y="454" font-size="12" fill="var(--color-muted)">secure connection with the user’s sign-in</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Technology choices</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+      <tr><td>App</td><td>React 19, TypeScript, Vite</td><td>One codebase for iPhone, Android and the web. Claude Code is strongest here</td></tr>
+      <tr><td>Native wrapper</td><td>Capacitor 7</td><td>Turns the web app into real App Store and Play Store apps with access to the camera, notifications and health data</td></tr>
+      <tr><td>Interface kit</td><td>Astryx design system with a 1000 Evenings theme</td><td>Already installed. 90+ ready components, light and dark modes, accessible by default</td></tr>
+      <tr><td>Health data</td><td>@capgo/capacitor-health (v9)</td><td>Reads steps, sleep, heart rate, HRV, workouts and blood glucose from Apple Health and Health Connect</td></tr>
+      <tr><td>Backend</td><td>Supabase (Postgres, Auth, Storage, Edge Functions) in the Sydney region</td><td>Data stays in Australia. Row-level security means each user can only ever read their own rows</td></tr>
+      <tr><td>AI</td><td>Claude Haiku 5.5 for photos, meter reading and chat. Claude Sonnet 5.5 for weekly reports</td><td>Cheapest capable vision model at about US$0.10 per million input tokens. Sonnet where writing quality matters</td></tr>
+      <tr><td>Food data</td><td>Open Food Facts barcode lookup, plus our own South Asian dish library</td><td>Free, open data for packaged food. Our library improves estimates for home cooking</td></tr>
+      <tr><td>Subscriptions</td><td>RevenueCat on top of App Store and Play billing</td><td>Handles trials, renewals and refunds on both stores. Free until US$2.5k a month in revenue</td></tr>
+      <tr><td>Monitoring</td><td>Sentry (errors), PostHog (usage)</td><td>Both have free tiers. Configured so no readings, meals or names are sent to them</td></tr>
+      <tr><td>Builds and tests</td><td>GitHub, GitHub Actions, Vitest, Playwright, Fastlane</td><td>Every change is tested automatically. Store builds are scripted, not done by hand</td></tr>
+    </table></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>What the app looks like</h2><p>Five tabs along the bottom. The concept screens are in the business plan.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Tab</th><th>Screens</th><th>Main actions</th></tr></thead>
+      <tr><td>Today</td><td>Morning check-in, today’s readings, watch stats, checklist</td><td>Log a reading, tick a habit, see the day at a glance</td></tr>
+      <tr><td>Log</td><td>Camera, meal result, barcode scan, meter photo, manual entry</td><td>Photograph a meal, correct the portion, set a 2-hour reminder</td></tr>
+      <tr><td>Coach</td><td>Chat, suggested questions, meal plans</td><td>Ask about readings and meals, get a plan for tomorrow or a festival</td></tr>
+      <tr><td>Insights</td><td>Meal-to-glucose curves, exercise effects, foods ranked, weekly report, trends</td><td>See which dishes spike and which walks or workouts help, read the week, make a GP summary</td></tr>
+      <tr><td>Me</td><td>Profile, goals, devices, family support person, subscription, privacy</td><td>Connect a watch or CGM, invite a family member, export or delete data</td></tr>
+    </table></div>
+    <p class="small">Onboarding takes five steps: goal and background, food habits (vegetarian, regional cuisine), medication safety question, device connections, reminder times.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Where the data comes from</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Source</th><th>How we get it</th><th>How often</th><th>Notes</th></tr></thead>
+      <tr><td>Watch: steps, sleep, heart rate, HRV</td><td>Apple Health or Health Connect through the health plugin</td><td>On app open and in the background where the phone allows</td><td>Works for Apple Watch, Samsung, Pixel, Fitbit, Oura and basic Garmin data</td></tr>
+      <tr><td>Watch: workouts</td><td>Same route: type, start and end, duration, active energy, average and peak heart rate, heart rate zones where the watch records them</td><td>On sync</td><td>Used to measure how exercise moves glucose (see Exercise and glucose)</td></tr>
+      <tr><td>Finger-prick readings</td><td>Typed in, a photo of the meter read by Claude, or Apple Health from Bluetooth meters</td><td>When the user logs</td><td>The user confirms the number before it’s saved</td></tr>
+      <tr><td>CGM, any brand</td><td>Apple Health or Health Connect if the brand writes there; a direct brand connection once built; otherwise an exported file</td><td>On sync, every 30 minutes for direct connections, or on upload</td><td>See CGM connections, brand by brand</td></tr>
+      <tr><td>Nightscout</td><td>The user’s Nightscout address and token</td><td>Every 15 minutes</td><td>For advanced CGM users</td></tr>
+      <tr><td>Meals</td><td>Photo or barcode</td><td>When the user logs</td><td>Photos shrunk to 1024px before upload (about 150 KB)</td></tr>
+      <tr><td>Weight</td><td>Typed in, or a smart scale through Apple Health or Health Connect</td><td>Weekly prompt</td><td>Optional</td></tr>
+    </table></div>
+    <p class="small">All glucose is stored in mmol/L. Dexcom values arrive in mg/dL and are divided by 18.0182. Every reading records its source and whether it was delayed.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>CGM connections, brand by brand</h2><p>Every CGM user can use the app from day one. We try three routes, in this order, and add direct brand connections one at a time as users ask for them.</p></div>
+    <div class="rows">
+      <div class="row"><h3>1. Through the phone’s health app</h3><p>If the brand’s own app writes glucose to Apple Health or Health Connect, we read it there with no extra work. Readings may be delayed (Dexcom’s Apple Health data is about 3 hours behind).</p></div>
+      <div class="row"><h3>2. A direct brand connection</h3><p>Built one brand at a time, where the brand offers developer access, starting with Dexcom API v3. The user signs in to their brand account and our server pulls readings every 30 minutes. New brands are prioritised by how many users ask.</p></div>
+      <div class="row"><h3>3. Export and upload</h3><p>The fallback that always works. The user exports from the brand’s app or website and uploads the file. We read LibreView, Dexcom Clarity and Sibionics exports, and any other CSV through a “match my columns” step the first time. Nightscout users can connect their site instead.</p></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Brand</th><th>Health app route</th><th>Direct route</th><th>Export route</th><th>Plan</th></tr></thead>
+      <tr><td>Dexcom (G6, G7, ONE+, Stelo)</td><td>Apple Health, about 3 hours behind. Health Connect to be checked</td><td>Dexcom API v3, free. 5 test users until approved</td><td>Clarity CSV</td><td>Launch with Apple Health and file. Direct connection in phase 5</td></tr>
+      <tr><td>FreeStyle Libre (2 Plus, 3 Plus)</td><td>To be checked on Australian phones</td><td>No public API found</td><td>LibreView CSV</td><td>File upload at launch</td></tr>
+      <tr><td>Sibionics</td><td>To be checked</td><td>To be checked</td><td>App export, format to be checked</td><td>File upload when the first user asks</td></tr>
+      <tr><td>Medtronic</td><td>Through its own app, to be checked</td><td>To be checked</td><td>CareLink export</td><td>On demand</td></tr>
+      <tr><td>Any other brand</td><td>If it writes to the health app</td><td>When the brand allows</td><td>Any CSV, columns matched once</td><td>Always available</td></tr>
+      <tr><td>Nightscout</td><td>Not needed</td><td>Nightscout API with the user’s token</td><td>Not needed</td><td>Phase 5</td></tr>
+    </table></div>
+    <p class="small">How it’s built: each brand is a small adapter with the same three jobs (fetch new readings, read an export file, describe itself: live or delayed, and by how much). Every adapter saves readings in one shared format: time in UTC, mmol/L, trend, brand, and whether it was delayed. If the same reading arrives by two routes, the database keeps one, preferring direct over health app over file. Adding a brand means writing one adapter, not changing the app.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Data model</h2><p>Main tables in Postgres. Every table has a user ID and a row-level security rule so people only see their own data. A support person only sees what the user shares.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Table</th><th>Holds</th><th>Key fields</th></tr></thead>
+      <tr><td>profiles</td><td>The person and their goals</td><td>name, birth year, sex, height, cuisine, vegetarian, goals, medication flags, timezone</td></tr>
+      <tr><td>glucose_readings</td><td>Every reading from any source</td><td>time (UTC), mmol/L, source (finger, Dexcom, Libre, Nightscout, file), context (fasting, 2-hour), delayed</td></tr>
+      <tr><td>meals</td><td>Each logged meal</td><td>time, photo path, dish name, portion, carbs, sugar, fibre, protein, fat, scores, swap, model version, user corrections</td></tr>
+      <tr><td>meal_responses</td><td>What glucose did after each meal</td><td>meal ID, baseline, change at 30, 60 and 120 minutes, peak, method (CGM or finger prick)</td></tr>
+      <tr><td>activity_daily</td><td>Daily watch summary</td><td>date, steps, active minutes, resting heart rate, HRV, workouts</td></tr>
+      <tr><td>workouts</td><td>Each workout from the watch</td><td>start, end, type, duration, active energy, average and peak heart rate, zones, source</td></tr>
+      <tr><td>exercise_responses</td><td>What glucose did around each workout</td><td>workout ID, glucose before, lowest and highest during, change at 2 hours, next-morning fasting</td></tr>
+      <tr><td>sleep_sessions</td><td>Each night</td><td>start, end, duration, stages if available</td></tr>
+      <tr><td>body_measures</td><td>Weight and waist</td><td>date, weight, waist, body fat</td></tr>
+      <tr><td>coach_messages</td><td>The chat</td><td>role, text, time, safety flags</td></tr>
+      <tr><td>weekly_reports</td><td>Saved reports and GP PDFs</td><td>week, summary, focus, PDF path</td></tr>
+      <tr><td>connections</td><td>Linked devices, brand accounts and file imports</td><td>brand, route (health app, direct, file), status, encrypted tokens, last sync, column mapping for custom CSVs</td></tr>
+      <tr><td>food_library</td><td>Shared dish and product data</td><td>dish, cuisine, typical portion, nutrients, barcode, verified by dietitian</td></tr>
+      <tr><td>consents, audit_log</td><td>What the user agreed to, and who touched what</td><td>consent type, version, time; action, actor, time</td></tr>
+    </table></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>How the AI works</h2></div>
+    <div class="rows">
+      <div class="row"><h3>Meal photo</h3><p>The app sends the shrunk photo and an optional note to the <code>analyse-meal</code> function. It calls Claude Haiku 5.5 at low effort with a fixed JSON schema (structured outputs), so every answer has the same fields: dish, portion, carbs, sugar, fibre, protein, fat, three scores, a coaching line and a swap. Our dish library is included in the cached system prompt so regional dishes are named correctly. The user can correct the portion, and corrections are saved to improve the library.</p></div>
+      <div class="row"><h3>Meter photo</h3><p>Same pattern, with a tiny schema: the number, the unit and how confident the model is. The user always confirms before the reading is saved.</p></div>
+      <div class="row"><h3>Coach chat</h3><p>Each message is sent with a compact summary of the last 14 days (fasting average, meal responses, steps, sleep, protein, goals), about 2,000 tokens, after a cached system prompt holding the coaching style and safety rules. The full history is never sent. The coach can plan meals, explain patterns and encourage. It can’t diagnose, change medication or promise results.</p></div>
+      <div class="row"><h3>Weekly report</h3><p>Every Sunday a scheduled function asks Claude Sonnet 5.5 to write the summary and one focus for next week, and builds the GP PDF from the stored numbers (the numbers come from the database, never from the model).</p></div>
+      <div class="row"><h3>Keeping costs down</h3><p>Prompt caching on the long system prompts. Photos shrunk before upload. Barcode results stored so a product is only looked up once. Free users capped at 3 photos a day; Plus users get a soft cap of 15 a day.</p></div>
+      <div class="row"><h3>Testing the AI</h3><p>A test set of 100 weighed South Asian meals with known nutrients, rerun whenever the prompt or model changes. Pass mark: calories within 25% on 70% of meals. A dietitian reviews a sample of coaching replies each month.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Matching meals to glucose</h2></div>
+    <ol>
+      <li><b>Baseline:</b> the last reading in the 30 minutes before the meal. With a finger prick, the app asks for one when the meal is logged if none exists.</li>
+      <li><b>With a CGM:</b> take readings at 30, 60 and 120 minutes after the meal (nearest reading within 10 minutes) and the peak in the 3 hours after. Store the change from baseline.</li>
+      <li><b>With a finger prick:</b> a reminder 2 hours after the meal. The 2-hour change is stored and the 30 and 60-minute boxes stay empty.</li>
+      <li><b>Overlaps:</b> if another meal is logged within 90 minutes, both are marked as a combined meal so they don’t skew the rankings.</li>
+      <li><b>Context:</b> each response also records whether the user walked in the hour after eating (from step data) and how they slept the night before.</li>
+      <li><b>Foods ranked:</b> after at least 3 responses for a dish, the app ranks the person’s own dishes from steadiest to spikiest, and notes what helped (walking, protein, smaller rice portion).</li>
+    </ol>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Exercise and glucose</h2><p>Watch data shows when people move. Matched against glucose, it shows them which kinds of movement keep their sugar steady.</p></div>
+    <div class="rows">
+      <div class="row"><h3>What we read</h3><p>Workouts (type, start, duration, active energy, average and peak heart rate, heart rate zones where available), daily steps and active minutes, resting heart rate and HRV for recovery.</p></div>
+      <div class="row"><h3>Walks after meals</h3><p>If the watch shows a walk workout or about 1,000 steps within an hour after a meal, that meal is tagged “walked”. Over time the app compares peaks with and without a walk, for example “walking after dinner lowered your peak by about 1.0”.</p></div>
+      <div class="row"><h3>Glucose around a workout</h3><p>With a CGM: readings in the 30 minutes before, during, and 2 hours after each workout. With a finger prick: an optional before-and-after prompt. Hard sessions can push glucose up for a while before it falls, and the app explains this so people aren’t alarmed.</p></div>
+      <div class="row"><h3>Next-morning effect</h3><p>Compare fasting readings after strength days, cardio days, late sessions and rest days, so each person sees their own pattern.</p></div>
+      <div class="row"><h3>Training balance</h3><p>Count strength sessions in a row and per week. If someone trains hard five or more days running and their fasting readings creep up, the coach suggests a rest day. General guidance favours 3 to 4 strength days a week plus daily walks after meals.</p></div>
+      <div class="row"><h3>Safety</h3><p>Users who take insulin or sulfonylureas are reminded that exercise can lower glucose, and readings below 4.0 mmol/L bring up the “contact your doctor” card.</p></div>
+      <div class="row"><h3>Where users see it</h3><p>An exercise card in Insights, workouts on the Today tab, exercise in the weekly report and GP summary, and the coach can see recent workouts when it answers.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Privacy, security and safety</h2></div>
+    <div class="rows">
+      <div class="row"><h3>Where data lives</h3><p>Database and photos in Supabase’s Sydney region. Encrypted in transit and at rest. Device tokens (Dexcom, Nightscout) are encrypted again inside the database.</p></div>
+      <div class="row"><h3>AI processing</h3><p>Photos and summaries are sent to Anthropic’s API for processing, which may happen outside Australia. Anthropic doesn’t train on API data by default. This must be stated in the privacy policy as an overseas disclosure under the Privacy Act. We send no names or contact details to the AI.</p></div>
+      <div class="row"><h3>User control</h3><p>Clear consent for each data type. Export everything as a file. Delete the account and all data from inside the app, as Apple and Google require.</p></div>
+      <div class="row"><h3>Store rules</h3><p>Health data is never used for ads or sold, and is never stored in iCloud, as Apple’s HealthKit rules require. A health apps declaration is completed for Google Play.</p></div>
+      <div class="row"><h3>Safety limits</h3><p>Readings below 4.0 or above 15.0 mmol/L show a “contact your doctor” card and pause coaching tips (thresholds to be confirmed by our clinical adviser). Users who say they take insulin or sulfonylureas get extra cautions and are told to check with their GP before changing their diet.</p></div>
+      <div class="row"><h3>Wellness wording</h3><p>No diagnosis, treatment or remission claims anywhere in the app, store listing or marketing, so it stays outside TGA medical device rules. A regulatory consultant reviews it before launch.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Build plan</h2><p>Founder hours working with Claude Code. About 15 hours a week over ten months.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Phase</th><th>When</th><th>What gets built</th><th class="r">Hours</th></tr></thead>
+      <tr><td>0. Prove demand</td><td class="num">Jan to Mar 2027</td><td>Landing page and waitlist, meal-photo accuracy test, WhatsApp pilot tooling (a simple admin page to draft coach replies with Claude)</td><td class="r">40</td></tr>
+      <tr><td>1. Foundations</td><td class="num">Apr 2027</td><td>Project setup, Astryx theme, login, database and security rules, onboarding, Today tab, manual readings</td><td class="r">90</td></tr>
+      <tr><td>2. Meals and AI</td><td class="num">May 2027</td><td>Camera, meal analysis, barcode, meter photo, 2-hour reminders, meal-to-glucose matching, coach chat</td><td class="r">120</td></tr>
+      <tr><td>3. Native, health data and exercise</td><td class="num">Jun 2027</td><td>Capacitor iPhone and Android builds, Apple Health and Health Connect (including CGM where brands write there), workouts and walks after meals, exercise matching, LibreView and Clarity file import, notifications, weekly report and GP PDF, subscriptions</td><td class="r">140</td></tr>
+      <tr><td>4. Beta and launch</td><td class="num">Jul 2027</td><td>TestFlight and Play testing with pilot users, fixes, store listings, privacy policy, launch</td><td class="r">70</td></tr>
+      <tr><td>5. CGM connectors and Sprint</td><td class="num">Aug to Oct 2027</td><td>Connector layer, Dexcom API, “match my columns” import for any CSV, Nightscout, Glucose Sprint, foods ranked, training balance tips, family support person. Then one new brand adapter at a time</td><td class="r">120</td></tr>
+      <tr class="total"><td>Total to full version</td><td></td><td></td><td class="r">580</td></tr>
+    </table></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Testing and quality</h2></div>
+    <ul>
+      <li><b>Automatic tests</b> on every change: unit tests for calculations (unit conversion, meal matching, rankings), end-to-end tests of the main flows in a browser.</li>
+      <li><b>AI test set</b> of 100 weighed meals, rerun on any prompt or model change.</li>
+      <li><b>Device testing</b> on at least one iPhone, one Android phone with Health Connect, an Apple Watch, and real Libre and Dexcom sensors.</li>
+      <li><b>Security checks</b>: database rules tested so one user can never read another’s data, and a basic outside security review before launch.</li>
+      <li><b>Beta</b> with 10 to 20 pilot users on TestFlight and Play internal testing for at least three weeks.</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="costs">
+    <div class="sec-head"><h2>One-off costs (CAPEX)</h2><p>What it costs to get to launch. Ranges, because some items depend on quotes. The founder’s build time (about 580 hours) isn’t charged.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Item</th><th>Detail</th><th class="r">Low</th><th class="r">High</th></tr></thead>
+      <tr><td>Test devices</td><td>Second-hand iPhone, Android phone with Health Connect, Apple Watch (skip any you own)</td><td class="r">A$800</td><td class="r">A$1,500</td></tr>
+      <tr><td>Glucose test kit</td><td>2 Libre sensors, 1 Dexcom sensor, a Bluetooth meter and strips</td><td class="r">A$350</td><td class="r">A$500</td></tr>
+      <tr><td>AI accuracy test</td><td>Kitchen scale, dietitian review of 100 meals</td><td class="r">A$600</td><td class="r">A$1,200</td></tr>
+      <tr><td>Regulatory review</td><td>Consultant checks app, store listing and marketing against TGA wellness rules</td><td class="r">A$2,500</td><td class="r">A$5,000</td></tr>
+      <tr><td>Legal</td><td>Privacy policy, terms, health data consent, company structure advice</td><td class="r">A$2,000</td><td class="r">A$4,000</td></tr>
+      <tr><td>Security review</td><td>Outside check of the app and database rules before launch</td><td class="r">A$1,500</td><td class="r">A$4,000</td></tr>
+      <tr><td>Brand and store assets</td><td>Logo, app icon, store screenshots</td><td class="r">A$300</td><td class="r">A$1,500</td></tr>
+      <tr><td>Trade mark</td><td>“1000 Evenings” in 2 to 3 classes, about A$380 per class (check IP Australia’s current fee)</td><td class="r">A$760</td><td class="r">A$1,140</td></tr>
+      <tr><td>Store accounts and domain</td><td>Google Play (one-off US$25), domain names</td><td class="r">A$80</td><td class="r">A$150</td></tr>
+      <tr class="total"><td>Total</td><td></td><td class="r">A$8,890</td><td class="r">A$18,990</td></tr>
+    </table></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Running costs (OPEX)</h2><p>Monthly, at three stages. Pilot: up to 50 users. Launch: 500 paying and 2,000 free users. Year 3: 6,000 paying and 20,000 free users.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Item</th><th>Basis</th><th class="r">Pilot</th><th class="r">Launch</th><th class="r">Year 3</th></tr></thead>
+      <tr><td>Claude API</td><td>About US$0.20 per Plus user and US$0.03 per free user a month</td><td class="r">A$15</td><td class="r">A$250</td><td class="r">A$2,800</td></tr>
+      <tr><td>Supabase</td><td>Free, then Pro (US$25) plus compute and photo storage</td><td class="r">A$0</td><td class="r">A$80</td><td class="r">A$300</td></tr>
+      <tr><td>Sentry</td><td>Free, then Team plan</td><td class="r">A$0</td><td class="r">A$40</td><td class="r">A$125</td></tr>
+      <tr><td>PostHog</td><td>Free tier, then usage-based</td><td class="r">A$0</td><td class="r">A$0</td><td class="r">A$150</td></tr>
+      <tr><td>RevenueCat</td><td>Free under US$2.5k monthly revenue, then 1% of revenue</td><td class="r">A$0</td><td class="r">A$45</td><td class="r">A$510</td></tr>
+      <tr><td>Email and push</td><td>Transactional email service; push notifications free</td><td class="r">A$0</td><td class="r">A$30</td><td class="r">A$60</td></tr>
+      <tr><td>Apple Developer Program</td><td>US$99 a year, shown monthly</td><td class="r">A$13</td><td class="r">A$13</td><td class="r">A$13</td></tr>
+      <tr><td>Website and domain</td><td>Netlify or Cloudflare</td><td class="r">A$5</td><td class="r">A$5</td><td class="r">A$30</td></tr>
+      <tr><td>Insurance</td><td>Professional indemnity and cyber (quote needed)</td><td class="r">A$0</td><td class="r">A$200</td><td class="r">A$300</td></tr>
+      <tr><td>Dietitian adviser</td><td>Content review, monthly AI sample checks</td><td class="r">A$0</td><td class="r">A$500</td><td class="r">A$1,000</td></tr>
+      <tr><td>Accounting and legal upkeep</td><td>Bookkeeping, tax, policy updates</td><td class="r">A$0</td><td class="r">A$300</td><td class="r">A$600</td></tr>
+      <tr class="total"><td>Total a month</td><td></td><td class="r">A$33</td><td class="r">A$1,463</td><td class="r">A$5,888</td></tr>
+      <tr><td>Per paying user</td><td></td><td class="r">n/a</td><td class="r">A$2.93</td><td class="r">A$0.98</td></tr>
+    </table></div>
+    <p class="small">Not included: the 15% app store fee (taken from revenue before it reaches us), marketing, staff, and the founder’s own Claude plan used for building. Garmin’s developer program, if added later, charges per user from April 2027. At year 3, AI, hosting and tools come to about A$48k a year here, against A$40k in the business plan, so the plan should be nudged up when it’s next revised.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Open decisions</h2></div>
+    <ol>
+      <li>Confirm which CGM brands write to Apple Health and Health Connect in Australia, by testing real sensors.</li>
+      <li>Apply for Dexcom API Limited Access now, so the 5-user test is ready for the pilot.</li>
+      <li>Choose the clinical adviser who confirms safety thresholds and coaching rules.</li>
+      <li>Get quotes for insurance, the regulatory review and the legal work so the ranges above can be firmed up.</li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="container foot">
+  <span class="wordmark">1000 Evenings</span>
+  <span>Prices checked December 2026: Anthropic API, Supabase, RevenueCat, Apple and Google developer programs, IP Australia. Library: @capgo/capacitor-health 9.0.1.</span>
+</footer>
