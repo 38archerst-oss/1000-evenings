@@ -7,10 +7,15 @@
 <meta name="description" content="A blood sugar app for South Asian and vegetarian families. Snap your meals, see what your sugar does, and get a coach who knows your numbers. Join the waitlist.">
 <meta property="og:title" content="1000 Evenings">
 <meta property="og:description" content="Steady sugar, on the food you love. A blood sugar app for South Asian and vegetarian families.">
-<meta name="theme-color" content="#f8f4ef">
+<meta name="theme-color" content="#FAF6F0">
+<meta property="og:image" content="https://1000evenings.com/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="assets/symbol.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,7 +23,7 @@
 <div class="container">
   <nav class="nav" aria-label="Main">
     <a class="wordmark" href="/">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="var(--color-accent)"/><circle cx="12" cy="12" r="10" fill="none" stroke="var(--color-shade-2)" stroke-width="1.5"/></svg>
+      <img src="assets/symbol.svg" alt="" width="32" height="32">
       1000 Evenings
     </a>
     <a class="btn btn--clear btn--small" href="#join">Join the waitlist</a>
@@ -38,15 +43,23 @@
       <p class="small">Coming to iPhone and Android in Australia in 2027. We’ll only email you about early access.</p>
     </div>
 
-    <div class="pool">
-      <canvas id="light" aria-hidden="true"></canvas>
+    <div class="scene">
+      <svg viewBox="0 0 640 580" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--color-shade-2)"/><stop offset="0.36" stop-color="var(--color-shade)"/></linearGradient></defs>
+        <rect width="640" height="580" fill="url(#dusk)"/>
+        <circle cx="320" cy="146" r="78" fill="var(--color-sun)"/>
+        <path d="M0 170 C130 150 250 160 330 196 C420 168 540 152 640 162 L640 580 L0 580 Z" fill="var(--color-hill-far)"/>
+        <path d="M0 228 C150 208 262 220 330 248 C430 220 540 210 640 220 L640 580 L0 580 Z" fill="var(--color-hill-mid)"/>
+        <path d="M0 288 C150 266 270 280 330 302 C430 274 540 264 640 270 L640 580 L0 580 Z" fill="var(--color-hill-near)"/>
+        <path d="M330 302 C306 312 280 324 286 340 C294 360 344 370 350 392 C356 414 304 440 234 470 L196 580 L432 580 C444 532 472 500 444 470 C414 444 364 430 370 408 C376 388 402 370 364 350 C344 338 336 320 346 300 Z" fill="var(--color-path)"/>
+      </svg>
       <div class="panel" data-slot="hero-screen" data-alt="1000 Evenings app showing glucose after lunch">
         <div class="p-head"><span class="p-title">How lunch landed</span><span class="p-sub">Rice, dal and beans curry, eaten at 1:05 pm</span></div>
         <svg class="chart" viewBox="0 0 300 150" width="100%" role="img" aria-label="Example: glucose rises from 6.1 to a peak of 9.2 an hour after lunch, then settles to 7.4 at two hours">
           <rect x="34" y="62" width="262" height="44" fill="var(--color-accent-soft)"/>
           <g stroke="var(--color-rule)" stroke-width="1"><line x1="34" y1="18" x2="296" y2="18"/><line x1="34" y1="62" x2="296" y2="62"/><line x1="34" y1="106" x2="296" y2="106"/></g>
           <g fill="var(--color-muted)" font-size="10"><text x="6" y="22">10</text><text x="12" y="66">8</text><text x="12" y="110">6</text><text x="34" y="140">1 pm</text><text x="148" y="140">2 pm</text><text x="262" y="140">3 pm</text></g>
-          <line x1="40" y1="18" x2="40" y2="118" stroke="var(--color-shade-2)" stroke-dasharray="3 3"/>
+          <line x1="40" y1="18" x2="40" y2="118" stroke="var(--color-muted)" stroke-dasharray="3 3"/>
           <polyline fill="none" stroke="var(--color-accent)" stroke-width="2.5" stroke-linejoin="round" points="36,108 62,101 88,73 114,46 140,40 166,48 192,64 218,78 244,85 270,89 294,91"/>
           <circle cx="140" cy="40" r="4" fill="var(--color-rise)"/>
           <text x="146" y="34" font-size="11" fill="var(--color-ink)">9.2</text>
@@ -71,7 +84,7 @@
         <div data-slot="step-photo" data-alt="Meal photo result">
           <div class="panel">
             <svg viewBox="0 0 260 110" width="100%" role="img" aria-label="Drawing of a plate with rice, dal, beans and chilli sambol">
-              <rect width="260" height="110" rx="12" fill="var(--color-paper-3)"/>
+              <rect width="260" height="110" rx="12" fill="var(--color-paper-2)"/>
               <circle cx="130" cy="55" r="46" fill="var(--color-light)" stroke="var(--color-rule)" stroke-width="2"/>
               <circle cx="113" cy="48" r="23" fill="var(--food-rice)" stroke="var(--color-rule)"/>
               <circle cx="149" cy="43" r="15" fill="var(--food-dal)"/>
@@ -184,7 +197,7 @@
 </main>
 
 <footer class="container foot">
-  <span class="wordmark">1000 Evenings</span>
+  <span class="wordmark"><img src="assets/symbol.svg" alt="" width="32" height="32"> 1000 Evenings</span>
   <p>Questions: info@1000evenings.com. <a href="privacy.html">Privacy</a>. © 2026 1000 Autumns Pty Ltd.</p>
 </footer>
 
