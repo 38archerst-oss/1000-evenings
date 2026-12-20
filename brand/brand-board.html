@@ -1,0 +1,281 @@
+<title>1000 Evenings Brand Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one long board in labelled bands (positioning, before/after, logos, colour, type, mockups, rules). Single light theme on purpose: a brand board shows the brand's own colours */
+:root {
+  color-scheme: light;
+  --ink: #142A36; --ink-2: #4F6470; --sand: #FAF6F0; --mist: #EAF1F2; --rule: #DED8CD;
+  --teal: #2E7383; --amber: #EFA84F; --crimson: #C93B2B; --path: #F8F4EA; --white: #FFFDF9;
+  --old-saffron: #E89E34; --old-green: #3A7A6E; --old-coral: #D9735A;
+  --font: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --s1: 1rem; --s2: 1.25rem; --s3: 1.5625rem; --s4: 1.953rem; --s5: 2.441rem; --s6: 3.052rem;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sand); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 72px; }
+h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.15; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: var(--s6); }
+h2 { font-size: var(--s4); }
+h3 { font-size: var(--s2); }
+p { margin: 0; max-width: 66ch; color: var(--ink-2); }
+b { color: var(--ink); font-weight: 600; }
+section { display: grid; gap: 24px; }
+.head { display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 24px; }
+.small { font-size: 0.875rem; color: var(--ink-2); }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.concepts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.card { background: var(--white); border-radius: 20px; padding: 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.card.mist { background: var(--mist); }
+.card.dark { background: var(--ink); color: var(--white); }
+.card.dark p, .card.dark .small { color: #C9D3D7; }
+.pos { font-size: var(--s3); line-height: 1.35; font-weight: 500; color: var(--ink); max-width: 34ch; }
+.tag { display: inline-block; font-size: 0.8125rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--mist); color: var(--ink); width: fit-content; }
+.tag.rec { background: var(--teal); color: var(--white); }
+.logo-stage { display: grid; place-items: center; min-height: 168px; border-radius: 14px; background: var(--sand); }
+.logo-stage.dark { background: var(--ink); }
+.sizes { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.sizes span { font-size: 0.75rem; color: var(--ink-2); }
+.sizes div { display: grid; justify-items: center; gap: 4px; }
+.sw { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; }
+.chip { width: 64px; height: 64px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(20, 42, 54, 0.08); }
+.sw code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.875rem; }
+.flags { display: flex; gap: 8px; }
+.flags i { width: 44px; height: 44px; border-radius: 10px; display: block; box-shadow: inset 0 0 0 1px rgba(20, 42, 54, 0.08); }
+.scale { display: grid; gap: 10px; }
+.scale div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: baseline; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+.scale span:first-child { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.scale span:last-child { overflow-wrap: anywhere; }
+/* mockups */
+.hero-mock { background: var(--sand); border-radius: 20px; box-shadow: 0 24px 48px -28px rgba(20, 42, 54, 0.35); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 300px; }
+.hero-mock .copy { padding: 28px; display: grid; gap: 14px; align-content: center; }
+.hero-mock .nav { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; }
+.hero-mock h3 { font-size: var(--s4); font-weight: 700; }
+.btn { background: var(--teal); color: var(--white); border-radius: 999px; padding: 12px 20px; font-weight: 600; width: fit-content; font-size: 0.9375rem; }
+.bcard { aspect-ratio: 85 / 55; border-radius: 12px; padding: 18px; display: grid; box-shadow: 0 18px 36px -24px rgba(20, 42, 54, 0.4); max-width: 100%; }
+.bcard.front { background: var(--ink); place-items: center; }
+.bcard.back { background: var(--white); align-content: space-between; }
+.bcard .who { font-weight: 600; font-size: 1rem; }
+.bcard .line { font-size: 0.8125rem; color: var(--ink-2); }
+.phone-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.appicon { width: 76px; height: 76px; border-radius: 18px; background: var(--ink); display: grid; place-items: center; }
+.avatar { width: 96px; height: 96px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.post { width: 200px; aspect-ratio: 1; border-radius: 16px; background: var(--teal); color: var(--white); padding: 18px; display: grid; align-content: space-between; }
+.post b { color: var(--white); font-size: 1.25rem; line-height: 1.25; font-weight: 700; }
+ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; color: var(--ink-2); }
+@media (max-width: 720px) { .hero-mock { grid-template-columns: minmax(0, 1fr); } h1 { font-size: var(--s5); } }
+</style>
+
+<div class="wrap">
+
+  <header style="display:grid;gap:16px">
+    <span class="small">Brand board, December 2026. Built from the brand guidelines (Direction 3A, The Evening Walk), with recommended fixes.</span>
+    <h1>1000 Evenings</h1>
+    <p class="pos">For South Asian and vegetarian families in Australia who want steadier blood sugar, 1000 Evenings is the wellness app that works with the food they already cook, linking meals and evening walks to their readings.</p>
+    <p>Every decision on this board serves that sentence. Brand attributes: <b>calm</b>, <b>warm</b>, <b>encouraging</b>.</p>
+  </header>
+
+  <section>
+    <div class="head"><h2>The main fix: step away from the flag colours</h2><p>Saffron sun, white path and green hills line up with India’s tricolour. The audience is also Sri Lankan, Pakistani, Bangladeshi and Nepali, and the brief rules out national symbols. Moving the hills to a blue-teal and the sun to amber keeps the evening story and breaks the match.</p></div>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Current</span>
+        <div class="flags"><i style="background:var(--old-saffron)"></i><i style="background:var(--path)"></i><i style="background:var(--old-green)"></i></div>
+        <div class="logo-stage">
+          <svg width="128" height="128" viewBox="0 0 200 200" role="img" aria-label="Current symbol: saffron sun, white path, green hills">
+            <defs><clipPath id="cA"><circle cx="100" cy="100" r="100"/></clipPath><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9CFC4"/><stop offset="0.42" stop-color="#FAD3A5"/></linearGradient></defs>
+            <g clip-path="url(#cA)"><rect width="200" height="200" fill="url(#gA)"/><circle cx="100" cy="88" r="39" fill="#E89E34"/><path d="M0 84 C30 79 62 88 95 103 L114 101 C142 89 170 79 200 84 L200 200 L0 200 Z" fill="#3A7A6E"/><path d="M95 103 C80 108 62 116 62 124 C62 133 82 139 92 145 C100 150 98 160 86 166 C74 172 58 176 44 179 L60 200 L118 200 C130 190 146 176 146 162 C146 146 126 140 110 134 C94 128 86 121 98 114 C104 110 110 106 114 101 Z" fill="#F8F4EA"/></g>
+          </svg>
+        </div>
+        <p class="small">Saffron, white and green, the same order as the flag.</p>
+      </div>
+      <div class="card">
+        <span class="tag rec">Recommended</span>
+        <div class="flags"><i style="background:var(--amber)"></i><i style="background:var(--path)"></i><i style="background:var(--teal)"></i></div>
+        <div class="logo-stage">
+          <svg width="128" height="128" viewBox="0 0 200 200" role="img" aria-label="Recommended symbol: amber sun, sand path, blue-teal hills under a mist-to-peach sky">
+            <defs><clipPath id="cB"><circle cx="100" cy="100" r="100"/></clipPath><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9D6DD"/><stop offset="0.42" stop-color="#F7CFA4"/></linearGradient></defs>
+            <g clip-path="url(#cB)"><rect width="200" height="200" fill="url(#gB)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L114 101 C142 89 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M95 103 C80 108 62 116 62 124 C62 133 82 139 92 145 C100 150 98 160 86 166 C74 172 58 176 44 179 L60 200 L118 200 C130 190 146 176 146 162 C146 146 126 140 110 134 C94 128 86 121 98 114 C104 110 110 106 114 101 Z" fill="#F8F4EA"/></g>
+          </svg>
+        </div>
+        <p class="small">Amber, sand and blue-teal under an evening sky. Same drawing, different reading.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Logo concepts</h2><p>Five options built on the same idea. Each is shown at full size and at the sizes it must survive: 48, 24 and 16 pixels.</p></div>
+    <div class="grid concepts">
+
+      <div class="card">
+        <span class="tag">A. Refined</span>
+        <div class="logo-stage">
+          <svg width="112" height="112" viewBox="0 0 200 200" role="img" aria-label="Concept A"><defs><clipPath id="c1"><circle cx="100" cy="100" r="100"/></clipPath><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9D6DD"/><stop offset="0.42" stop-color="#F7CFA4"/></linearGradient></defs><g clip-path="url(#c1)"><rect width="200" height="200" fill="url(#g1)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L114 101 C142 89 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M95 103 C80 108 62 116 62 124 C62 133 82 139 92 145 C100 150 98 160 86 166 C74 172 58 176 44 179 L60 200 L118 200 C130 190 146 176 146 162 C146 146 126 140 110 134 C94 128 86 121 98 114 C104 110 110 106 114 101 Z" fill="#F8F4EA"/></g></svg>
+        </div>
+        <div class="sizes" aria-hidden="true">
+          <div><svg width="48" height="48" viewBox="0 0 200 200"><use href="#c1"/><g clip-path="url(#c1)"><rect width="200" height="200" fill="url(#g1)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L114 101 C142 89 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M95 103 C80 108 62 116 62 124 C62 133 82 139 92 145 C100 150 98 160 86 166 C74 172 58 176 44 179 L60 200 L118 200 C130 190 146 176 146 162 C146 146 126 140 110 134 C94 128 86 121 98 114 C104 110 110 106 114 101 Z" fill="#F8F4EA"/></g></svg><span>48</span></div>
+          <div><svg width="24" height="24" viewBox="0 0 200 200"><g clip-path="url(#c1)"><rect width="200" height="200" fill="url(#g1)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L114 101 C142 89 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M95 103 C80 108 62 116 62 124 C62 133 82 139 92 145 C100 150 98 160 86 166 C74 172 58 176 44 179 L60 200 L118 200 C130 190 146 176 146 162 C146 146 126 140 110 134 C94 128 86 121 98 114 C104 110 110 106 114 101 Z" fill="#F8F4EA"/></g></svg><span>24</span></div>
+          <div><svg width="16" height="16" viewBox="0 0 200 200"><g clip-path="url(#c1)"><rect width="200" height="200" fill="url(#g1)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L114 101 C142 89 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M95 103 C80 108 62 116 62 124 C62 133 82 139 92 145 C100 150 98 160 86 166 C74 172 58 176 44 179 L60 200 L118 200 C130 190 146 176 146 162 C146 146 126 140 110 134 C94 128 86 121 98 114 C104 110 110 106 114 101 Z" fill="#F8F4EA"/></g></svg><span>16</span></div>
+        </div>
+        <p class="small">Your chosen drawing in the new colours. Lowest risk: nothing to redraw, the story is unchanged.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag rec">B. Steady path (recommended)</span>
+        <div class="logo-stage">
+          <svg width="112" height="112" viewBox="0 0 200 200" role="img" aria-label="Concept B: the path sways less and less until it runs level into the sun, like a glucose curve settling"><defs><clipPath id="c2"><circle cx="100" cy="100" r="100"/></clipPath><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9D6DD"/><stop offset="0.42" stop-color="#F7CFA4"/></linearGradient></defs><g clip-path="url(#c2)"><rect width="200" height="200" fill="url(#g2)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L105 103 C138 88 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M46 206 C26 186 160 186 150 164 C142 147 68 150 76 134 C82 123 118 125 112 115 C108 109 100 108 100 103" fill="none" stroke="#F8F4EA" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        </div>
+        <div class="sizes" aria-hidden="true">
+          <div><svg width="48" height="48" viewBox="0 0 200 200"><g clip-path="url(#c2)"><rect width="200" height="200" fill="url(#g2)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L105 103 C138 88 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M46 206 C26 186 160 186 150 164 C142 147 68 150 76 134 C82 123 118 125 112 115 C108 109 100 108 100 103" fill="none" stroke="#F8F4EA" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>48</span></div>
+          <div><svg width="24" height="24" viewBox="0 0 200 200"><g clip-path="url(#c2)"><rect width="200" height="200" fill="url(#g2)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L105 103 C138 88 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M46 206 C26 186 160 186 150 164 C142 147 68 150 76 134 C82 123 118 125 112 115 C108 109 100 108 100 103" fill="none" stroke="#F8F4EA" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>24</span></div>
+          <div><svg width="16" height="16" viewBox="0 0 200 200"><g clip-path="url(#c2)"><rect width="200" height="200" fill="url(#g2)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L105 103 C138 88 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M46 206 C26 186 160 186 150 164 C142 147 68 150 76 134 C82 123 118 125 112 115 C108 109 100 108 100 103" fill="none" stroke="#F8F4EA" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>16</span></div>
+        </div>
+        <p class="small">The path swings wide at first, then less and less, and runs level into the sun: a glucose curve settling down. It turns a common sunset picture into one only this app could have.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag">C. One colour</span>
+        <div class="logo-stage">
+          <svg width="112" height="112" viewBox="0 0 200 200" role="img" aria-label="Concept C: one-colour version, sun and path cut out of a solid circle"><defs><clipPath id="c3"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#c3)"><rect width="200" height="200" fill="#142A36"/><circle cx="100" cy="88" r="39" fill="#FAF6F0"/><path d="M0 100 C30 95 62 104 95 119 L105 119 C138 104 170 95 200 100 L200 200 L0 200 Z" fill="#142A36"/><path d="M58 206 C40 184 128 176 118 156 C110 140 78 144 86 132 C92 124 106 124 100 119" fill="none" stroke="#FAF6F0" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        </div>
+        <div class="sizes">
+          <div class="logo-stage dark" style="min-height:0;padding:10px"><svg width="56" height="56" viewBox="0 0 200 200" aria-label="Concept C inverted" role="img"><g clip-path="url(#c3)"><rect width="200" height="200" fill="#FAF6F0"/><circle cx="100" cy="88" r="39" fill="#142A36"/><path d="M0 100 C30 95 62 104 95 119 L105 119 C138 104 170 95 200 100 L200 200 L0 200 Z" fill="#FAF6F0"/><path d="M58 206 C40 184 128 176 118 156 C110 140 78 144 86 132 C92 124 106 124 100 119" fill="none" stroke="#142A36" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+          <div><svg width="24" height="24" viewBox="0 0 200 200" aria-hidden="true"><g clip-path="url(#c3)"><rect width="200" height="200" fill="#142A36"/><circle cx="100" cy="88" r="39" fill="#FAF6F0"/><path d="M0 100 C30 95 62 104 95 119 L105 119 C138 104 170 95 200 100 L200 200 L0 200 Z" fill="#142A36"/><path d="M58 206 C40 184 128 176 118 156 C110 140 78 144 86 132 C92 124 106 124 100 119" fill="none" stroke="#FAF6F0" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>24</span></div>
+        </div>
+        <p class="small">The version the guidelines promise but don’t have yet: the sun half set and the path cut out of a solid circle. Works for printing in one ink, embroidery, receipts and GP letters.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag">D. Wordmark</span>
+        <div class="logo-stage" style="padding:16px">
+          <svg width="100%" height="64" viewBox="0 0 330 64" role="img" aria-label="Concept D: the wordmark 1000 Evenings in Figtree"><text x="4" y="44" font-family="Figtree, sans-serif" font-weight="700" font-size="44" fill="#142A36" letter-spacing="-0.5">1000 Evenings</text></svg>
+        </div>
+        <p class="small">The name on its own in Figtree 700, for tight spaces and text-only places like email signatures. I tried turning the last zero into a setting sun, but it read as “100”, so the wordmark stays plain and the symbol carries the idea.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag">E. Favicon</span>
+        <div class="logo-stage">
+          <svg width="112" height="112" viewBox="0 0 200 200" role="img" aria-label="Concept E: simplified favicon with a large sun, one hill and a short path"><defs><clipPath id="c5"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#c5)"><rect width="200" height="200" fill="#F7CFA4"/><circle cx="100" cy="92" r="56" fill="#EFA84F"/><path d="M0 108 C60 96 140 96 200 108 L200 200 L0 200 Z" fill="#2E7383"/><path d="M70 206 C60 180 120 168 104 140 C98 128 100 116 100 110" fill="none" stroke="#F8F4EA" stroke-width="26" stroke-linecap="round"/></g></svg>
+        </div>
+        <div class="sizes" aria-hidden="true">
+          <div><svg width="24" height="24" viewBox="0 0 200 200"><g clip-path="url(#c5)"><rect width="200" height="200" fill="#F7CFA4"/><circle cx="100" cy="92" r="56" fill="#EFA84F"/><path d="M0 108 C60 96 140 96 200 108 L200 200 L0 200 Z" fill="#2E7383"/><path d="M70 206 C60 180 120 168 104 140 C98 128 100 116 100 110" fill="none" stroke="#F8F4EA" stroke-width="26" stroke-linecap="round"/></g></svg><span>24</span></div>
+          <div><svg width="16" height="16" viewBox="0 0 200 200"><g clip-path="url(#c5)"><rect width="200" height="200" fill="#F7CFA4"/><circle cx="100" cy="92" r="56" fill="#EFA84F"/><path d="M0 108 C60 96 140 96 200 108 L200 200 L0 200 Z" fill="#2E7383"/><path d="M70 206 C60 180 120 168 104 140 C98 128 100 116 100 110" fill="none" stroke="#F8F4EA" stroke-width="26" stroke-linecap="round"/></g></svg><span>16</span></div>
+        </div>
+        <p class="small">A bigger sun, one hill, a short thick path and a flat sky, so it still reads in a browser tab at 16 pixels.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Colour system</h2><p>Six colours, down from seven. Coral is dropped because it was only 1.6:1 away from the spike red and could be mistaken for a warning. Contrast is measured against Warm Sand unless noted.</p></div>
+    <div class="grid">
+      <div class="card"><div class="sw"><span class="chip" style="background:var(--ink)"></span><div><b>Nightfall</b><br><code>#142A36</code></div></div><p class="small">Main text, dark bands, app icon background. 13.8:1 on sand.</p></div>
+      <div class="card"><div class="sw"><span class="chip" style="background:var(--teal)"></span><div><b>Evening Teal</b><br><code>#2E7383</code></div></div><p class="small">Buttons, links, hills, the “steady” band on charts. Bluer than before to leave the flag green. White text 5.4:1, as text on sand 5.0:1.</p></div>
+      <div class="card"><div class="sw"><span class="chip" style="background:var(--amber)"></span><div><b>Dusk Amber</b><br><code>#EFA84F</code></div></div><p class="small">The sun and small warm highlights. Renamed from “Dusk Saffron”. Fill only: put Nightfall text on it (7.3:1), never use it as text.</p></div>
+      <div class="card"><div class="sw"><span class="chip" style="background:var(--crimson)"></span><div><b>Crimson Spike</b><br><code>#C93B2B</code></div></div><p class="small">A glucose spike, and nothing else. 4.7:1 on sand. Now the only red in the system.</p></div>
+      <div class="card"><div class="sw"><span class="chip" style="background:var(--sand)"></span><div><b>Warm Sand</b><br><code>#FAF6F0</code></div></div><p class="small">Page and screen background. Unchanged.</p></div>
+      <div class="card"><div class="sw"><span class="chip" style="background:var(--mist)"></span><div><b>Evening Mist</b><br><code>#EAF1F2</code></div></div><p class="small">Cards, coach bubbles, chart backgrounds. Cooler than the old mint so it sits with the bluer teal. Nightfall on it 13.0:1.</p></div>
+    </div>
+    <p class="small">Secondary text is a tint of Nightfall, <code>#4F6470</code> (5.8:1 on sand, 5.4:1 on mist). The logo sky blends Mist into a soft peach drawn from the amber; neither counts as an extra brand colour.</p>
+  </section>
+
+  <section>
+    <div class="head"><h2>Type</h2><p>One family instead of two. Figtree and Plus Jakarta Sans are close cousins, so the pair added a second download without adding contrast. Figtree alone covers headings and body, and is free under the SIL Open Font License on Google Fonts.</p></div>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Figtree, scale 1.25</span>
+        <div class="scale">
+          <div><span>49 px · 600</span><span style="font-size:var(--s6);font-weight:600;line-height:1.1">Steady sugar</span></div>
+          <div><span>31 px · 600</span><span style="font-size:var(--s4);font-weight:600">On the food you love</span></div>
+          <div><span>20 px · 600</span><span style="font-size:var(--s2);font-weight:600">How lunch landed</span></div>
+          <div><span>16 px · 400</span><span>A reminder two hours after eating. Prick your finger, or let your CGM fill it in.</span></div>
+          <div><span>14 px · 500</span><span style="font-size:0.875rem;font-weight:500">After 1 hr · +3.1 mmol/L</span></div>
+        </div>
+      </div>
+      <div class="card mist">
+        <h3>Weights</h3>
+        <ul>
+          <li><b>600</b> for headings. Calmer than the 700 in the guidelines, which matches the “calm, grown-up” personality. 700 stays for the wordmark only.</li>
+          <li><b>500</b> for labels and meal captions.</li>
+          <li><b>400</b> for body text and coach messages.</li>
+          <li>Glucose numbers use 600 with tabular figures so columns line up.</li>
+        </ul>
+        <p class="small">Fallback: <code>Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>In use</h2><p>Mockups in the recommended colours with concept B as the symbol.</p></div>
+    <div class="hero-mock">
+      <div class="copy">
+        <div class="nav"><svg width="28" height="28" viewBox="0 0 200 200" aria-hidden="true"><g clip-path="url(#c2)"><rect width="200" height="200" fill="url(#g2)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L105 103 C138 88 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M46 206 C26 186 160 186 150 164 C142 147 68 150 76 134 C82 123 118 125 112 115 C108 109 100 108 100 103" fill="none" stroke="#F8F4EA" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg>1000 Evenings</div>
+        <h3>Steady sugar, on the food you love.</h3>
+        <p class="small">Snap your meals, see what your sugar does, keep your food.</p>
+        <span class="btn">Join the waitlist</span>
+      </div>
+      <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true">
+        <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9D6DD"/><stop offset="0.55" stop-color="#F7CFA4"/></linearGradient></defs>
+        <rect width="480" height="320" fill="url(#hs)"/>
+        <circle cx="250" cy="150" r="62" fill="#EFA84F"/>
+        <path d="M0 160 C110 144 190 152 248 176 C330 150 410 142 480 150 L480 320 L0 320 Z" fill="#8DB6C0"/>
+        <path d="M0 200 C120 186 200 194 248 212 C330 192 410 186 480 192 L480 320 L0 320 Z" fill="#5A93A0"/>
+        <path d="M0 240 C120 226 200 236 248 252 C330 232 410 226 480 232 L480 320 L0 320 Z" fill="#2E7383"/>
+        <path d="M200 330 C180 300 300 296 286 276 C276 262 236 264 244 256 C248 252 252 252 248 252" fill="none" stroke="#F8F4EA" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Business card, 85 × 55 mm</span>
+        <div class="bcard front"><svg width="96" height="96" viewBox="0 0 200 200" role="img" aria-label="Card front: one-colour symbol in sand on Nightfall"><g clip-path="url(#c3)"><rect width="200" height="200" fill="#FAF6F0"/><circle cx="100" cy="88" r="39" fill="#142A36"/><path d="M0 100 C30 95 62 104 95 119 L105 119 C138 104 170 95 200 100 L200 200 L0 200 Z" fill="#FAF6F0"/><path d="M58 206 C40 184 128 176 118 156 C110 140 78 144 86 132 C92 124 106 124 100 119" fill="none" stroke="#142A36" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+        <div class="bcard back">
+          <div><div class="who">Your name</div><div class="line">Founder</div></div>
+          <div><div class="line">info@1000evenings.com</div><div class="line">1000evenings.com</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="tag">Social and app icon</span>
+        <div class="phone-row">
+          <div class="avatar"><svg width="72" height="72" viewBox="0 0 200 200" role="img" aria-label="Profile picture"><g clip-path="url(#c2)"><rect width="200" height="200" fill="url(#g2)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L105 103 C138 88 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M46 206 C26 186 160 186 150 164 C142 147 68 150 76 134 C82 123 118 125 112 115 C108 109 100 108 100 103" fill="none" stroke="#F8F4EA" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+          <div class="appicon"><svg width="56" height="56" viewBox="0 0 200 200" role="img" aria-label="App icon"><g clip-path="url(#c2)"><rect width="200" height="200" fill="url(#g2)"/><circle cx="100" cy="88" r="39" fill="#EFA84F"/><path d="M0 84 C30 79 62 88 95 103 L105 103 C138 88 170 79 200 84 L200 200 L0 200 Z" fill="#2E7383"/><path d="M46 206 C26 186 160 186 150 164 C142 147 68 150 76 134 C82 123 118 125 112 115 C108 109 100 108 100 103" fill="none" stroke="#F8F4EA" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+          <div class="post"><span class="small" style="color:#D4E5E9">1000 Evenings</span><b>A walk after dinner lowered Priya’s peak by about 1.0</b><span class="small" style="color:#D4E5E9">Example post</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Logo rationale and rules</h2></div>
+    <div class="grid">
+      <div class="card mist">
+        <h3>Why each choice</h3>
+        <ul>
+          <li><b>Path and sun:</b> the walk after dinner is the habit that helps most, so the logo shows it.</li>
+          <li><b>Settling path (B):</b> a curve that calms down says “steady sugar” without a medical symbol.</li>
+          <li><b>Circle:</b> one evening, a full day, and a shape that sits cleanly in app icons and avatars.</li>
+          <li><b>Blue-teal and amber:</b> keep the evening warmth while staying clear of any national flag.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Three don’ts</h3>
+        <ul>
+          <li>Don’t use Crimson for anything but a glucose spike.</li>
+          <li>Don’t put the full-colour symbol on photos or busy backgrounds; use the one-colour version on a solid panel.</li>
+          <li>Don’t add flags, religious symbols, medical icons or mandala and paisley patterns.</li>
+        </ul>
+      </div>
+      <div class="card dark">
+        <h3>Next steps</h3>
+        <ul style="color:#C9D3D7">
+          <li>Choose A (safe) or B (distinctive) for the symbol.</li>
+          <li>Show both to 5 people from different communities in the first interviews.</li>
+          <li>Ask the image AI, or a designer, for final SVG files of the chosen symbol and of C.</li>
+          <li>Claude then updates the guidelines, DESIGN.md and the website.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
