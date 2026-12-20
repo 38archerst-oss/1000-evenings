@@ -1,0 +1,154 @@
+<title>Sunset Lines Colours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: intro, then one card per colourway in a 2-up grid (mark on light, mark on dark, app icon, small sizes, lock-up, palette chips with jobs and contrast, a sample button). Single light theme on purpose: colourways are judged on their own colours */
+:root {
+  color-scheme: light;
+  --ink: #142A36; --ink-2: #4F6470; --sand: #FAF6F0; --white: #FFFDF9; --rule: #DED8CD; --pick: #2F3A6B;
+  --font: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mark: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sand); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+h1, h2 { margin: 0; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 3vw + 1rem, 3rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 66ch; color: var(--ink-2); }
+b { color: var(--ink); font-weight: 600; }
+.small { font-size: 0.875rem; color: var(--ink-2); }
+.grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.card { background: var(--white); border-radius: 22px; padding: 24px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.card.picked { box-shadow: inset 0 0 0 2px var(--pick); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.num { font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.badge { font-size: 0.8125rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--pick); color: var(--white); }
+.badge.alt { background: var(--sand); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.stages { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+.stage { border-radius: 16px; display: grid; place-items: center; min-height: 170px; background: var(--sand); }
+.stage.dark { background: var(--deep); }
+.row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.icon { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--deep); }
+.tiny { display: flex; gap: 10px; align-items: flex-end; }
+.tiny span { font-size: 0.75rem; color: var(--ink-2); display: block; text-align: center; }
+.lockup { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: var(--sand); min-width: 0; flex: 1; }
+.lockup .wm { font-family: var(--mark); font-weight: 600; font-size: 1.5rem; letter-spacing: -0.03em; color: var(--deep); white-space: nowrap; }
+.btn { background: var(--ui); color: var(--white); border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 0.9375rem; white-space: nowrap; }
+.chips { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); }
+.chip { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 0.8125rem; color: var(--ink-2); line-height: 1.3; }
+.chip i { width: 28px; height: 28px; border-radius: 8px; display: block; box-shadow: inset 0 0 0 1px rgba(20, 42, 54, 0.1); }
+.chip code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); font-size: 0.75rem; }
+.light { --l1: var(--a1); --l2: var(--a2); --l3: var(--a3); --s: var(--sun); }
+.dark { --l1: var(--d1); --l2: var(--d2); --l3: var(--d3); --s: var(--sun); }
+ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; color: var(--ink-2); }
+@media (max-width: 560px) { .stages { grid-template-columns: minmax(0, 1fr); } .lockup .wm { font-size: 1.25rem; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sl" viewBox="0 0 100 100">
+      <path d="M22 50 A28 28 0 0 1 78 50 Z" fill="var(--s)"/>
+      <rect x="10" y="56" width="80" height="8" rx="4" fill="var(--l1)"/>
+      <rect x="22" y="69" width="56" height="8" rx="4" fill="var(--l2)"/>
+      <rect x="36" y="82" width="28" height="8" rx="4" fill="var(--l3)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header style="display:grid;gap:12px">
+    <span class="small">Sunset lines, colour round</span>
+    <h1>Eight colourways for Sunset lines</h1>
+    <p>The same mark in eight palettes. Two of them change the logo slightly: the reflection lines fade or step through colours, so the lines show the evening turning to night. Every palette avoids flag combinations (saffron with green, green with white, red with green). The button colour under each one is the colour the app would use for actions, checked for white text.</p>
+  </header>
+
+  <div class="grid">
+
+    <article class="card" style="--a1:#142A36;--a2:#142A36;--a3:#142A36;--d1:#FAF6F0;--d2:#FAF6F0;--d3:#FAF6F0;--sun:#EFA84F;--deep:#142A36;--ui:#142A36">
+      <div class="top"><h2>Nightfall and amber</h2><span class="num">1</span></div>
+      <p class="small">Near-black blue with a warm sun. Strong, simple and easy to print. Can feel a little serious.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Nightfall and amber"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#142A36"></i><span>Logo, buttons<br><code>#142A36</code> 14.6:1</span></span><span class="chip"><i style="background:#EFA84F"></i><span>Sun<br><code>#EFA84F</code></span></span><span class="chip"><i style="background:#FAF6F0"></i><span>Background<br><code>#FAF6F0</code></span></span></div>
+    </article>
+
+    <article class="card" style="--a1:#2E7383;--a2:#2E7383;--a3:#2E7383;--d1:#FAF6F0;--d2:#FAF6F0;--d3:#FAF6F0;--sun:#EFA84F;--deep:#1C4D58;--ui:#2E7383">
+      <div class="top"><h2>Evening teal and amber</h2><span class="num">2</span></div>
+      <p class="small">Keeps the teal from your current guidelines, nudged bluer. Friendly and calm, but teal is very common among health apps.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Evening teal and amber"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#2E7383"></i><span>Logo, buttons<br><code>#2E7383</code> 5.3:1</span></span><span class="chip"><i style="background:#1C4D58"></i><span>Deep, icon<br><code>#1C4D58</code></span></span><span class="chip"><i style="background:#EFA84F"></i><span>Sun<br><code>#EFA84F</code></span></span></div>
+    </article>
+
+    <article class="card" style="--a1:#2F3A6B;--a2:#2F3A6B;--a3:#2F3A6B;--d1:#FAF6F0;--d2:#FAF6F0;--d3:#FAF6F0;--sun:#F2A271;--deep:#232B52;--ui:#3C4A8A">
+      <div class="top"><h2>Twilight</h2><span class="badge alt">One-colour partner to 8</span></div>
+      <p class="small">Deep evening indigo with a soft peach sun. Feels like the actual sky at dusk, and stands apart from the teal and green most health apps use.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Twilight"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#2F3A6B"></i><span>Logo<br><code>#2F3A6B</code> 10.1:1</span></span><span class="chip"><i style="background:#3C4A8A"></i><span>Buttons<br><code>#3C4A8A</code> 8.1:1</span></span><span class="chip"><i style="background:#F2A271"></i><span>Sun<br><code>#F2A271</code></span></span></div>
+    </article>
+
+    <article class="card" style="--a1:#4A2D4F;--a2:#4A2D4F;--a3:#4A2D4F;--d1:#FAF6F0;--d2:#FAF6F0;--d3:#FAF6F0;--sun:#EFA84F;--deep:#3A2240;--ui:#4A2D4F">
+      <div class="top"><h2>Plum dusk</h2><span class="num">4</span></div>
+      <p class="small">A deep plum with amber. Warm, grown-up and unusual in health. Plum can read as premium or as a little heavy.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Plum dusk"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#4A2D4F"></i><span>Logo, buttons<br><code>#4A2D4F</code> 11.6:1</span></span><span class="chip"><i style="background:#EFA84F"></i><span>Sun<br><code>#EFA84F</code></span></span><span class="chip"><i style="background:#FAF6F0"></i><span>Background<br><code>#FAF6F0</code></span></span></div>
+    </article>
+
+    <article class="card" style="--a1:#1F6F78;--a2:#1F6F78;--a3:#1F6F78;--d1:#FAF6F0;--d2:#FAF6F0;--d3:#FAF6F0;--sun:#FFB547;--deep:#154D54;--ui:#1F6F78">
+      <div class="top"><h2>Petrol and gold</h2><span class="num">5</span></div>
+      <p class="small">A darker blue-green with a brighter golden sun. Fresh and confident. The gold sun is pale on light backgrounds at small sizes.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Petrol and gold"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#1F6F78"></i><span>Logo, buttons<br><code>#1F6F78</code> 5.7:1</span></span><span class="chip"><i style="background:#FFB547"></i><span>Sun<br><code>#FFB547</code></span></span><span class="chip"><i style="background:#154D54"></i><span>Deep, icon<br><code>#154D54</code></span></span></div>
+    </article>
+
+    <article class="card" style="--a1:#B5523B;--a2:#D98A70;--a3:#EBB9A6;--d1:#FAF6F0;--d2:#FAF6F0B3;--d3:#FAF6F066;--sun:#E2725B;--deep:#5A2A20;--ui:#A8492F">
+      <div class="top"><h2>Terracotta glow</h2><span class="num">6</span></div>
+      <p class="small"><b>Logo change:</b> the reflection fades line by line, all in one warm earth colour. Feels like clay pots and evening light. Earthy and homely, less “tech”.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Terracotta glow"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#E2725B"></i><span>Sun<br><code>#E2725B</code></span></span><span class="chip"><i style="background:#A8492F"></i><span>Buttons<br><code>#A8492F</code> 5.7:1</span></span><span class="chip"><i style="background:#5A2A20"></i><span>Deep, icon<br><code>#5A2A20</code></span></span></div>
+    </article>
+
+    <article class="card" style="--a1:#EE8A6A;--a2:#C9637E;--a3:#3C4A8A;--d1:#EE8A6A;--d2:#D9728F;--d3:#8E9AD6;--sun:#EFA84F;--deep:#1E2547;--ui:#3C4A8A">
+      <div class="top"><h2>Afterglow</h2><span class="num">7</span></div>
+      <p class="small"><b>Logo change:</b> each line is a band of the sky after sunset, coral then rose then indigo. The most colourful and modern; needs a one-colour version for printing.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Afterglow"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#EE8A6A"></i><span>Coral<br><code>#EE8A6A</code></span></span><span class="chip"><i style="background:#C9637E"></i><span>Rose<br><code>#C9637E</code></span></span><span class="chip"><i style="background:#3C4A8A"></i><span>Indigo, buttons<br><code>#3C4A8A</code> 8.1:1</span></span></div>
+    </article>
+
+    <article class="card picked" style="--a1:#2F3A6B;--a2:#6B74A3;--a3:#A9AFCF;--d1:#FAF6F0;--d2:#FAF6F0B3;--d3:#FAF6F066;--sun:#F2A271;--deep:#232B52;--ui:#3C4A8A">
+      <div class="top"><h2>Twilight fade</h2><span class="badge">My pick</span></div>
+      <p class="small"><b>Logo change:</b> the Twilight colours, with the reflection fading as the night comes in. One idea, told in colour: the sun sets, the evening settles. Use 3 when only one colour is possible.</p>
+      <div class="stages"><div class="stage"><svg class="light" width="116" height="116" role="img" aria-label="Twilight fade"><use href="#sl"/></svg></div><div class="stage dark"><svg class="dark" width="92" height="92" aria-hidden="true"><use href="#sl"/></svg></div></div>
+      <div class="row"><div class="icon"><svg class="dark" width="46" height="46" aria-hidden="true"><use href="#sl"/></svg></div><div class="tiny"><div><svg class="light" width="24" height="24" aria-hidden="true"><use href="#sl"/></svg><span>24</span></div><div><svg class="light" width="16" height="16" aria-hidden="true"><use href="#sl"/></svg><span>16</span></div></div><span class="btn">Join the waitlist</span></div>
+      <div class="lockup"><svg class="light" width="38" height="38" aria-hidden="true"><use href="#sl"/></svg><span class="wm">1000 evenings</span></div>
+      <div class="chips"><span class="chip"><i style="background:#2F3A6B"></i><span>Logo, text<br><code>#2F3A6B</code> 10.1:1</span></span><span class="chip"><i style="background:#3C4A8A"></i><span>Buttons<br><code>#3C4A8A</code> 8.1:1</span></span><span class="chip"><i style="background:#F2A271"></i><span>Sun<br><code>#F2A271</code></span></span><span class="chip"><i style="background:#A9AFCF"></i><span>Fade tint<br><code>#A9AFCF</code></span></span></div>
+    </article>
+
+  </div>
+
+  <section class="card">
+    <h2>Why Twilight fade</h2>
+    <ul>
+      <li><b>It matches the name.</b> Indigo and peach are the colours of an actual evening sky, which teal and green are not.</li>
+      <li><b>It stands out.</b> Most diabetes and health apps are teal, green or blue-and-white. Indigo with peach is uncommon in the category.</li>
+      <li><b>It keeps meaning in colour.</b> The fading lines show the evening settling, which echoes “steady sugar” without a medical symbol.</li>
+      <li><b>It’s safe across the audience.</b> No saffron-green, green-white or red-green pairing.</li>
+      <li><b>It works in the app.</b> Indigo buttons take white text at 8.1:1. Crimson stays the only red, clearly different from indigo and peach, so spikes keep their meaning.</li>
+      <li><b>Trade-off:</b> the fade needs full colour. On one-colour print, use the solid Twilight version (3).</li>
+    </ul>
+    <p class="small">If you choose a palette, I’ll update the brand guidelines, DESIGN.md and the landing page to match, and draw final logo files.</p>
+  </section>
+</div>
