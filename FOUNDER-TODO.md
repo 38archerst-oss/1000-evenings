@@ -1,11 +1,11 @@
-# 1000 Summers: founder to-do list
+# 1000 Evenings: founder to-do list
 
 Claude keeps this file up to date. Tick items as you go (`[x]`).
 Regulatory and legal work waits until the product is working ("roadworthy"), as agreed on 20 Dec 2026.
 
 Reference documents:
-- Business plan: https://claude.ai/artifact/2teB3aVLRWbfppQgY2j4Ry (PDF: `1000-Summers-Business-Plan.pdf`)
-- Technical plan: https://claude.ai/artifact/DWCoWW1LjPqGoKgz5Z5L8a (PDF: `1000-Summers-Technical-Plan.pdf`)
+- Business plan: https://claude.ai/artifact/2teB3aVLRWbfppQgY2j4Ry (PDF: `1000-Evenings-Business-Plan.pdf`)
+- Technical plan: https://claude.ai/artifact/DWCoWW1LjPqGoKgz5Z5L8a (PDF: `1000-Evenings-Technical-Plan.pdf`)
 
 ---
 
@@ -14,7 +14,7 @@ Reference documents:
 | Step | What happens | Who | When |
 |---|---|---|---|
 | 1 | Project setup: code repository, folders, Supabase project in Sydney | Claude, with your accounts | Week 1 |
-| 2 | Landing page with waitlist on 1000summers domain | Claude builds, you approve wording | Weeks 1–2 |
+| 2 | Landing page with waitlist on 1000evenings.com | Claude builds, you approve wording | Weeks 1–2 |
 | 3 | AI accuracy test: run your weighed meal photos through Claude and score the results | You photograph, Claude builds the test | Weeks 2–4 |
 | 4 | Interviews with 15–20 people | You talk, Claude writes the questions | Jan 2027 |
 | 5 | WhatsApp pilot helper: a private page where you drop in a photo and get a draft coach reply | Claude | Feb 2027 |
@@ -33,10 +33,13 @@ Reference documents:
 
 ### Accounts (you create these; Claude never handles your passwords or keys)
 - [x] **GitHub account**: `38archerst-oss`
-- [x] **Supabase**: owned by 1000 Autumns Pty Ltd. The only organisation in the account is currently named "1000 Summers"; rename it in the Supabase dashboard once the app name is final.
+- [x] **Supabase**: owned by 1000 Autumns Pty Ltd.
 - [ ] Approve creating the Supabase project in the Sydney region (free plan to start).
 - [ ] **Anthropic API key** at console.anthropic.com. Add a small credit (US$10 is plenty for testing). You'll paste the key into Supabase's secrets yourself; Claude will show you where.
-- [ ] **Name and domain**: choose between `1000evenings.com` and `1000winters.com` (both already owned). Claude recommends 1000 Evenings. No Australian trade mark clashes found for either (checked 20 Dec 2026).
+- [x] **Name and domain**: 1000 Evenings, on `1000evenings.com` (chosen 20 Dec 2026). No Australian trade mark clash found.
+- [ ] Rename the Supabase organisation from "1000 Summers" to "1000 Evenings" (Supabase dashboard → Organization settings).
+- [ ] Create an empty **private** GitHub repository named `1000-evenings` under `38archerst-oss` (no README, no licence). The local repository is ready to push.
+- [ ] Add this computer's SSH key to GitHub so Claude can push: run `cat ~/.ssh/id_ed25519.pub`, copy the line, and paste it at GitHub → Settings → SSH and GPG keys → New SSH key.
 - [ ] **Business email** for the app, e.g. hello@ on the chosen domain (needed for store accounts and the waitlist).
 - [ ] **Netlify**: already connected. Confirm it's fine to host the landing page there.
 - [ ] **Sentry and PostHog**: already connected. Nothing to do yet.
@@ -84,7 +87,7 @@ Reference documents:
 - [ ] Clinical adviser: confirm safety thresholds (below 4.0 / above 15.0 mmol/L) and coaching rules.
 - [ ] Outside security review (A$1,500–4,000).
 - [ ] Insurance quotes: professional indemnity and cyber.
-- [ ] Trade mark "1000 Summers" with IP Australia (about A$380 per class, 2–3 classes).
+- [ ] Trade mark "1000 Evenings" with IP Australia (about A$380 per class, 2–3 classes).
 - [ ] Dietitian to review food library and a sample of coach replies.
 
 ## After launch
@@ -97,4 +100,6 @@ Reference documents:
 - [x] Spec reviewed and repositioned as a wellness app (20 Dec 2026)
 - [x] Business plan with competition section (20 Dec 2026)
 - [x] Technical plan with architecture, CAPEX and OPEX (20 Dec 2026)
+- [x] Name chosen: 1000 Evenings; plans renamed and given a dusk look (20 Dec 2026)
+- [x] Local git repository created with the planning docs (20 Dec 2026)
 - [x] Design tools installed: Hallmark, Unslop, Astryx, Hairline; 21st.dev MCP configured (needs `API_KEY_21ST`)
