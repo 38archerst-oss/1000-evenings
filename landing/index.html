@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1000 Evenings: steady sugar, on the food you love</title>
+<meta name="description" content="A blood sugar app for South Asian and vegetarian families. Snap your meals, see what your sugar does, and get a coach who knows your numbers. Join the waitlist.">
+<meta property="og:title" content="1000 Evenings">
+<meta property="og:description" content="Steady sugar, on the food you love. A blood sugar app for South Asian and vegetarian families.">
+<meta name="theme-color" content="#f8f4ef">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="var(--color-accent)"/><circle cx="12" cy="12" r="10" fill="none" stroke="var(--color-shade-2)" stroke-width="1.5"/></svg>
+      1000 Evenings
+    </a>
+    <a class="btn btn--clear btn--small" href="#join">Join the waitlist</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>Steady sugar, on the food you love.</h1>
+      <p class="lead">Snap your meals, see what your sugar does, keep your food.</p>
+      <form class="quick" id="quick-form" novalidate>
+        <label class="visually-hidden" for="quick-email">Email address</label>
+        <input id="quick-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+        <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit">Join the waitlist</button>
+        <p class="status" id="quick-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="small">Coming to iPhone and Android in Australia in 2027. We’ll only email you about early access.</p>
+    </div>
+
+    <div class="pool">
+      <canvas id="light" aria-hidden="true"></canvas>
+      <div class="panel" data-slot="hero-screen" data-alt="1000 Evenings app showing glucose after lunch">
+        <div class="p-head"><span class="p-title">How lunch landed</span><span class="p-sub">Rice, dal and beans curry, eaten at 1:05 pm</span></div>
+        <svg class="chart" viewBox="0 0 300 150" width="100%" role="img" aria-label="Example: glucose rises from 6.1 to a peak of 9.2 an hour after lunch, then settles to 7.4 at two hours">
+          <rect x="34" y="62" width="262" height="44" fill="var(--color-accent-soft)"/>
+          <g stroke="var(--color-rule)" stroke-width="1"><line x1="34" y1="18" x2="296" y2="18"/><line x1="34" y1="62" x2="296" y2="62"/><line x1="34" y1="106" x2="296" y2="106"/></g>
+          <g fill="var(--color-muted)" font-size="10"><text x="6" y="22">10</text><text x="12" y="66">8</text><text x="12" y="110">6</text><text x="34" y="140">1 pm</text><text x="148" y="140">2 pm</text><text x="262" y="140">3 pm</text></g>
+          <line x1="40" y1="18" x2="40" y2="118" stroke="var(--color-shade-2)" stroke-dasharray="3 3"/>
+          <polyline fill="none" stroke="var(--color-accent)" stroke-width="2.5" stroke-linejoin="round" points="36,108 62,101 88,73 114,46 140,40 166,48 192,64 218,78 244,85 270,89 294,91"/>
+          <circle cx="140" cy="40" r="4" fill="var(--color-rise)"/>
+          <text x="146" y="34" font-size="11" fill="var(--color-ink)">9.2</text>
+        </svg>
+        <div class="tiles">
+          <div class="tile"><span class="k">After 30 min</span><span class="v">+1.6</span></div>
+          <div class="tile"><span class="k">After 1 hr</span><span class="v up">+3.1</span></div>
+          <div class="tile"><span class="k">After 2 hrs</span><span class="v">+1.3</span></div>
+        </div>
+        <div class="note-box">On days you walked after lunch, your peak was about 1.0 lower.</div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<main class="container">
+
+  <section class="sec" aria-labelledby="how">
+    <div class="sec-head"><h2 id="how">Three things, every day</h2></div>
+    <div class="steps">
+      <div class="step">
+        <div data-slot="step-photo" data-alt="Meal photo result">
+          <div class="panel">
+            <svg viewBox="0 0 260 110" width="100%" role="img" aria-label="Drawing of a plate with rice, dal, beans and chilli sambol">
+              <rect width="260" height="110" rx="12" fill="var(--color-paper-3)"/>
+              <circle cx="130" cy="55" r="46" fill="var(--color-light)" stroke="var(--color-rule)" stroke-width="2"/>
+              <circle cx="113" cy="48" r="23" fill="var(--food-rice)" stroke="var(--color-rule)"/>
+              <circle cx="149" cy="43" r="15" fill="var(--food-dal)"/>
+              <circle cx="147" cy="72" r="13" fill="var(--food-greens)"/>
+              <circle cx="116" cy="79" r="8" fill="var(--food-chilli)"/>
+            </svg>
+            <div class="tiles">
+              <div class="tile"><span class="k">Carbs</span><span class="v">78g</span></div>
+              <div class="tile"><span class="k">Protein</span><span class="v">16g</span></div>
+            </div>
+          </div>
+        </div>
+        <h3>Photograph your plate</h3>
+        <p>Rice and curry, thosai, roti, kottu, a packet from the shop. You get carbs, sugar and protein in seconds, and a swap that keeps the dish.</p>
+      </div>
+      <div class="step">
+        <div data-slot="step-curve" data-alt="Glucose after a meal">
+          <div class="panel">
+            <span class="p-title">After 2 hours</span>
+            <div class="tiles">
+              <div class="tile"><span class="k">Before</span><span class="v">6.1</span></div>
+              <div class="tile"><span class="k">2 hours</span><span class="v">7.4</span></div>
+            </div>
+            <span class="p-sub">mmol/L, from a finger prick or a CGM</span>
+          </div>
+        </div>
+        <h3>See how it landed</h3>
+        <p>A reminder two hours after eating. Prick your finger, or let your CGM fill it in, and learn which of your dishes keep you steady.</p>
+      </div>
+      <div class="step">
+        <div data-slot="step-coach" data-alt="Coach conversation">
+          <div class="panel">
+            <div class="bubble me">Two laddoos at a wedding. Have I ruined my week?</div>
+            <div class="bubble ai">Not at all. Back to your usual breakfast and a walk after lunch tomorrow.</div>
+          </div>
+        </div>
+        <h3>Talk to a coach who knows you</h3>
+        <p>An AI coach that sees your meals, readings, steps and sleep. It plans meals around festivals and family dinners, and keeps you going.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec split" aria-labelledby="food">
+    <div class="sec-head">
+      <h2 id="food">Keep the dish. Change the plate.</h2>
+      <p>Most diet apps tell you to give up the food your family eats every day. We start from what’s on your table, Sri Lankan, Tamil, Indian, Pakistani or Bangladeshi, vegetarian or not, and help you adjust it.</p>
+      <div class="dishes" aria-label="Dishes the app knows">
+        <span>Rice and curry</span><span>Thosai and sambar</span><span>Roti</span><span>Kottu</span><span>Idli</span><span>Biryani</span><span>Dal</span><span>Paneer</span><span>Kiribath</span>
+      </div>
+    </div>
+    <div class="swap">
+      <div><span class="small">Tonight</span><h3>Two cups of rice, dal, beans curry</h3></div>
+      <div><span class="small">Try instead</span><h3>One cup of rice, dal, beans, and a palm of paneer or an egg</h3></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="works">
+    <div class="sec-head"><h2 id="works">Works with what you already have</h2><p>Nothing to buy. A phone is enough.</p></div>
+    <div class="rows">
+      <div class="row"><h3>Your phone</h3><p>iPhone or Android. The camera does the meal logging.</p></div>
+      <div class="row"><h3>Your watch</h3><p>Apple Watch, Galaxy, Pixel, Fitbit or Garmin. Steps, workouts and sleep come in on their own, so you can see how a walk after dinner changes your numbers.</p></div>
+      <div class="row"><h3>A finger-prick meter</h3><p>Type the number in or take a photo of the meter screen.</p></div>
+      <div class="row"><h3>A CGM, if you use one</h3><p>Dexcom, Libre and others, through Apple Health or Health Connect, or by uploading your export.</p></div>
+    </div>
+  </section>
+
+  <section class="join" id="join" aria-labelledby="join-title">
+    <div class="sec-head">
+      <h2 id="join-title">Join the waitlist</h2>
+      <p>Be first to try 1000 Evenings when it opens in Australia. The plan is a free version, with Plus at A$12.99 a month or A$99 a year.</p>
+    </div>
+    <form id="join-form" novalidate>
+      <div class="pair">
+        <div class="field"><label for="first-name">First name</label><input id="first-name" name="first_name" type="text" autocomplete="given-name" maxlength="60"></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="situation">What brings you here?</label>
+          <select id="situation" name="situation">
+            <option value="">Choose one (optional)</option>
+            <option value="type2">I have type 2 diabetes</option>
+            <option value="prediabetes">I’ve been told I have prediabetes</option>
+            <option value="family">It runs in my family</option>
+            <option value="cooking_for_someone">I cook for someone with high sugar</option>
+            <option value="curious">I’m just curious</option>
+          </select>
+        </div>
+        <div class="field"><label for="cuisine">The food you cook most</label><input id="cuisine" name="cuisine" type="text" maxlength="60" placeholder="e.g. Sri Lankan, Gujarati"></div>
+      </div>
+      <label class="check"><input id="vegetarian" name="vegetarian" type="checkbox"> I eat vegetarian most of the time</label>
+      <label class="check"><input id="consent" name="consent" type="checkbox" required> Email me about early access. I can unsubscribe any time. <a href="privacy.html">Privacy</a></label>
+      <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div><button class="btn" type="submit">Join the waitlist</button></div>
+      <p class="status" id="join-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="sec" aria-labelledby="faq">
+    <div class="sec-head"><h2 id="faq">Questions</h2></div>
+    <div>
+      <details><summary>Is this a medical app?</summary><p>No. 1000 Evenings is a wellness app for building steadier blood sugar habits. It doesn’t diagnose anything or give medication advice, and it works alongside your GP, not instead of them. If you take insulin or other diabetes medicines, talk to your GP before changing how you eat.</p></details>
+      <details><summary>Do I need a CGM?</summary><p>No. A finger-prick meter works well: the app reminds you to check two hours after a meal. If you already wear a CGM, it can use those readings too.</p></details>
+      <details><summary>When does it launch?</summary><p>We’re testing with a small group in early 2027 and plan to open in Australia later in 2027, on iPhone and Android. Waitlist members hear first.</p></details>
+      <details><summary>What will it cost?</summary><p>There will be a free version. Plus, with unlimited meal photos and the coach, is planned at A$12.99 a month or A$99 a year.</p></details>
+      <details><summary>What happens to my data?</summary><p>Your waitlist details are stored in Australia and used only to tell you about early access. We never sell them. Ask us to delete them any time at info@1000evenings.com.</p></details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="container foot">
+  <span class="wordmark">1000 Evenings</span>
+  <p>Questions: info@1000evenings.com. <a href="privacy.html">Privacy</a>. © 2026 1000 Autumns Pty Ltd.</p>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
