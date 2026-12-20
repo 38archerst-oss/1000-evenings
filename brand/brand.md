@@ -52,7 +52,7 @@ Version 1 (Direction 3A, The Evening Walk) is retired; its files are in `brand/a
 
 Supporting text tone: **Dusk Grey** `#4F6470` (a tint of Nightfall, for secondary text).
 
-**Contrast (WCAG):** white on Nightfall 14.6:1. Nightfall on Sand 13.8:1, on Sand Deep 12.4:1. Dusk Grey on Sand 5.8:1. Crimson on Sand 4.7:1. Nightfall text on Amber 7.3:1.
+**Contrast (WCAG):** white on Nightfall 14.6:1. Nightfall on Sand 13.8:1, on Sand Deep 12.5:1. Dusk Grey on Sand 5.8:1. Crimson on Sand 4.7:1. Nightfall text on Amber 7.3:1.
 
 Retired from version 1: Walking Path Teal, Coral Blush, Soft Mint Tint (and the saffron, white and green combination, which echoed a national flag).
 
