@@ -1,0 +1,204 @@
+<title>1000 Evenings Logo Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: a short intro, then one card per logo idea in a 2-up grid; each card shows the mark big, on dark, as an app icon, at 24 and 16 px, and locked up with the wordmark. Single light theme on purpose: logos are judged on the brand's own colours */
+:root {
+  color-scheme: light;
+  --ink: #142A36; --ink-2: #4F6470; --sand: #FAF6F0; --white: #FFFDF9; --rule: #DED8CD;
+  --teal: #2E7383; --amber: #EFA84F;
+  --font: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mark: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sand); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+h1, h2 { margin: 0; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 3vw + 1rem, 3rem); }
+h2 { font-size: 1.4rem; }
+p { margin: 0; max-width: 66ch; color: var(--ink-2); }
+b { color: var(--ink); font-weight: 600; }
+.small { font-size: 0.875rem; color: var(--ink-2); }
+.grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.card { background: var(--white); border-radius: 22px; padding: 24px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.num { font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pick { font-size: 0.8125rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--teal); color: var(--white); }
+.stages { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; }
+.stage { border-radius: 16px; display: grid; place-items: center; min-height: 180px; background: var(--sand); }
+.stage.dark { background: var(--ink); }
+.row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.icon { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--ink); }
+.icon.teal { background: var(--teal); }
+.tiny { display: flex; gap: 10px; align-items: flex-end; }
+.tiny span { font-size: 0.75rem; color: var(--ink-2); display: block; text-align: center; }
+.lockup { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--sand); min-width: 0; }
+.lockup .wm { font-family: var(--mark); font-weight: 600; font-size: 1.6rem; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
+.mark-light { --a: #142A36; --b: #EFA84F; --c: #FAF6F0; }
+.mark-dark { --a: #FAF6F0; --b: #EFA84F; --c: #142A36; }
+.mark-teal { --a: #FAF6F0; --b: #EFA84F; --c: #2E7383; }
+.notes { display: grid; gap: 10px; }
+.notes p { font-size: 0.9375rem; }
+ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; color: var(--ink-2); }
+.wordmarks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.wmcard { background: var(--white); border-radius: 18px; padding: 20px; display: grid; gap: 8px; }
+.wmcard .big { font-size: 2rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .stages { grid-template-columns: minmax(0, 1fr); } .lockup .wm { font-size: 1.3rem; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="m1" viewBox="0 0 100 100">
+      <path d="M22 50 A28 28 0 0 1 78 50 Z" fill="var(--b)"/>
+      <rect x="10" y="56" width="80" height="8" rx="4" fill="var(--a)"/>
+      <rect x="22" y="69" width="56" height="8" rx="4" fill="var(--a)"/>
+      <rect x="36" y="82" width="28" height="8" rx="4" fill="var(--a)"/>
+    </symbol>
+    <symbol id="m2" viewBox="0 0 100 100">
+      <circle cx="80" cy="28" r="11" fill="var(--b)"/>
+      <path d="M7 70 C15 24 27 24 34 58 C39 82 49 82 54 64 C58 51 65 51 71 59 C75 64 83 64 94 64" fill="none" stroke="var(--a)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="m3" viewBox="0 0 100 100">
+      <rect x="18" y="22" width="58" height="13" rx="6.5" fill="var(--a)"/>
+      <rect x="18" y="43.5" width="36" height="13" rx="6.5" fill="var(--a)"/>
+      <circle cx="70" cy="50" r="9" fill="var(--b)"/>
+      <rect x="18" y="65" width="58" height="13" rx="6.5" fill="var(--a)"/>
+    </symbol>
+    <symbol id="m4" viewBox="0 0 100 100">
+      <circle cx="18" cy="50" r="13" fill="var(--b)"/>
+      <circle cx="50" cy="50" r="11" fill="none" stroke="var(--a)" stroke-width="4"/>
+      <path d="M50 37 A13 13 0 0 0 50 63 Z" fill="var(--a)"/>
+      <circle cx="82" cy="50" r="11" fill="none" stroke="var(--a)" stroke-width="4"/>
+    </symbol>
+    <symbol id="m5" viewBox="0 0 100 100">
+      <clipPath id="m5c"><circle cx="50" cy="50" r="42"/></clipPath>
+      <g clip-path="url(#m5c)">
+        <rect width="100" height="100" fill="var(--b)"/>
+        <path d="M0 56 C18 46 34 64 50 56 C64 49 78 58 100 54 L100 100 L0 100 Z" fill="var(--a)"/>
+        <path d="M0 56 C18 46 34 64 50 56 C64 49 78 58 100 54" fill="none" stroke="var(--c)" stroke-width="5"/>
+      </g>
+    </symbol>
+    <symbol id="m6" viewBox="0 0 100 100">
+      <rect x="6" y="6" width="88" height="88" rx="26" fill="var(--a)"/>
+      <path d="M32 84 C32 64 66 68 66 52 C66 41 46 44 48 34" fill="none" stroke="var(--c)" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="62" cy="28" r="9" fill="var(--b)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header style="display:grid;gap:12px">
+    <span class="small">Logo options, round 2</span>
+    <h1>Six modern directions for 1000 Evenings</h1>
+    <p>Flat shapes, no gradients, one warm accent. Each mark is mostly Nightfall with a single amber sun, so it looks current, prints in one colour and still reads at 16 pixels. The wordmark is lowercase in Outfit, a geometric face. Teal stays in the app for buttons and charts.</p>
+  </header>
+
+  <div class="grid">
+
+    <article class="card">
+      <div class="top"><h2>Sunset lines</h2><span class="num">1</span></div>
+      <p class="small">A half sun on the horizon with its reflection in three shrinking lines. The evening, in four shapes.</p>
+      <div class="stages">
+        <div class="stage"><svg class="mark-light" width="120" height="120" role="img" aria-label="Sunset lines mark"><use href="#m1"/></svg></div>
+        <div class="stage dark"><svg class="mark-dark" width="96" height="96" role="img" aria-label="Sunset lines on dark"><use href="#m1"/></svg></div>
+      </div>
+      <div class="row">
+        <div class="icon"><svg class="mark-dark" width="46" height="46" aria-hidden="true"><use href="#m1"/></svg></div>
+        <div class="tiny"><div><svg class="mark-light" width="24" height="24" aria-hidden="true"><use href="#m1"/></svg><span>24</span></div><div><svg class="mark-light" width="16" height="16" aria-hidden="true"><use href="#m1"/></svg><span>16</span></div></div>
+      </div>
+      <div class="lockup"><svg class="mark-light" width="40" height="40" aria-hidden="true"><use href="#m1"/></svg><span class="wm">1000 evenings</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top"><h2>Steady line</h2><span class="pick">My pick</span></div>
+      <p class="small">One stroke that swings, settles and runs level, with the sun above the calm end. It reads as an evening walk and as a glucose curve flattening out: the whole product in one line.</p>
+      <div class="stages">
+        <div class="stage"><svg class="mark-light" width="120" height="120" role="img" aria-label="Steady line mark"><use href="#m2"/></svg></div>
+        <div class="stage dark"><svg class="mark-dark" width="96" height="96" role="img" aria-label="Steady line on dark"><use href="#m2"/></svg></div>
+      </div>
+      <div class="row">
+        <div class="icon teal"><svg class="mark-teal" width="48" height="48" aria-hidden="true"><use href="#m2"/></svg></div>
+        <div class="tiny"><div><svg class="mark-light" width="24" height="24" aria-hidden="true"><use href="#m2"/></svg><span>24</span></div><div><svg class="mark-light" width="16" height="16" aria-hidden="true"><use href="#m2"/></svg><span>16</span></div></div>
+      </div>
+      <div class="lockup"><svg class="mark-light" width="40" height="40" aria-hidden="true"><use href="#m2"/></svg><span class="wm">1000 evenings</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top"><h2>Evening E</h2><span class="num">3</span></div>
+      <p class="small">A lettermark: the E of Evenings drawn as three rounded bars, with the sun setting at the end of the middle one. Strongest as an app icon, but at small sizes it can be mistaken for a menu or settings icon.</p>
+      <div class="stages">
+        <div class="stage"><svg class="mark-light" width="120" height="120" role="img" aria-label="Evening E mark"><use href="#m3"/></svg></div>
+        <div class="stage dark"><svg class="mark-dark" width="96" height="96" role="img" aria-label="Evening E on dark"><use href="#m3"/></svg></div>
+      </div>
+      <div class="row">
+        <div class="icon"><svg class="mark-dark" width="44" height="44" aria-hidden="true"><use href="#m3"/></svg></div>
+        <div class="tiny"><div><svg class="mark-light" width="24" height="24" aria-hidden="true"><use href="#m3"/></svg><span>24</span></div><div><svg class="mark-light" width="16" height="16" aria-hidden="true"><use href="#m3"/></svg><span>16</span></div></div>
+      </div>
+      <div class="lockup"><svg class="mark-light" width="40" height="40" aria-hidden="true"><use href="#m3"/></svg><span class="wm">1000 evenings</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top"><h2>Dusk to night</h2><span class="num">4</span></div>
+      <p class="small">Three circles: a full amber sun, half gone, then night. One evening passing, and the three zeros of 1000. Very simple; the meaning needs the name beside it.</p>
+      <div class="stages">
+        <div class="stage"><svg class="mark-light" width="140" height="140" role="img" aria-label="Dusk to night mark"><use href="#m4"/></svg></div>
+        <div class="stage dark"><svg class="mark-dark" width="110" height="110" role="img" aria-label="Dusk to night on dark"><use href="#m4"/></svg></div>
+      </div>
+      <div class="row">
+        <div class="icon"><svg class="mark-dark" width="54" height="54" aria-hidden="true"><use href="#m4"/></svg></div>
+        <div class="tiny"><div><svg class="mark-light" width="24" height="24" aria-hidden="true"><use href="#m4"/></svg><span>24</span></div><div><svg class="mark-light" width="16" height="16" aria-hidden="true"><use href="#m4"/></svg><span>16</span></div></div>
+      </div>
+      <div class="lockup"><svg class="mark-light" width="48" height="48" aria-hidden="true"><use href="#m4"/></svg><span class="wm">1000 evenings</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top"><h2>Plate at sunset</h2><span class="num">5</span></div>
+      <p class="small">A round plate split by a gentle wave: evening sky above, dinner below. Ties the brand to food, the thing people photograph every day.</p>
+      <div class="stages">
+        <div class="stage"><svg class="mark-light" width="120" height="120" role="img" aria-label="Plate at sunset mark"><use href="#m5"/></svg></div>
+        <div class="stage dark"><svg class="mark-dark" width="96" height="96" role="img" aria-label="Plate at sunset on dark"><use href="#m5"/></svg></div>
+      </div>
+      <div class="row">
+        <div class="icon"><svg class="mark-dark" width="48" height="48" aria-hidden="true"><use href="#m5"/></svg></div>
+        <div class="tiny"><div><svg class="mark-light" width="24" height="24" aria-hidden="true"><use href="#m5"/></svg><span>24</span></div><div><svg class="mark-light" width="16" height="16" aria-hidden="true"><use href="#m5"/></svg><span>16</span></div></div>
+      </div>
+      <div class="lockup"><svg class="mark-light" width="40" height="40" aria-hidden="true"><use href="#m5"/></svg><span class="wm">1000 evenings</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top"><h2>Path tile</h2><span class="num">6</span></div>
+      <p class="small">Your current idea, modernised: the winding path as one bold stroke on a rounded tile, the sun as a single dot. Keeps the story you chose, loses the landscape detail.</p>
+      <div class="stages">
+        <div class="stage"><svg class="mark-light" width="120" height="120" role="img" aria-label="Path tile mark"><use href="#m6"/></svg></div>
+        <div class="stage dark"><svg class="mark-teal" width="96" height="96" role="img" aria-label="Path tile in teal on dark"><use href="#m6"/></svg></div>
+      </div>
+      <div class="row">
+        <svg class="mark-light" width="64" height="64" aria-hidden="true"><use href="#m6"/></svg>
+        <div class="tiny"><div><svg class="mark-light" width="24" height="24" aria-hidden="true"><use href="#m6"/></svg><span>24</span></div><div><svg class="mark-light" width="16" height="16" aria-hidden="true"><use href="#m6"/></svg><span>16</span></div></div>
+      </div>
+      <div class="lockup"><svg class="mark-light" width="40" height="40" aria-hidden="true"><use href="#m6"/></svg><span class="wm">1000 evenings</span></div>
+    </article>
+
+  </div>
+
+  <section style="display:grid;gap:16px">
+    <h2>Wordmark styles</h2>
+    <p>Any mark above can pair with any of these. Lowercase reads friendlier and more current; title case reads more established.</p>
+    <div class="wordmarks">
+      <div class="wmcard"><span class="big" style="font-family:var(--mark);font-weight:600;letter-spacing:-0.03em">1000 evenings</span><span class="small">Outfit 600, lowercase. Geometric and modern. Used on this page.</span></div>
+      <div class="wmcard"><span class="big" style="font-family:var(--font);font-weight:600;letter-spacing:-0.02em">1000 Evenings</span><span class="small">Figtree 600, title case. Closest to your current guidelines.</span></div>
+      <div class="wmcard"><span class="big" style="font-family:var(--mark);font-weight:500;letter-spacing:-0.02em">1000<span style="color:var(--amber)">.</span>evenings</span><span class="small">Outfit 500 with an amber dot, one word. Most app-like, doubles as a domain.</span></div>
+    </div>
+  </section>
+
+  <section class="card notes">
+    <h2>How I’d choose</h2>
+    <ul>
+      <li><b>Steady line (2)</b> carries both meanings, the walk and the settling glucose curve, and works as a single-colour line icon. It’s my pick.</li>
+      <li><b>Evening E (3)</b> makes the strongest app icon and is the most “tech brand”, but says less about food or health.</li>
+      <li><b>Path tile (6)</b> is the safe move if you want to keep the winding-path story you already chose.</li>
+      <li>All six avoid flag colours, gradients and medical symbols, and none relies on a photo-like sky.</li>
+    </ul>
+    <p class="small">Concepts drawn in code to compare ideas. The chosen one gets refined into final SVG files before it goes on the app, website and store listing.</p>
+  </section>
+</div>
