@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="1000 Evenings">
+  <g transform="translate(0 -6)">
+    <path d="M22 50 A28 28 0 0 1 78 50 Z" fill="#142A36"/>
+    <rect x="10" y="56" width="80" height="8" rx="4" fill="#142A36"/>
+    <rect x="22" y="69" width="56" height="8" rx="4" fill="#142A36"/>
+    <rect x="36" y="82" width="28" height="8" rx="4" fill="#142A36"/>
+  </g>
+</svg>

@@ -1,30 +1,26 @@
 ---
 version: alpha
 name: 1000-evenings
-description: 1000 Evenings is a calm, warm blood sugar wellness app for South Asian and vegetarian families in Australia. The system sits on Warm Sand ({colors.canvas}) with Nightfall ink ({colors.ink}), uses Walking Path Teal ({colors.primary}) for every primary action and the "steady" target zone, and keeps Dusk Saffron ({colors.accent}) for the evening sun and small warm highlights. Crimson ({colors.spike}) appears only on a glucose spike. Headings are Figtree, body is Plus Jakarta Sans. The signature is the logo's world, a winding path climbing gentle teal hills toward a setting saffron sun, reused at large scale behind the hero. Surfaces are flat and soft: mint-tinted cards, hairline dividers, rounded corners, no glass, no glows, no gradients on type.
+description: 1000 Evenings is a calm, warm blood sugar wellness app for South Asian and vegetarian families in Australia. The system sits on Warm Sand ({colors.canvas}) with Nightfall ({colors.ink}) for text, the logo and every primary action, and keeps Amber ({colors.accent}) for the setting sun and small warm highlights. Crimson ({colors.spike}) appears only on a glucose spike. The wordmark is lowercase Outfit; headings are Figtree; body is Plus Jakarta Sans. The signature is the Sunset lines logo, a half sun over three shortening reflection lines, reused at large scale on a Nightfall band in the hero. Surfaces are flat and soft: sand cards, hairline dividers, rounded corners, no glass, no glows, no gradients.
 
 colors:
   canvas: "#FAF6F0"          # Warm Sand: page and screen background
-  surface: "#EBF2EE"         # Soft Mint Tint: cards, coach bubbles, chart backgrounds
-  surface-raised: "#FFFDF9"  # inputs and panels lifted off a mint card
-  ink: "#142A36"             # Nightfall Green-Blue: main text, dark bands, icon backdrop
+  surface: "#F1EBE2"         # Sand Deep: cards, coach bubbles, chart backgrounds
+  surface-raised: "#FFFDF9"  # inputs and panels lifted off a card
+  ink: "#142A36"             # Nightfall: main text, logo lines, dark bands, icon backdrop
   ink-2: "#3E5560"           # secondary text (7.3:1 on canvas)
-  muted: "#5C6E74"           # captions, hints (4.9:1 on canvas, 4.7:1 on surface)
+  muted: "#4F6470"           # Dusk Grey: captions, hints (5.8:1 on canvas)
   hairline: "#E2DCD1"        # dividers on canvas
   hairline-strong: "#C9C1B4" # input borders
-  primary: "#3A7A6E"         # Walking Path Teal: buttons, links, active states, target zone
-  primary-pressed: "#2F665C"
-  on-primary: "#FFFDF9"      # 5.0:1 on primary
-  primary-tint: "#D6E7E1"    # target-zone fill on charts, selected chips
-  accent: "#E89E34"          # Dusk Saffron: the sun, small highlights; never text on light
-  accent-ink: "#9B5A12"      # saffron-family text when a warm word is needed (5.0:1 on canvas)
-  coral: "#D9735A"           # Coral Blush: supportive tags, warm callouts (fills only)
+  primary: "#142A36"         # Nightfall: buttons, links, active states
+  primary-pressed: "#22404F"
+  on-primary: "#FFFDF9"      # 14.6:1 on primary
+  primary-tint: "#FBE7CB"    # Amber Tint: target-zone fill on charts, selected chips
+  accent: "#EFA84F"          # Amber: the sun, small highlights; fill only, never text on light
+  accent-ink: "#9B5A12"      # amber-family text when a warm word is needed (5.0:1 on canvas)
   spike: "#C93B2B"           # Crimson Spike: glucose spike ONLY (4.7:1 on canvas)
-  on-dark: "#FFFFFF"
+  on-dark: "#FAF6F0"
   on-dark-muted: "#A9B8BD"   # 7.3:1 on ink
-  sky-top: "#A9CFC4"         # logo sky, top
-  sky-bottom: "#FAD3A5"      # logo sky, horizon
-  path: "#F8F4EA"            # the winding path
 
 typography:
   display:
@@ -128,7 +124,7 @@ components:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
   chart:
-    line: "{colors.primary}"
+    line: "{colors.ink}"
     targetZone: "{colors.primary-tint}"
     spikeMarker: "{colors.spike}"
     gridline: "{colors.hairline}"
@@ -136,19 +132,19 @@ components:
 
 # 1000 Evenings design system
 
-Source: `brand/brand.md` (Direction 3, The Evening Walk, option 3A). This file turns it into tokens for the landing page and the app. If the two ever disagree, `brand/brand.md` wins for brand rules and this file wins for UI detail.
+Source: `brand/brand.md` (version 2: Sunset lines, Nightfall and amber). This file turns it into tokens for the landing page and the app. If the two ever disagree, `brand/brand.md` wins for brand rules and this file wins for UI detail.
 
 ## Logo
-- Symbol: a circle holding a mint-to-peach sky, a saffron sun, two teal hills and a sand-white path winding up to the horizon. A vector copy lives in `landing/assets/symbol.svg`; the generated originals are in `brand/logo/`.
-- Wordmark: "1000 Evenings" set live in Figtree 700 in {colors.ink} (white on dark). Horizontal lock-up: symbol left, gap of one "0" width. Stacked: symbol centred above.
-- Minimum: symbol 16 px; lock-ups 120 px wide. Clear space: one "0" width around lock-ups, 25% of the diameter around the symbol alone.
-- Never stretch, rotate, outline, shadow or recolour the symbol. No gradients, glows or shadows on the wordmark.
+- Sunset lines: a half Amber sun on the horizon over three rounded Nightfall lines that shorten, flat, no gradients. Files in `brand/logo/`; the web copy is `landing/assets/symbol.svg`.
+- Wordmark: `1000 evenings` set in Outfit 600, lowercase, letter spacing -0.03em, in {colors.ink} (Warm Sand on dark).
+- Minimum: symbol 16 px; lock-ups 120 px wide. Clear space: one "0" width around lock-ups, 20% of the width around the symbol alone.
+- Never add gradients, outlines, shadows or a fourth line; never recolour the sun.
 
 ## Colour jobs
 - Canvas is always Warm Sand. Big dark moments use Nightfall, never black.
-- Teal is the only action colour: buttons, links, toggles, the "steady" target band on charts.
-- Saffron is the sun. Use it for the sun motif, a small highlight or a progress dot, not for text on light backgrounds (use {colors.accent-ink} if a warm word is needed).
-- Coral is for gentle tags ("Walked after dinner"), as a fill with ink text.
+- Nightfall is the action colour: buttons, links, toggles. The "steady" target band on charts is Amber Tint.
+- Amber is the sun. Use it for the sun motif, a small highlight or a progress dot, not for text on light backgrounds (use {colors.accent-ink} if a warm word is needed).
+- Gentle tags ("Walked after dinner") use Sand Deep or Amber Tint fills with ink text.
 - Crimson is reserved for a glucose spike: a dot on the chart, the spike number. Never a button, banner or general error. Form errors use {colors.ink} text with a {colors.spike} left border only if nothing else will do; prefer plain clear wording.
 
 ## Type
@@ -157,11 +153,11 @@ Source: `brand/brand.md` (Direction 3, The Evening Walk, option 3A). This file t
 
 ## Shape and surface
 - Pills for buttons and chips. 12 px inputs, 20 px cards, 28 px app screens.
-- Cards are flat mint, no shadow. Only app-screen mock-ups lift, with one soft ink-tinted shadow.
+- Cards are flat Sand Deep, no shadow. Only app-screen mock-ups lift, with one soft ink-tinted shadow.
 - Hairline dividers in {colors.hairline}. No glass, no blur, no glow.
 
 ## Imagery
-- The hero uses the logo's world at large scale: sky, sun, hills and the winding path, drawn in SVG, with the app screen resting on it.
+- The hero uses the logo at large scale: a Nightfall band with a big Amber half sun and Warm Sand reflection lines, with the app screen resting on it.
 - Photography (when supplied): warm evening light, real home settings, no text in images. Never put the logo over a busy photo without a solid sand or ink panel.
 - Food is shown home-style. No medical imagery: no crosses, blood drops, syringes, meters or heartbeat lines.
 

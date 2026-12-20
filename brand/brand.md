@@ -1,87 +1,81 @@
-# 1000 Evenings — Brand Identity Guidelines
-**Direction 3: The Evening Walk — Option 3A (The Winding Path & Sun)**
+# 1000 Evenings: Brand Guidelines
+
+**Version 2, 21 December 2026. Logo: Sunset lines. Colourway: Nightfall and amber.**
+Version 1 (Direction 3A, The Evening Walk) is retired; its files are in `brand/archive/`.
 
 ---
 
-## 1. Brand Overview
-* **What it is:** A calm, encouraging blood sugar wellness mobile app for South Asian and vegetarian families in Australia.
-* **Core Idea:** Evenings are when it matters most. Dinner is the biggest meal, the walk after dinner is the habit that helps most, families cook and eat together, and a good evening sets up a steadier morning. "1000" represents a long, healthy life of evenings to come.
-* **Tagline:** *"Steady sugar, on the food you love."*
-* **Audience:** Sri Lankan, Indian, Pakistani, Bangladeshi, and Nepali families in Australia (aged 35–65), often the person who cooks for the household, plus vegetarians of any background.
-* **Personality:** Calm, warm, encouraging, grown-up, and sensory (the hour, the light, the smell of dinner). Trustworthy without looking clinical. Never preachy, never "diet culture."
+## 1. Brand overview
+* **What it is:** a calm, encouraging blood sugar wellness app for South Asian and vegetarian families in Australia.
+* **Positioning:** for South Asian and vegetarian families in Australia who want steadier blood sugar, 1000 Evenings is the wellness app that works with the food they already cook, linking meals and evening walks to their readings.
+* **Core idea:** evenings are when it matters most. Dinner is the biggest meal, the walk after dinner is the habit that helps most, families cook and eat together, and a good evening sets up a steadier morning. "1000" stands for a long, healthy life of evenings to come.
+* **Tagline:** *Steady sugar, on the food you love.*
+* **Audience:** Sri Lankan, Indian, Pakistani, Bangladeshi and Nepali families in Australia (35–65), often the person who cooks for the household, plus vegetarians of any background.
+* **Personality:** calm, warm, encouraging, grown-up, a little sensory. Trustworthy without looking clinical. Never preachy, never "diet culture".
 
 ---
 
-## 2. Logo Concept & Usage (Option 3A)
-* **The Symbol:** A fluid, organic winding pathway that gently curves upward toward a warm, setting evening sun, symbolizing natural daily progress, steady glucose rhythms, and the post-dinner walk.
+## 2. Logo: Sunset lines
+
+* **The symbol:** a half sun resting on the horizon, with its reflection in three rounded lines that get shorter. Flat shapes, no gradients. The sun is the evening; the shortening lines are the day settling down.
 * **Lock-ups:**
-  * **Symbol only:** Works standalone as an app icon, favicon, and social avatar.
-  * **Horizontal lock-up:** Symbol on the left, "1000 Evenings" wordmark on the right.
-  * **Stacked lock-up:** Symbol centered above the "1000 Evenings" wordmark.
-* **Colour Variants:** Full-colour, all-dark (`#142A36`), and all-white (`#FFFFFF`).
+  * **Symbol only:** app icon, favicon, social avatar.
+  * **Horizontal:** symbol left, wordmark right. Gap: about one "0" width.
+  * **Stacked:** symbol centred above the wordmark.
+* **Wordmark:** `1000 evenings`, lowercase, Outfit SemiBold (600), letter spacing −3%.
+* **Colour versions:**
+  * Full colour on light: Nightfall lines, Amber sun (`brand/logo/symbol.svg`).
+  * Full colour on dark: Warm Sand lines, Amber sun (`symbol-on-dark.svg`).
+  * One colour: all Nightfall (`symbol-mono-dark.svg`) or all white (`symbol-mono-white.svg`).
+  * App icon: Nightfall tile, Sand lines, Amber sun (`app-icon.svg`, `brand/icon/app-icon-1024.png`).
 
-### Minimum Logo Size
-* **Symbol only:** 16 px (digital) / 8 mm (print)
-* **Horizontal or stacked lock-up:** 120 px wide (digital) / 30 mm wide (print)
+### Minimum size
+* Symbol: 16 px (digital) / 6 mm (print).
+* Horizontal lock-up: 120 px wide (digital) / 30 mm (print).
 
-### Clear-Space Rule
-Maintain unobstructed clear space around all sides of the logo equal to at least:
-* The width of the **"0"** in **"1000"** (for horizontal and stacked lock-ups).
-* **25%** of the symbol's diameter (when used alone).
+### Clear space
+* Lock-ups: at least the width of one "0" in "1000" on every side.
+* Symbol alone: at least 20% of its width on every side.
 
 ---
 
-## 3. Colour Palette
-All primary text and button combinations meet WCAG AA contrast requirements.
+## 3. Colour palette
 
-| Colour Name | Hex Code | Job / Usage |
+| Name | Hex | Job |
 | :--- | :--- | :--- |
-| **Nightfall Green-Blue** | `#142A36` | Deep primary text, dark backgrounds, app icon backdrop, and navigation. |
-| **Walking Path Teal** | `#3A7A6E` | Primary buttons, walk activity highlights, and the "steady sugar" target zone. |
-| **Dusk Saffron** | `#E89E34` | Warm accent, evening sun motif, and secondary interactive highlights. |
-| **Coral Blush** | `#D9735A` | Supportive tags, warm accents, and subtle UI callouts. |
-| **Crimson Spike** | `#C93B2B` | Reserved **strictly** for flagging a glucose spike. |
-| **Warm Sand** | `#FAF6F0` | Primary light screen and website page background. |
-| **Soft Mint Tint** | `#EBF2EE` | Card surfaces, coach chat bubbles, and chart backgrounds. |
+| **Nightfall** | `#142A36` | Logo lines, main text, primary buttons, dark sections, app icon background |
+| **Amber** | `#EFA84F` | The sun, small warm highlights. A fill only: never text on light backgrounds |
+| **Warm Sand** | `#FAF6F0` | Page and screen background, logo lines on dark |
+| **Sand Deep** | `#F1EBE2` | Cards, coach bubbles, chart backgrounds |
+| **Amber Tint** | `#FBE7CB` | The "steady" target band on charts, selected chips |
+| **Crimson Spike** | `#C93B2B` | A glucose spike, and nothing else |
+
+Supporting text tone: **Dusk Grey** `#4F6470` (a tint of Nightfall, for secondary text).
+
+**Contrast (WCAG):** white on Nightfall 14.6:1. Nightfall on Sand 13.8:1, on Sand Deep 12.4:1. Dusk Grey on Sand 5.8:1. Crimson on Sand 4.7:1. Nightfall text on Amber 7.3:1.
+
+Retired from version 1: Walking Path Teal, Coral Blush, Soft Mint Tint (and the saffron, white and green combination, which echoed a national flag).
 
 ---
 
-## 4. Typography (Google Fonts)
-Both fonts are free on Google Fonts and selected for high legibility across mobile screens.
-
-* **Headings:** **Figtree**
-  * **Bold (700):** Main titles and hero headings.
-  * **SemiBold (600):** Card headers and section titles.
-  * *Why:* Friendly, rhythmic, modern geometric sans that feels fresh, welcoming, and easy to read.
-* **Body:** **Plus Jakarta Sans**
-  * **Regular (400):** Body copy and AI coach messages.
-  * **Medium (500):** UI labels and meal captions.
-  * **SemiBold (600):** Buttons and glucose numbers.
-  * *Why:* Clear, open apertures and robust readability at small digital sizes.
+## 4. Typography (Google Fonts, SIL Open Font License)
+* **Wordmark:** Outfit SemiBold (600), lowercase.
+* **Headings:** Figtree, Bold (700) for hero headings, SemiBold (600) for section and card titles.
+* **Body:** Plus Jakarta Sans, Regular (400) body and coach messages, Medium (500) labels, SemiBold (600) buttons and glucose numbers (tabular figures).
 
 ---
 
-## 5. 5 Do's and Don'ts
-
-1. **Do** keep the symbol inside a safe central area when placing it on rounded app icons or social avatars.  
-   **Don't** stretch, rotate, or distort the circular badge.
-2. **Do** use Crimson Spike (`#C93B2B`) only to flag a glucose spike.  
-   **Don't** use it as a decorative button, banner, or general alert colour.
-3. **Do** pair the logo with warm, natural evening photography and generous Warm Sand (`#FAF6F0`) breathing room.  
-   **Don't** place the logo over busy, high-contrast food photos without a solid overlay.
-4. **Do** use the dark (`#142A36`) or white monochrome lock-ups on high-contrast solid backgrounds when full colour isn't suitable.  
-   **Don't** add drop shadows, glows, or gradients to the wordmark.
-5. **Do** keep the visual tone calm, warm, and encouraging.  
-   **Don't** add medical icons (crosses, blood drops, syringes, heartbeat lines), religious or national symbols, clichéd patterns (mandalas, paisley, henna), or text baked into photography.
+## 5. Do's and don'ts
+1. **Do** keep the four shapes exactly as drawn. **Don't** add a gradient, a fourth line, an outline or a shadow.
+2. **Do** use Crimson only to flag a glucose spike. **Don't** use it for buttons, banners or general errors.
+3. **Do** use the on-dark or one-colour versions on photos and dark backgrounds. **Don't** put the full-colour light version on busy images.
+4. **Do** give the logo generous Warm Sand space. **Don't** stretch, rotate or recolour the sun.
+5. **Don't** add medical icons (crosses, blood drops, syringes, heartbeat lines), religious or national symbols, or clichéd patterns (mandalas, paisley, henna).
 
 ---
 
-## 6. Asset Specifications Checklist (Step 2)
-* **Logo files:** Symbol, horizontal lock-up, and stacked lock-up (full colour, all-dark, all-white; SVG or transparent PNG ≥ 2048 px wide).
-* **App icon:** 1024 × 1024 PNG (no transparency, no text, symbol in safe area) + Android adaptive icon foreground (transparent PNG, 1024 × 1024, central 66%) and background (`#142A36`).
-* **Favicon:** 512 × 512 PNG, simplified to remain legible at 16 px.
-* **Social share image:** 1200 × 630 PNG with logo, tagline, and brand visuals.
-* **Website hero background:** 2400 × 1600, no text, negative space on left for heading overlay.
-* **Food photography (1600 × 1200 each):** Sri Lankan rice and curry with dal and greens; thosai with sambar and coconut chutney; chicken kottu; idli with sambar; roti with dal and vegetable curry; vegetable biryani with raita; kiribath with lunu miris; "healthier swap" plate (smaller rice portion with paneer, dal, and beans).
-* **Lifestyle photography (2000 × 1333 each):** South Asian family eating dinner at home; couple (40s–50s) walking after dinner at dusk; photographing a dinner plate with a phone; parent and adult child cooking together in a home kitchen.
-* **Onboarding spot visuals (1200 × 1200 PNG, transparent):** "Snap your meal," "See how it landed," and "Talk to your coach."
+## 6. Files
+* `brand/logo/`: `symbol.svg`, `symbol-on-dark.svg`, `symbol-mono-dark.svg`, `symbol-mono-white.svg`, `app-icon.svg`, `logo-horizontal.png`, `logo-horizontal-on-dark.png`, `logo-stacked.png`
+* `brand/icon/`: `app-icon-1024.png`, `app-icon-512.png`
+* `brand/social/`: `og-image-1200x630.png`
+* Still to make: outlined-text SVG versions of the lock-ups (the PNGs use live Outfit text), Android adaptive icon foreground, and the photography and onboarding images from the image prompt.

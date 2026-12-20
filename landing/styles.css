@@ -1,5 +1,5 @@
-/* Hallmark · shape: Stage hero, then a short product page · genre: atmospheric · theme: locked by DESIGN.md (1000 Evenings brand, Direction 3A) · job: join the waitlist · draw: manual
- * hero: Stage, head and form left, the product resting on the evening-walk landscape right · nav: symbol, wordmark and one action · footer: wordmark over contact and legal · imagery: the product built, in slots · signature: the logo's winding path and setting sun, drawn large behind the app screen
+/* Hallmark · shape: Stage hero, then a short product page · genre: atmospheric · theme: locked by DESIGN.md (1000 Evenings brand v2, Sunset lines) · job: join the waitlist · draw: manual
+ * hero: Stage, head and form left, the product resting on the Sunset lines logo drawn large on a Nightfall band, right · nav: symbol, wordmark and one action · footer: wordmark over contact and legal · imagery: the product built, in slots · signature: the Sunset lines mark at hero scale, half sun and shortening reflection lines
  * axes: light/geometric-sans/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P (proof), no customers yet, so the page shows the product and states plainly that it isn't out */
 /* waive 3: the three steps are the product's daily loop, shown as equal parts on purpose */
@@ -13,20 +13,19 @@
   --text-display: clamp(2.5rem, 4.2vw + 1rem, 4.5rem); --text-section: clamp(1.9rem, 2vw + 1rem, 2.75rem); --text-title: clamp(1.15rem, 0.6vw + 0.95rem, 1.4rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-short: 220ms;
   --container: 1200px; --gutter: 56px; --gap-columns: 28px; --section-gap: 112px;
-  --color-paper: #FAF6F0; --color-paper-2: #EBF2EE; --color-paper-3: #DCE8E2;
+  --color-paper: #FAF6F0; --color-paper-2: #F1EBE2; --color-paper-3: #E8E0D4;
   --color-ink: #142A36; --color-ink-2: #3E5560; --color-muted: #5C6E74;
   --color-rule: #E2DCD1; --color-rule-strong: #C9C1B4;
-  --color-accent: #3A7A6E; --color-accent-hi: #2F665C; --color-accent-ink: #FFFDF9; --color-accent-soft: #D6E7E1; --color-focus: #3A7A6E;
-  --color-sun: #E89E34; --color-warm-ink: #9B5A12; --color-coral: #D9735A;
-  --color-shade: #FAD3A5; --color-shade-2: #A9CFC4; --color-light: #FFFDF9; --color-path: #F8F4EA;
-  --color-hill-far: #8FBCAE; --color-hill-mid: #5E9888; --color-hill-near: #3A7A6E;
-  --color-rise: #C93B2B; --color-good: #2F665C; --color-error: #9B5A12;
+  --color-accent: #142A36; --color-accent-hi: #22404F; --color-accent-ink: #FFFDF9; --color-accent-soft: #FBE7CB; --color-focus: #142A36;
+  --color-sun: #EFA84F; --color-warm-ink: #9B5A12;
+  --color-night: #142A36; --color-light: #FFFDF9; --color-line: #FAF6F0;
+  --color-rise: #C93B2B; --color-good: #22404F; --color-error: #9B5A12;
   --food-rice: #F6EFE0; --food-dal: #E8B04A; --food-greens: #5E8F3E; --food-chilli: #C9553A;
   --edge-btn: inset 0 -1px 0 rgba(20, 42, 54, 0.18);
   --edge-light: inset 0 0 0 1px rgba(20, 42, 54, 0.06);
   --shadow-card: 0 18px 40px -26px rgba(20, 42, 54, 0.32);
   --shadow-cast: 0 30px 60px -28px rgba(20, 42, 54, 0.42);
-  --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif; --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif; --font-wordmark: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif; --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 20px; --radius-screen: 28px; --radius-inner: 12px; --radius-pill: 999px;
   --tracking-display: -0.02em; --display-weight: 700;
 }
@@ -58,7 +57,7 @@ figure { margin: 0; }
 
 /* nav */
 .nav { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding-block: var(--space-lg); }
-.wordmark { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em; color: var(--color-ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.wordmark { font-family: var(--font-wordmark); font-weight: 600; font-size: 1.4rem; letter-spacing: -0.03em; color: var(--color-ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-xs); }
 .wordmark:hover { color: var(--color-ink); }
 .wordmark img { width: 32px; height: 32px; display: block; }
 
@@ -91,8 +90,8 @@ input[aria-invalid="true"] { border-color: var(--color-error); }
 .hero-copy { display: grid; gap: var(--space-lg); align-content: center; }
 .quick { display: flex; flex-wrap: wrap; gap: var(--space-xs); max-width: 460px; }
 .quick input { flex: 1 1 220px; }
-.scene { position: relative; border-radius: var(--radius-screen); overflow: hidden; background: var(--color-shade); display: grid; place-items: end center; padding: 192px var(--space-lg) var(--space-xl); }
-.scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene { position: relative; border-radius: var(--radius-screen); overflow: hidden; background: var(--color-night); display: grid; place-items: end center; padding: 276px var(--space-lg) var(--space-xl); }
+.scene > svg { position: absolute; top: 0; left: 50%; width: 640px; max-width: none; height: 280px; transform: translateX(-50%); }
 .scene .panel { position: relative; width: min(100%, 360px); box-shadow: var(--edge-light), var(--shadow-cast); }
 
 /* clear panels: app screens */
