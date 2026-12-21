@@ -44,6 +44,9 @@ function wire(form, statusEl, build) {
     let result = 'error';
     try { result = await joinWaitlist(row); } catch { result = 'error'; }
     button.disabled = false;
+    const formName = form.id === 'quick-form' ? 'hero' : 'full';
+    // Analytics: which form and where the visitor came from. Never the email or any answers.
+    try { window.posthog?.capture(result === 'error' ? 'waitlist_error' : (result === 'exists' ? 'waitlist_already_joined' : 'waitlist_joined'), { form: formName, source: sourceTag() }); } catch { /* analytics must never break the form */ }
     if (result === 'ok') {
       statusEl.textContent = 'You’re on the list. We’ll email you when early access opens.';
       statusEl.classList.add('ok');
