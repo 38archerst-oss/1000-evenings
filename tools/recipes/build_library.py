@@ -320,6 +320,17 @@ def cooked_weight(items, family):
     grain = sum(w.get(k, 0) for k in GRAIN)
     pulse = sum(w.get(k, 0) for k in PULSE_DRY)
     meat = sum(w.get(k, 0) for k in ("chicken", "fish", "mutton", "beef", "prawns"))
+    if family == "idli":
+        return (grain + pulse) * 2.5 + (solids - grain - pulse), "rice and urad dal x2.5 (soaked, ground, steamed)"
+    if family == "dosa":
+        return (grain + pulse) * 2.0 + (solids - grain - pulse), "rice and urad dal x2.0 (batter cooked thin on a pan)"
+    if family == "upma":
+        return grain * 3.0 + (solids - grain) * 0.9, "semolina x3.0 (cooked in water)"
+    if family == "soupy":
+        return pulse * 2.0 + (solids - pulse) * 0.9 + water * 0.8, "soupy: 80% of added water kept, pulses x2.0"
+    if family == "kheer":
+        milk = w.get("milk", 0)
+        return (solids - milk) + milk * 0.6 + grain * 1.5, "milk reduced to 60%, rice absorbs liquid"
     if family == "caramelised":
         return solids * 0.45, "onions cooked down: about 45% of the raw weight remains"
     if family == "raw":
@@ -329,16 +340,17 @@ def cooked_weight(items, family):
     if family == "steamed":
         return grain * 2.0 + (solids - grain) * 0.95, "flour x2.0 (steamed) + other ingredients x0.95"
     if family == "rice":
-        return grain * 2.8 + (solids - grain) * 0.8, "rice x2.8 (absorbs water) + coconut milk and others x0.8"
+        rc = w.get("rice cooked", 0)
+        return grain * 2.8 + rc + (solids - grain - rc) * 0.8, "raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
     if pulse > 0.25 * solids:
         return pulse * 3.3 + (solids - pulse), "pulses x3.3 (cooked with water) + other ingredients"
     return (solids - meat) * 0.85 + meat * 0.75 + water * 0.3, "curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
 
 
 FAMILY = {"kiribath": "rice", "string-hoppers": "steamed", "pittu": "steamed", "hoppers": "steamed", "pol-roti": "bread",
-          "gotu-kola-sambol": "raw", "pol-sambol": "raw", "idli": "steamed", "dosa": "bread", "chapati": "bread",
-          "paratha": "bread", "upma": "rice", "veg-biryani": "rice", "chicken-biryani": "rice", "lemon-rice": "rice",
-          "coconut-chutney": "raw", "seeni-sambol": "caramelised", "wambatu-moju": "caramelised", "kheer": "rice", "kiri-pani": "raw"}
+          "gotu-kola-sambol": "raw", "pol-sambol": "raw", "idli": "idli", "dosa": "dosa", "rasam": "soupy", "sambar": "soupy", "chapati": "bread",
+          "paratha": "bread", "upma": "upma", "veg-biryani": "rice", "chicken-biryani": "rice", "lemon-rice": "rice",
+          "coconut-chutney": "raw", "seeni-sambol": "caramelised", "wambatu-moju": "caramelised", "kheer": "kheer", "kiri-pani": "raw"}
 
 
 ING_HEAD = re.compile(r"^\s*(?:#+\s*|\*\*)?\s*(?:ingredients?|you will need|what you need)\b", re.I)
