@@ -111,3 +111,23 @@ Licences of SNAPMe and Nutrition5k to be confirmed before use. Neither covers So
 If the error is much worse on 2 and 3 than on SNAPMe, the prompt needs South Asian guidance (oil, coconut, ghee, rice density) before launch.
 
 **Earlier plan:** run the WED thalis through the existing pre-test scripts as soon as the download works. That gives a South Asian result in an hour for under US$2. It covers South Indian vegetarian canteen food. Your own 100 meals are still needed for Sri Lankan home cooking, coconut-based curries and mixed plates, but they could drop to about 50.
+
+## 8. FoodBD run (Bangladeshi meals, 22 December 2026)
+
+100 random FoodBD photos with dietitian values (seed 22, at least 50 kcal), Sonnet 5.5 low effort, same prompt and scoring as SNAPMe. Spend **US$0.57**. Results: `tools/accuracy-test/results/foodbd-sonnet-low*`.
+
+| | SNAPMe (US) | FoodBD (Bangladesh) |
+|---|---|---|
+| Calories within ±25% | 48% | 6% |
+| Typical calorie bias | +4% | **+110%** (Sonnet about double the label) |
+| Typical meal, label vs Sonnet | | 275 kcal vs 560 kcal |
+| Carbs within ±15 g | 80% | 15% |
+| Main foods named correctly | | **92%** (rice, roti, dal, egg, fish, chicken) |
+| Answers failing the 4/4/9 check | 1 | 1 |
+
+**The labels, not Sonnet, look wrong on portions.** Checked by eye on the worst cases: a full steel plate of panta bhat is labelled 143 kcal (a plate that size holds about 300 g of rice, roughly 400 kcal); two rotis with potato curry are labelled 91 kcal (two rotis alone are about 200 kcal); chicken curry over rice is labelled 167 kcal. The paper says values came from Bangladeshi *standard serving* guides, so the labels seem to describe a standard serving rather than what is on the plate. They add up internally (4/4/9 ratio 0.98), they just describe smaller portions.
+
+**What we can use from it:**
+1. Sonnet recognises Bangladeshi home food well (92% of main foods).
+2. FoodBD cannot tell us portion accuracy. Do not calibrate on it: the 0.47 "calibration" it suggests would halve real portions.
+3. Weighed South Asian data is still missing. That leaves the Indian Thali set (when its server returns) and your own weighed meals. Make them the deciding test, with rice and roti weighed especially carefully, since those carry most of the carbs.
