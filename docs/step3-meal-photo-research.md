@@ -87,3 +87,19 @@ Licences of SNAPMe and Nutrition5k to be confirmed before use. Neither covers So
 **Caveats:** US foods only; the right answers come from what participants recorded eating, not from weighing, and a few records don't match their photo. Your weighed South Asian meals will give the real answer.
 
 **Cost impact:** Sonnet for meal photos raises AI cost for a heavy Plus user (90 photos a month) from about US$0.03 to about **US$0.40 a month**. **Decision (22 December 2026): Sonnet 5.5 for every meal photo, free and Plus.** The business and technical plans have been updated with the new costs.
+
+---
+
+## 7. Public South Asian meal photos (searched 22 December 2026)
+
+| Dataset | What it has | Right answers | Verdict |
+|---|---|---|---|
+| **Indian Thali, Weight Estimation Dataset (WED)** (IIIT Hyderabad, ICVGIP 2025; [code](https://github.com/yasharora102/Indian_Thali_ICVGIP2025), MIT licence) | 282 real canteen thalis, about 1,400 photos, 41 South Indian dishes (rice, phulka, dal, sambar, rasam, rajma, curd, poriyal, biryani, payasam and more) | **Every dish weighed in grams** (`weight_estimation/all_food_data.json`) | **Best match.** Weights are real; nutrients come from multiplying each weight by the INDB/IFCT value per 100 g. Download host `cvit.iiit.ac.in` was not resolving on 22 Dec, so retry or email the authors. |
+| Indian Thali Dataset (ITD), same team | 796 plates, 7,900 photos, 50 dishes | Dish outlines only, no weights | Useful only to check dish recognition |
+| Sri Lankan food atlas (Jayawardena 2017, [PMC7050724](https://pmc.ncbi.nlm.nih.gov/articles/PMC7050724/)) | Photos of rice and curries at known portion sizes | Weight per photo | Small; good for portion checks on Sri Lankan rice and curry. Licence to check. |
+| Pakistani cuisine set (Nutrients 2026, MDPI 18/19/3173) | About 250 photos per dish | Values per 100 g, not per photo | Not usable for portion accuracy |
+| FoodBD (Bangladesh) | Meal photos, 1,837 with nutrients | Estimated, not weighed | Weak |
+| MM-Food-100K, DiningBench | Large and partly Asian | Nutrients estimated by people or AI | Not ground truth |
+| Kaggle and Hugging Face Indian food sets (Khana 130k, IndianFood 156k and others) | Dish photos | Dish names only | Recognition only |
+
+**Plan:** run the WED thalis through the existing pre-test scripts as soon as the download works. That gives a South Asian result in an hour for under US$2. It covers South Indian vegetarian canteen food. Your own 100 meals are still needed for Sri Lankan home cooking, coconut-based curries and mixed plates, but they could drop to about 50.
