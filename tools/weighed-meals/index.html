@@ -1,0 +1,513 @@
+<title>Weighed Meals Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Outfit:wght@600&display=swap">
+<style>
+/* Layout: one phone-width column; tabs for Log, Recipes, Logged. Brand 1000 Evenings v2. */
+:root {
+  --bg: #FAF6F0;          /* Warm Sand */
+  --card: #F1EBE2;        /* Sand Deep */
+  --line: #E2D9CC;
+  --ink: #142A36;         /* Nightfall */
+  --muted: #5B6770;
+  --sun: #EFA84F;         /* Amber */
+  --sun-tint: #FBE7CB;
+  --danger: #C93B2B;
+  --ok: #2F6B4F;
+  --field: #FFFFFF;
+  --btn-ink: #FAF6F0;
+  --f-head: "Figtree", system-ui, sans-serif;
+  --f-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --f-mark: "Outfit", "Figtree", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F2029; --card: #172E3A; --line: #27424F; --ink: #F1EBE2; --muted: #A9B4BA;
+    --sun: #EFA84F; --sun-tint: #3A3222; --danger: #F07A6B; --ok: #7CC4A0; --field: #0C1A21; --btn-ink: #142A36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F2029; --card: #172E3A; --line: #27424F; --ink: #F1EBE2; --muted: #A9B4BA;
+  --sun: #EFA84F; --sun-tint: #3A3222; --danger: #F07A6B; --ok: #7CC4A0; --field: #0C1A21; --btn-ink: #142A36;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 64px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.brand b { font: 600 18px/1.1 var(--f-mark); letter-spacing: -0.01em; }
+.brand span { display: block; font-size: 13px; color: var(--muted); }
+.progress { font: 600 14px/1 var(--f-head); background: var(--sun-tint); padding: 8px 12px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; margin: 0; }
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 14px; }
+nav.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--card); padding: 4px; border-radius: 12px; }
+nav.tabs button { border: 0; background: transparent; color: var(--ink); font: 600 15px/1 var(--f-head); padding: 12px 8px; border-radius: 9px; cursor: pointer; touch-action: manipulation; }
+nav.tabs button[aria-selected="true"] { background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+section.panel { display: grid; gap: 16px; }
+.box { background: var(--card); border-radius: 14px; padding: 16px; display: grid; gap: 14px; }
+label, .label { font: 600 14px/1.3 var(--f-head); display: block; }
+.hint { font-size: 13px; color: var(--muted); font-weight: 400; font-family: var(--f-body); }
+input, select, textarea {
+  font: 400 16px/1.4 var(--f-body); color: var(--ink); background: var(--field);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; width: 100%; min-width: 0;
+}
+textarea { min-height: 72px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+.field { display: grid; gap: 6px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--field); color: var(--ink); font: 500 14px/1 var(--f-body); padding: 10px 12px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--btn-ink); border-color: var(--ink); }
+.btn { border: 0; background: var(--ink); color: var(--btn-ink); font: 600 16px/1 var(--f-head); padding: 15px 18px; border-radius: 12px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.small { font-size: 14px; padding: 10px 12px; }
+.btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--line); }
+.btn:active { transform: scale(0.98); }
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.shot { position: relative; aspect-ratio: 1; max-width: 100%; border: 1.5px dashed var(--line); border-radius: 12px; background: var(--field); display: grid; place-items: center; text-align: center; overflow: hidden; cursor: pointer; }
+.shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot .cap { padding: 8px; font: 600 14px/1.3 var(--f-head); }
+.shot .cap small { display: block; font: 400 12px/1.3 var(--f-body); color: var(--muted); margin-top: 4px; }
+.shot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.shot.filled { border-style: solid; }
+.lines { display: grid; gap: 10px; }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) 96px 40px; gap: 8px; align-items: end; }
+.line.ing { grid-template-columns: minmax(0, 1fr) 88px 40px; }
+.line .x { width: 40px; height: 46px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+.line .other { grid-column: 1 / -1; }
+.unit { position: relative; }
+.unit input { padding-right: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.unit::after { content: "g"; position: absolute; right: 10px; bottom: 12px; color: var(--muted); font-size: 14px; pointer-events: none; }
+.total { display: flex; justify-content: space-between; font: 600 15px/1 var(--f-head); font-variant-numeric: tabular-nums; padding-top: 4px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.list { display: grid; gap: 10px; }
+.item { background: var(--card); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; }
+.item.norow { grid-template-columns: minmax(0, 1fr); }
+.item img, .item .ph { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; background: var(--field); }
+.item .meta { display: grid; gap: 4px; min-width: 0; }
+.item .meta p { overflow-wrap: anywhere; }
+.item .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.empty { border: 1.5px dashed var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 10px; }
+.status { font-size: 14px; padding: 10px 12px; border-radius: 10px; background: var(--sun-tint); }
+.status.err { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+.status.ok { background: transparent; border: 1px solid var(--ok); color: var(--ok); }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+@media (hover: hover) and (pointer: fine) { .btn:hover { filter: brightness(1.08); } nav.tabs button:hover { background: var(--bg); } }
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 -6)"><path d="M22 50 A28 28 0 0 1 78 50 Z" fill="#EFA84F"/><rect x="10" y="56" width="80" height="9" rx="4" fill="currentColor"/><rect x="22" y="69" width="56" height="9" rx="4" fill="currentColor"/><rect x="36" y="82" width="28" height="9" rx="4" fill="currentColor"/></g></svg>
+      <div><b>1000 evenings</b><span>Weighed meals for the photo test</span></div>
+    </div>
+    <div class="progress" id="progress">0 of 50 meals</div>
+  </header>
+
+  <div class="status" id="conn">Connecting to your saved meals…</div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-log" aria-selected="true" data-tab="log">Log a meal</button>
+    <button role="tab" id="tab-recipes" aria-selected="false" data-tab="recipes">Recipes</button>
+    <button role="tab" id="tab-done" aria-selected="false" data-tab="done">Logged</button>
+  </nav>
+
+  <!-- LOG A MEAL -->
+  <section class="panel" id="panel-log">
+    <div class="box">
+      <h2>Photos first, before you eat</h2>
+      <p class="muted">Take them on the plate you will eat from, in normal light, with nothing hidden under other food.</p>
+      <div class="photos">
+        <label class="shot" id="shot-top">
+          <div class="cap">From above<small>Straight down, whole plate in frame</small></div>
+          <input type="file" id="file-top" accept="image/*" capture="environment">
+        </label>
+        <label class="shot" id="shot-angle">
+          <div class="cap">At an angle<small>About 45°, like a normal phone photo</small></div>
+          <input type="file" id="file-angle" accept="image/*" capture="environment">
+        </label>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>What is on the plate</h2>
+      <ol class="steps">
+        <li>Put the empty plate on the scale and press tare.</li>
+        <li>Add one dish, write its weight, press tare again.</li>
+        <li>Repeat for each dish. Rice and roti matter most.</li>
+      </ol>
+      <div class="lines" id="items"></div>
+      <button class="btn ghost small" id="add-item" type="button">Add another dish</button>
+      <div class="total"><span>Total on plate</span><span id="plate-total">0 g</span></div>
+    </div>
+
+    <div class="box">
+      <div class="row2">
+        <div class="field"><label for="eaten-at">When</label><input type="datetime-local" id="eaten-at"></div>
+        <div class="field"><span class="label">Meal</span>
+          <div class="seg" id="meal-type">
+            <button type="button" data-v="breakfast" aria-pressed="false">Breakfast</button>
+            <button type="button" data-v="lunch" aria-pressed="false">Lunch</button>
+            <button type="button" data-v="dinner" aria-pressed="true">Dinner</button>
+            <button type="button" data-v="snack" aria-pressed="false">Snack</button>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label for="leftover">Left on the plate after eating <span class="hint">(optional)</span></label>
+        <div class="unit"><input type="number" inputmode="decimal" min="0" id="leftover" placeholder="0"></div>
+      </div>
+      <div class="field"><label for="meal-notes">Notes <span class="hint">(anything unusual: extra ghee, shared plate, eaten out)</span></label>
+        <textarea id="meal-notes"></textarea>
+      </div>
+    </div>
+
+    <div id="log-status" class="status" hidden></div>
+    <button class="btn" id="save-meal" type="button" disabled>Save meal</button>
+  </section>
+
+  <!-- RECIPES -->
+  <section class="panel" id="panel-recipes" hidden>
+    <div class="box">
+      <h2 id="recipe-heading">Add a recipe</h2>
+      <p class="muted">Weigh every ingredient raw, including oil, coconut milk and sugar. Weigh the empty pot first, then the full pot once cooked, so we know how much the water and cooking changed the weight.</p>
+      <div class="field"><label for="r-name">Dish name</label><input id="r-name" placeholder="Parippu (dhal curry)"></div>
+      <div class="field"><span class="label">Cuisine</span>
+        <div class="seg" id="r-cuisine">
+          <button type="button" data-v="sri-lankan" aria-pressed="true">Sri Lankan</button>
+          <button type="button" data-v="indian" aria-pressed="false">Indian</button>
+          <button type="button" data-v="other" aria-pressed="false">Other</button>
+        </div>
+      </div>
+      <div class="field"><span class="label">Raw ingredients</span>
+        <div class="lines" id="ingredients"></div>
+        <button class="btn ghost small" id="add-ing" type="button">Add ingredient</button>
+        <div class="total"><span>Raw total</span><span id="raw-total">0 g</span></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="r-pot">Empty pot</label><div class="unit"><input type="number" inputmode="decimal" min="0" id="r-pot"></div></div>
+        <div class="field"><label for="r-full">Pot with cooked food</label><div class="unit"><input type="number" inputmode="decimal" min="0" id="r-full"></div></div>
+      </div>
+      <p class="muted" id="cooked-line">Cooked weight appears here once both pot weights are in.</p>
+      <div class="field"><label for="r-notes">Method notes <span class="hint">(optional)</span></label><textarea id="r-notes" placeholder="Tempered in coconut oil, simmered 25 min"></textarea></div>
+      <div id="recipe-status" class="status" hidden></div>
+      <div class="confirm">
+        <button class="btn" id="save-recipe" type="button">Save recipe</button>
+        <button class="btn ghost" id="cancel-recipe" type="button" hidden>Cancel edit</button>
+      </div>
+    </div>
+    <h3>Your recipes</h3>
+    <div class="list" id="recipe-list"></div>
+  </section>
+
+  <!-- LOGGED -->
+  <section class="panel" id="panel-done" hidden>
+    <div class="list" id="meal-list"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const GOAL = 50;
+  const $ = (id) => document.getElementById(id);
+  let db = null, assets = null;
+  let recipes = [], meals = [];
+  let editingRecipeId = null;
+  const photoBlobs = { top: null, angle: null };
+
+  // ---------- tabs ----------
+  const tabs = document.querySelectorAll("nav.tabs button");
+  function showTab(name) {
+    tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    ["log", "recipes", "done"].forEach(n => { $("panel-" + n).hidden = n !== name; });
+    try { localStorage.setItem("wm-tab", name); } catch (e) {}
+  }
+  tabs.forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  try { const t = localStorage.getItem("wm-tab"); if (t) showTab(t); } catch (e) {}
+
+  // ---------- segmented controls ----------
+  function seg(el) {
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    });
+    return { get: () => el.querySelector('[aria-pressed="true"]')?.dataset.v || "", set: v => el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))) };
+  }
+  const mealType = seg($("meal-type"));
+  const cuisine = seg($("r-cuisine"));
+
+  // ---------- time default ----------
+  function localNow() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+  $("eaten-at").value = localNow();
+  (function guessMeal() { const h = new Date().getHours(); mealType.set(h < 11 ? "breakfast" : h < 16 ? "lunch" : "dinner"); })();
+
+  const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+  const fmt = g => Math.round(g).toLocaleString() + " g";
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- photos ----------
+  async function shrink(file, maxSide = 1600, q = 0.85) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    let w, h, src;
+    if (bmp) { w = bmp.width; h = bmp.height; src = bmp; }
+    else {
+      src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      w = src.naturalWidth; h = src.naturalHeight;
+    }
+    const s = Math.min(1, maxSide / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = Math.round(w * s); c.height = Math.round(h * s);
+    c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, "image/jpeg", q));
+  }
+  function wireShot(key) {
+    const input = $("file-" + key), box = $("shot-" + key);
+    input.addEventListener("change", async () => {
+      const f = input.files && input.files[0]; if (!f) return;
+      try {
+        const blob = await shrink(f);
+        photoBlobs[key] = blob;
+        box.querySelector("img")?.remove();
+        const img = document.createElement("img"); img.alt = key === "top" ? "Photo from above" : "Photo at an angle";
+        img.src = URL.createObjectURL(blob); box.prepend(img); box.classList.add("filled");
+      } catch (e) { setStatus("log-status", "That photo could not be read. Try taking it again.", "err"); }
+      validate();
+    });
+  }
+  wireShot("top"); wireShot("angle");
+
+  // ---------- plate items ----------
+  function recipeOptions(sel) {
+    const opts = ['<option value="">Choose a dish…</option>']
+      .concat(recipes.map(r => `<option value="${esc(r.id)}"${r.id === sel ? " selected" : ""}>${esc(r.name)}</option>`))
+      .concat([`<option value="__other"${sel === "__other" ? " selected" : ""}>Something else (bought, plain, fruit)</option>`]);
+    return opts.join("");
+  }
+  function addItem(data = {}) {
+    const row = document.createElement("div"); row.className = "line";
+    const n = $("items").children.length + 1;
+    row.innerHTML = `
+      <div class="field"><label for="it-d-${n}">Dish</label><select id="it-d-${n}" class="d">${recipeOptions(data.recipeId || "")}</select></div>
+      <div class="field"><label for="it-g-${n}">Weight</label><div class="unit"><input id="it-g-${n}" class="g" type="number" inputmode="decimal" min="0"></div></div>
+      <button type="button" class="x" aria-label="Remove dish">×</button>
+      <div class="field other" hidden><label for="it-o-${n}">What is it? <span class="hint">brand and type, or "plain boiled rice"</span></label><input id="it-o-${n}" class="o"></div>`;
+    $("items").appendChild(row);
+    const d = row.querySelector(".d"), other = row.querySelector(".other");
+    const sync = () => { other.hidden = d.value !== "__other"; validate(); };
+    d.addEventListener("change", sync);
+    row.querySelectorAll("input").forEach(i => i.addEventListener("input", validate));
+    row.querySelector(".x").addEventListener("click", () => { row.remove(); if (!$("items").children.length) addItem(); validate(); });
+    sync();
+  }
+  function refreshItemSelects() {
+    $("items").querySelectorAll("select.d").forEach(s => { const v = s.value; s.innerHTML = recipeOptions(v); s.value = v; });
+  }
+  $("add-item").addEventListener("click", () => addItem());
+  addItem();
+
+  function readItems() {
+    return [...$("items").children].map(row => {
+      const id = row.querySelector(".d").value, grams = num(row.querySelector(".g").value);
+      const other = row.querySelector(".o").value.trim();
+      if (!id || !grams) return null;
+      if (id === "__other") return other ? { kind: "other", name: other, grams } : null;
+      const r = recipes.find(x => x.id === id);
+      return { kind: "recipe", recipeId: id, name: r ? r.name : "", grams };
+    }).filter(Boolean);
+  }
+  function validate() {
+    const items = readItems();
+    $("plate-total").textContent = fmt(items.reduce((a, b) => a + b.grams, 0));
+    $("save-meal").disabled = !(db && assets && photoBlobs.top && items.length);
+  }
+
+  // ---------- recipe form ----------
+  function addIng(data = {}) {
+    const row = document.createElement("div"); row.className = "line ing";
+    const n = $("ingredients").children.length + 1;
+    row.innerHTML = `
+      <div class="field"><label for="ing-n-${n}" class="hint">Ingredient</label><input id="ing-n-${n}" class="n" placeholder="${n === 1 ? "Red lentils (dry)" : n === 2 ? "Coconut milk" : ""}"></div>
+      <div class="field"><label for="ing-g-${n}" class="hint">Raw weight</label><div class="unit"><input id="ing-g-${n}" class="g" type="number" inputmode="decimal" min="0"></div></div>
+      <button type="button" class="x" aria-label="Remove ingredient">×</button>`;
+    row.querySelector(".n").value = data.name || "";
+    row.querySelector(".g").value = data.grams ?? "";
+    $("ingredients").appendChild(row);
+    row.querySelectorAll("input").forEach(i => i.addEventListener("input", recipeTotals));
+    row.querySelector(".x").addEventListener("click", () => { row.remove(); if (!$("ingredients").children.length) addIng(); recipeTotals(); });
+  }
+  $("add-ing").addEventListener("click", () => addIng());
+  ["r-pot", "r-full"].forEach(id => $(id).addEventListener("input", recipeTotals));
+  function readIngs() {
+    return [...$("ingredients").children].map(r => ({ name: r.querySelector(".n").value.trim(), grams: num(r.querySelector(".g").value) })).filter(i => i.name && i.grams);
+  }
+  function recipeTotals() {
+    const raw = readIngs().reduce((a, b) => a + b.grams, 0);
+    $("raw-total").textContent = fmt(raw);
+    const pot = num($("r-pot").value), full = num($("r-full").value);
+    const cooked = full - pot;
+    $("cooked-line").textContent = pot && full ? (cooked > 0 ? `Cooked weight ${fmt(cooked)}${raw ? ` (${Math.round(cooked / raw * 100)}% of the raw weight)` : ""}` : "The full pot should weigh more than the empty pot.") : "Cooked weight appears here once both pot weights are in.";
+  }
+  function resetRecipeForm() {
+    editingRecipeId = null;
+    $("recipe-heading").textContent = "Add a recipe";
+    $("cancel-recipe").hidden = true;
+    ["r-name", "r-pot", "r-full", "r-notes"].forEach(id => $(id).value = "");
+    cuisine.set("sri-lankan");
+    $("ingredients").innerHTML = ""; addIng(); addIng(); addIng();
+    recipeTotals();
+  }
+  function editRecipe(r) {
+    editingRecipeId = r.id;
+    $("recipe-heading").textContent = "Edit recipe";
+    $("cancel-recipe").hidden = false;
+    $("r-name").value = r.name || ""; cuisine.set(r.cuisine || "other");
+    $("r-pot").value = r.potGrams || ""; $("r-full").value = r.fullPotGrams || ""; $("r-notes").value = r.notes || "";
+    $("ingredients").innerHTML = ""; (r.ingredients || []).forEach(addIng); if (!(r.ingredients || []).length) addIng();
+    recipeTotals(); $("r-name").focus(); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("cancel-recipe").addEventListener("click", resetRecipeForm);
+  resetRecipeForm();
+
+  function setStatus(id, msg, kind) { const el = $(id); el.textContent = msg; el.className = "status" + (kind ? " " + kind : ""); el.hidden = !msg; }
+
+  $("save-recipe").addEventListener("click", async () => {
+    if (!db) return setStatus("recipe-status", "Not connected yet. Wait a moment and try again.", "err");
+    const name = $("r-name").value.trim(), ingredients = readIngs();
+    const pot = num($("r-pot").value), full = num($("r-full").value);
+    if (!name) return setStatus("recipe-status", "Give the dish a name.", "err");
+    if (!ingredients.length) return setStatus("recipe-status", "Add at least one ingredient with its weight.", "err");
+    if (!(full > pot && pot > 0)) return setStatus("recipe-status", "Add both pot weights: the empty pot, then the pot with the cooked food.", "err");
+    const body = { name, cuisine: cuisine.get(), ingredients, potGrams: pot, fullPotGrams: full, cookedGrams: full - pot,
+      rawGrams: ingredients.reduce((a, b) => a + b.grams, 0), notes: $("r-notes").value.trim(), updatedAt: new Date().toISOString() };
+    $("save-recipe").disabled = true;
+    try {
+      if (editingRecipeId) {
+        const old = recipes.find(r => r.id === editingRecipeId);
+        await db.doc("recipes/" + editingRecipeId).set({ ...body, createdAt: old?.createdAt || body.updatedAt });
+      } else {
+        await db.collection("recipes").add({ ...body, createdAt: body.updatedAt });
+      }
+      setStatus("recipe-status", `Saved ${name}. It now shows in the dish list when you log a meal.`, "ok");
+      resetRecipeForm();
+    } catch (e) { setStatus("recipe-status", "Could not save: " + (e?.message || e?.code || "unknown error") + ". Try again.", "err"); }
+    $("save-recipe").disabled = false;
+  });
+
+  // ---------- save meal ----------
+  $("save-meal").addEventListener("click", async () => {
+    const items = readItems();
+    if (!photoBlobs.top || !items.length) return;
+    $("save-meal").disabled = true;
+    setStatus("log-status", "Uploading photos…");
+    try {
+      const up = async b => b ? (await assets.upload(b, { type: "image/jpeg" })).id : null;
+      const topId = await up(photoBlobs.top);
+      const angleId = await up(photoBlobs.angle);
+      setStatus("log-status", "Saving…");
+      const eaten = $("eaten-at").value ? new Date($("eaten-at").value).toISOString() : new Date().toISOString();
+      await db.collection("meals").add({
+        eatenAt: eaten, mealType: mealType.get(), photos: { top: topId, angle: angleId },
+        items, plateGrams: items.reduce((a, b) => a + b.grams, 0), leftoverGrams: num($("leftover").value),
+        notes: $("meal-notes").value.trim(), createdAt: new Date().toISOString()
+      });
+      setStatus("log-status", "Meal saved. Thank you, that is one more for the test.", "ok");
+      resetMealForm();
+    } catch (e) {
+      setStatus("log-status", "Could not save: " + (e?.message || e?.code || "unknown error") + ". Your entries are still here; try again.", "err");
+      validate();
+    }
+  });
+  function resetMealForm() {
+    ["top", "angle"].forEach(k => { photoBlobs[k] = null; const b = $("shot-" + k); b.querySelector("img")?.remove(); b.classList.remove("filled"); $("file-" + k).value = ""; });
+    $("items").innerHTML = ""; addItem();
+    $("leftover").value = ""; $("meal-notes").value = ""; $("eaten-at").value = localNow();
+    validate();
+  }
+
+  // ---------- lists ----------
+  function renderRecipes() {
+    const el = $("recipe-list");
+    if (!recipes.length) {
+      el.innerHTML = `<div class="empty"><h3>No recipes yet</h3><p class="muted">Add each home-cooked dish once, the day you cook it. A pot of dhal eaten over three meals only needs one recipe.</p></div>`;
+      return;
+    }
+    el.innerHTML = "";
+    recipes.forEach(r => {
+      const used = meals.filter(m => (m.items || []).some(i => i.recipeId === r.id)).length;
+      const card = document.createElement("div"); card.className = "item norow";
+      card.innerHTML = `<div class="meta"><h3></h3><p class="muted"></p><p class="muted ings"></p><div class="acts"><button class="btn ghost small e" type="button">Edit</button><button class="btn danger small del" type="button">Delete</button></div><div class="confirm cf" hidden></div></div>`;
+      card.querySelector("h3").textContent = r.name;
+      card.querySelector(".muted").textContent = `${(r.ingredients || []).length} ingredients · raw ${fmt(r.rawGrams || 0)} · cooked ${fmt(r.cookedGrams || 0)} · used in ${used} meal${used === 1 ? "" : "s"}`;
+      card.querySelector(".ings").textContent = (r.ingredients || []).map(i => `${i.name} ${Math.round(i.grams)} g`).join(", ");
+      card.querySelector(".e").addEventListener("click", () => editRecipe(r));
+      card.querySelector(".del").addEventListener("click", () => confirmDelete(card.querySelector(".cf"), used ? `Delete ${r.name}? ${used} logged meal${used === 1 ? " uses" : "s use"} it.` : `Delete ${r.name}?`, () => db.doc("recipes/" + r.id).delete()));
+      el.appendChild(card);
+    });
+  }
+  function renderMeals() {
+    $("progress").textContent = `${meals.length} of ${GOAL} meals`;
+    const el = $("meal-list");
+    if (!meals.length) {
+      el.innerHTML = `<div class="empty"><h3>No meals logged yet</h3><p class="muted">Each saved meal shows here with its photo and weights. Aim for about 50 over two to three weeks, a mix of breakfasts, lunches and dinners.</p></div>`;
+      return;
+    }
+    el.innerHTML = "";
+    meals.forEach(m => {
+      const card = document.createElement("div"); card.className = "item";
+      const when = new Date(m.eatenAt || m.createdAt);
+      card.innerHTML = `${m.photos?.top ? `<img alt="Meal photo" loading="lazy">` : `<div class="ph"></div>`}<div class="meta"><h3></h3><p class="muted"></p><p class="dishes"></p><div class="acts"><button class="btn danger small del" type="button">Delete</button></div><div class="confirm cf" hidden></div></div>`;
+      if (m.photos?.top) card.querySelector("img").src = "/_blob/" + encodeURIComponent(m.photos.top);
+      card.querySelector("h3").textContent = `${m.mealType ? m.mealType[0].toUpperCase() + m.mealType.slice(1) : "Meal"}, ${when.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}`;
+      card.querySelector(".muted").textContent = `${fmt(m.plateGrams || 0)} on the plate${m.leftoverGrams ? `, ${fmt(m.leftoverGrams)} left` : ""}${m.photos?.angle ? " · 2 photos" : " · 1 photo"}`;
+      card.querySelector(".dishes").textContent = (m.items || []).map(i => `${i.name || recipes.find(r => r.id === i.recipeId)?.name || "Dish"} ${Math.round(i.grams)} g`).join(", ");
+      card.querySelector(".del").addEventListener("click", () => confirmDelete(card.querySelector(".cf"), "Delete this meal? Its photos stay stored.", () => db.doc("meals/" + m.id).delete()));
+      el.appendChild(card);
+    });
+  }
+  function confirmDelete(box, text, action) {
+    box.hidden = false; box.innerHTML = "";
+    const t = document.createElement("span"); t.textContent = text;
+    const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = "Yes, delete";
+    const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Keep";
+    yes.onclick = async () => { yes.disabled = true; try { await action(); } catch (e) { t.textContent = "Could not delete. Try again."; yes.disabled = false; } };
+    no.onclick = () => { box.hidden = true; };
+    box.append(t, yes, no);
+  }
+
+  renderRecipes(); renderMeals();
+
+  // ---------- connect ----------
+  (async () => {
+    const timer = setTimeout(() => setStatus("conn", "Still connecting. If this stays, reopen the page from claude.ai while signed in.", "err"), 10000);
+    try {
+      [db, assets] = await Promise.all([window.claude?.use?.("db") ?? null, window.claude?.use?.("assets") ?? null]);
+    } catch (e) { db = null; }
+    if (!db) { clearTimeout(timer); setStatus("conn", "Saving is not available here. Open this page on claude.ai, signed in as its owner.", "err"); return; }
+    if (!assets) setStatus("conn", "Photos can only be saved by the page's owner or an editor.", "err");
+    let firstR = false, firstM = false;
+    const ready = () => { if (firstR && firstM) { clearTimeout(timer); if (assets) $("conn").hidden = true; } };
+    db.collection("recipes").orderBy("name").onSnapshot(s => {
+      recipes = s.docs.map(d => ({ id: d.id, ...d.data() })); firstR = true; ready();
+      renderRecipes(); refreshItemSelects(); renderMeals(); validate();
+    }, e => setStatus("conn", "Could not load recipes: " + (e?.message || e?.code), "err"));
+    db.collection("meals").orderBy("eatenAt", "desc").onSnapshot(s => {
+      meals = s.docs.map(d => ({ id: d.id, ...d.data() })); firstM = true; ready();
+      renderMeals(); renderRecipes();
+    }, e => setStatus("conn", "Could not load meals: " + (e?.message || e?.code), "err"));
+    validate();
+  })();
+})();
+</script>
