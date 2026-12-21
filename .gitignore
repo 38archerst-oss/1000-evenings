@@ -6,3 +6,4 @@ node_modules/
 *.log
 FOUNDER-TODO.md
 tools/accuracy-test/data/
+tools/recipes/raw/
