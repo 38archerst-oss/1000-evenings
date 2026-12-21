@@ -381,7 +381,7 @@ tr.total td { color: var(--color-ink); font-weight: 500; }
       <tr><td>Watch stats</td><td>Read steps, sleep, heart rate, HRV and workouts from Apple Health on iPhone or Health Connect on Android. Apple Watch, Samsung, Pixel, Fitbit and Oura already write there, and so does basic Garmin data. Garmin-only scores like Body Battery need Garmin’s developer program, which starts charging per user in April 2027.</td><td><span class="status yes">Yes, at launch</span></td></tr>
       <tr><td>CGM monitoring</td><td>Dexcom writes to Apple Health about 3 hours behind. Dexcom’s own API is free but capped at 5 users until Dexcom approves the app. Libre and other brands vary by phone and country and need testing on real devices. A LibreView or Clarity file upload always works. Not live, so never a replacement for the CGM’s own alarms.</td><td><span class="status part">Partly, brand by brand</span></td></tr>
       <tr><td>Finger-prick readings</td><td>Type the number in, or photograph the meter screen and the AI reads it. Bluetooth meters such as Accu-Chek and Contour write to Apple Health through their own apps. Reminders ask for a fasting reading and a 2-hour reading after chosen meals.</td><td><span class="status yes">Yes, at launch</span></td></tr>
-      <tr><td>Food photos</td><td>Claude Haiku 5.5 names the dish and estimates portion, carbs, sugar, fibre and protein, then scores it. The user can correct the portion. Barcode lookup handles packaged food. The model is taught South Asian and vegetarian dishes and typical Australian portions.</td><td><span class="status yes">Yes, after an accuracy test</span></td></tr>
+      <tr><td>Food photos</td><td>Claude Sonnet 5.5 names the dish and estimates portion, carbs, sugar, fibre and protein, then scores it. The user can correct the portion. Barcode lookup handles packaged food. The model is taught South Asian and vegetarian dishes and typical Australian portions.</td><td><span class="status yes">Yes, after an accuracy test</span></td></tr>
       <tr><td>Meal and glucose match</td><td>Line up each meal with the CGM’s next 2 hours, or with the 2-hour finger prick. Over time, show each person their steadiest and spikiest dishes.</td><td><span class="status yes">Yes</span></td></tr>
       <tr><td>AI coach chat</td><td>Claude gets a short summary of the user’s recent stats, meals and goals with each conversation. It encourages, plans meals and explains patterns. Built-in limits: no diagnosis or medication advice, a GP referral for anything clinical, and a “contact your doctor” message for very high or low readings.</td><td><span class="status yes">Yes, at launch</span></td></tr>
       <tr><td>GP summary</td><td>One-tap PDF with fasting and 2-hour averages, weight trend, activity and meal patterns.</td><td><span class="status yes">Yes</span></td></tr>
@@ -459,8 +459,8 @@ tr.total td { color: var(--color-ink); font-weight: 500; }
     <div class="sec-head"><h2>Costs and a simple three-year picture</h2><p>Assumptions to challenge, not forecasts. Revenue is after the 15% app store fee. A$1 is roughly US$0.65.</p></div>
     <div class="figure-row">
       <div class="figure"><span class="big">A$8.50</span><span class="small">Net revenue per paying user a month (60% yearly plans, 40% monthly)</span></div>
-      <div class="figure"><span class="big">A$0.55</span><span class="small">AI and hosting per paying user a month (Claude Haiku 5.5 and Sonnet 5.5, Supabase in Sydney)</span></div>
-      <div class="figure"><span class="big">~93%</span><span class="small">Gross margin before marketing and people</span></div>
+      <div class="figure"><span class="big">A$0.90</span><span class="small">AI and hosting per paying user a month (meal photos on Claude Sonnet 5.5), plus about A$0.22 per free user</span></div>
+      <div class="figure"><span class="big">~89%</span><span class="small">Gross margin before marketing and people</span></div>
     </div>
     <div class="tbl"><table>
       <thead><tr><th></th><th class="r">Year 1</th><th class="r">Year 2</th><th class="r">Year 3</th></tr></thead>
@@ -469,12 +469,12 @@ tr.total td { color: var(--color-ink); font-weight: 500; }
       <tr><td>Sprints and programs</td><td class="r">A$5k</td><td class="r">A$30k</td><td class="r">A$90k</td></tr>
       <tr class="total"><td>Total revenue</td><td class="r">A$25k</td><td class="r">A$152k</td><td class="r">A$498k</td></tr>
       <tr><td>Marketing, about A$50 per new paying user</td><td class="r">A$20k</td><td class="r">A$90k</td><td class="r">A$230k</td></tr>
-      <tr><td>AI, hosting and tools</td><td class="r">A$5k</td><td class="r">A$15k</td><td class="r">A$40k</td></tr>
+      <tr><td>AI, hosting and tools</td><td class="r">A$6k</td><td class="r">A$31k</td><td class="r">A$88k</td></tr>
       <tr><td>Dietitian adviser, legal, regulatory review, insurance</td><td class="r">A$15k</td><td class="r">A$25k</td><td class="r">A$40k</td></tr>
       <tr><td>Part-time support and community help</td><td class="r">A$0</td><td class="r">A$30k</td><td class="r">A$90k</td></tr>
-      <tr class="total"><td>Result</td><td class="r">−A$15k</td><td class="r">−A$8k</td><td class="r">+A$98k</td></tr>
+      <tr class="total"><td>Result</td><td class="r">−A$16k</td><td class="r">−A$24k</td><td class="r">+A$50k</td></tr>
     </table></div>
-    <p class="small">Revenue uses the average number of paying users across each year. Founder time isn’t costed. The make-or-break numbers are how many users stay past three months and what each one costs to win. The pilot below measures both before money goes into ads.</p>
+    <p class="small">Revenue uses the average number of paying users across each year. Founder time isn’t costed. The make-or-break numbers are how many users stay past three months and what each one costs to win. The pilot below measures both before money goes into ads. AI costs assume Claude Sonnet 5.5 for every meal photo, chosen after our accuracy pre-test; capping free-tier photos at 10 a month would lift year 3 by about A$30k.</p>
   </section>
 
   <section class="sec">

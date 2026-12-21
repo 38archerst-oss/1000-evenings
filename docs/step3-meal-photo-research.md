@@ -86,4 +86,4 @@ Licences of SNAPMe and Nutrition5k to be confirmed before use. Neither covers So
 
 **Caveats:** US foods only; the right answers come from what participants recorded eating, not from weighing, and a few records don't match their photo. Your weighed South Asian meals will give the real answer.
 
-**Cost impact:** Sonnet for meal photos raises AI cost for a heavy Plus user (90 photos a month) from about US$0.03 to about **US$0.40 a month**. Options: Sonnet for Plus users and Haiku for the free tier, or Haiku first with Sonnet only when Haiku's confidence is low. The OPEX table in the technical plan should be updated once the model choice is final.
+**Cost impact:** Sonnet for meal photos raises AI cost for a heavy Plus user (90 photos a month) from about US$0.03 to about **US$0.40 a month**. **Decision (22 December 2026): Sonnet 5.5 for every meal photo, free and Plus.** The business and technical plans have been updated with the new costs.

@@ -198,7 +198,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
       <div class="row"><h3>What we’re building</h3><p>An iPhone and Android app that collects watch stats and workouts, glucose readings (finger prick or CGM) and meal photos, matches each meal and workout to what glucose did next, and gives the user an AI coach who knows their numbers. Wellness only: no diagnosis, no medication advice.</p></div>
       <div class="row"><h3>How</h3><p>One React and TypeScript codebase, wrapped as native apps with Capacitor. Supabase in Sydney for login, database, file storage and server functions. Claude for meal photos, meter photos, the coach and weekly reports.</p></div>
       <div class="row"><h3>Who builds it</h3><p>The founder, working with Claude Code, about 580 hours from January to October 2027. Paid specialists cover legal, regulatory, security and dietitian review.</p></div>
-      <div class="row"><h3>What it costs</h3><p>About A$9k to A$19k one-off, with founder time not charged. Running costs start under A$50 a month in the pilot, about A$1,500 a month at launch and about A$5,900 a month at 6,000 paying users.</p></div>
+      <div class="row"><h3>What it costs</h3><p>About A$9k to A$19k one-off, with founder time not charged. Running costs start under A$70 a month in the pilot, about A$2,100 a month at launch and about A$12,600 a month at 6,000 paying users.</p></div>
     </div>
   </section>
 
@@ -273,7 +273,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
       <tr><td>Interface kit</td><td>Astryx design system with a 1000 Evenings theme</td><td>Already installed. 90+ ready components, light and dark modes, accessible by default</td></tr>
       <tr><td>Health data</td><td>@capgo/capacitor-health (v9)</td><td>Reads steps, sleep, heart rate, HRV, workouts and blood glucose from Apple Health and Health Connect</td></tr>
       <tr><td>Backend</td><td>Supabase (Postgres, Auth, Storage, Edge Functions) in the Sydney region</td><td>Data stays in Australia. Row-level security means each user can only ever read their own rows</td></tr>
-      <tr><td>AI</td><td>Claude Haiku 5.5 for photos, meter reading and chat. Claude Sonnet 5.5 for weekly reports</td><td>Cheapest capable vision model at about US$0.10 per million input tokens. Sonnet where writing quality matters</td></tr>
+      <tr><td>AI</td><td>Claude Sonnet 5.5 for meal photos and weekly reports. Claude Haiku 5.5 for meter photos and coach chat</td><td>In our pre-test on 100 meal photos, Sonnet put 48% of meals within ±25% of the true calories with almost no bias, against 37% for Haiku. Haiku is fast and cheap where precision matters less</td></tr>
       <tr><td>Food data</td><td>Open Food Facts barcode lookup, plus our own South Asian dish library</td><td>Free, open data for packaged food. Our library improves estimates for home cooking</td></tr>
       <tr><td>Subscriptions</td><td>RevenueCat on top of App Store and Play billing</td><td>Handles trials, renewals and refunds on both stores. Free until US$2.5k a month in revenue</td></tr>
       <tr><td>Monitoring</td><td>Sentry (errors), PostHog (usage)</td><td>Both have free tiers. Configured so no readings, meals or names are sent to them</td></tr>
@@ -352,11 +352,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   <section class="sec">
     <div class="sec-head"><h2>How the AI works</h2></div>
     <div class="rows">
-      <div class="row"><h3>Meal photo</h3><p>The app sends the shrunk photo and an optional note to the <code>analyse-meal</code> function. It calls Claude Haiku 5.5 at low effort with a fixed JSON schema (structured outputs), so every answer has the same fields: dish, portion, carbs, sugar, fibre, protein, fat, three scores, a coaching line and a swap. Our dish library is included in the cached system prompt so regional dishes are named correctly. The user can correct the portion, and corrections are saved to improve the library.</p></div>
+      <div class="row"><h3>Meal photo</h3><p>The app sends the shrunk photo and an optional note to the <code>analyse-meal</code> function. It calls Claude Sonnet 5.5 at low effort with a fixed JSON schema (structured outputs), so every answer has the same fields: dish, portion, carbs, sugar, fibre, protein, fat, three scores, a coaching line and a swap. Our dish library is included in the cached system prompt so regional dishes are named correctly. The user can correct the portion, and corrections are saved to improve the library.</p></div>
       <div class="row"><h3>Meter photo</h3><p>Same pattern, with a tiny schema: the number, the unit and how confident the model is. The user always confirms before the reading is saved.</p></div>
       <div class="row"><h3>Coach chat</h3><p>Each message is sent with a compact summary of the last 14 days (fasting average, meal responses, steps, sleep, protein, goals), about 2,000 tokens, after a cached system prompt holding the coaching style and safety rules. The full history is never sent. The coach can plan meals, explain patterns and encourage. It can’t diagnose, change medication or promise results.</p></div>
       <div class="row"><h3>Weekly report</h3><p>Every Sunday a scheduled function asks Claude Sonnet 5.5 to write the summary and one focus for next week, and builds the GP PDF from the stored numbers (the numbers come from the database, never from the model).</p></div>
-      <div class="row"><h3>Keeping costs down</h3><p>Prompt caching on the long system prompts. Photos shrunk before upload. Barcode results stored so a product is only looked up once. Free users capped at 3 photos a day; Plus users get a soft cap of 15 a day.</p></div>
+      <div class="row"><h3>Keeping costs down</h3><p>Prompt caching on the long system prompts. Photos shrunk before upload. Barcode results stored so a product is only looked up once. Free users capped at 3 photos a day; Plus users get a soft cap of 15 a day. A sanity check makes sure calories roughly equal 4 × carbs + 4 × protein + 9 × fat, and re-asks when an answer doesn’t add up.</p></div>
       <div class="row"><h3>Testing the AI</h3><p>A test set of 100 weighed South Asian meals with known nutrients, rerun whenever the prompt or model changes. Pass mark: calories within 25% on 70% of meals. A dietitian reviews a sample of coaching replies each month.</p></div>
     </div>
   </section>
@@ -444,7 +444,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     <div class="sec-head"><h2>Running costs (OPEX)</h2><p>Monthly, at three stages. Pilot: up to 50 users. Launch: 500 paying and 2,000 free users. Year 3: 6,000 paying and 20,000 free users.</p></div>
     <div class="tbl"><table>
       <thead><tr><th>Item</th><th>Basis</th><th class="r">Pilot</th><th class="r">Launch</th><th class="r">Year 3</th></tr></thead>
-      <tr><td>Claude API</td><td>About US$0.20 per Plus user and US$0.03 per free user a month</td><td class="r">A$15</td><td class="r">A$250</td><td class="r">A$2,800</td></tr>
+      <tr><td>Claude API</td><td>About US$0.56 per Plus user (90 meal photos on Sonnet, chat on Haiku, weekly reports) and US$0.14 per free user (about 30 photos) a month</td><td class="r">A$43</td><td class="r">A$862</td><td class="r">A$9,477</td></tr>
       <tr><td>Supabase</td><td>Free, then Pro (US$25) plus compute and photo storage</td><td class="r">A$0</td><td class="r">A$80</td><td class="r">A$300</td></tr>
       <tr><td>Sentry</td><td>Free, then Team plan</td><td class="r">A$0</td><td class="r">A$40</td><td class="r">A$125</td></tr>
       <tr><td>PostHog</td><td>Free tier, then usage-based</td><td class="r">A$0</td><td class="r">A$0</td><td class="r">A$150</td></tr>
@@ -455,10 +455,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
       <tr><td>Insurance</td><td>Professional indemnity and cyber (quote needed)</td><td class="r">A$0</td><td class="r">A$200</td><td class="r">A$300</td></tr>
       <tr><td>Dietitian adviser</td><td>Content review, monthly AI sample checks</td><td class="r">A$0</td><td class="r">A$500</td><td class="r">A$1,000</td></tr>
       <tr><td>Accounting and legal upkeep</td><td>Bookkeeping, tax, policy updates</td><td class="r">A$0</td><td class="r">A$300</td><td class="r">A$600</td></tr>
-      <tr class="total"><td>Total a month</td><td></td><td class="r">A$33</td><td class="r">A$1,463</td><td class="r">A$5,888</td></tr>
-      <tr><td>Per paying user</td><td></td><td class="r">n/a</td><td class="r">A$2.93</td><td class="r">A$0.98</td></tr>
+      <tr class="total"><td>Total a month</td><td></td><td class="r">A$61</td><td class="r">A$2,075</td><td class="r">A$12,565</td></tr>
+      <tr><td>Per paying user</td><td></td><td class="r">n/a</td><td class="r">A$4.15</td><td class="r">A$2.09</td></tr>
     </table></div>
-    <p class="small">Not included: the 15% app store fee (taken from revenue before it reaches us), marketing, staff, and the founder’s own Claude plan used for building. Garmin’s developer program, if added later, charges per user from April 2027. At year 3, AI, hosting and tools come to about A$48k a year here, against A$40k in the business plan, so the plan should be nudged up when it’s next revised.</p>
+    <p class="small">Not included: the 15% app store fee (taken from revenue before it reaches us), marketing, staff, and the founder’s own Claude plan used for building. Garmin’s developer program, if added later, charges per user from April 2027. Sonnet for every meal photo (decided 22 December 2026) makes Claude the biggest running cost; free users account for almost half of it at year 3. Capping free photos at 10 a month would save about A$2,700 a month at that stage. The business plan’s numbers have been updated to match.</p>
   </section>
 
   <section class="sec">
