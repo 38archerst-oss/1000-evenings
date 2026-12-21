@@ -56,3 +56,34 @@ Licences of SNAPMe and Nutrition5k to be confirmed before use. Neither covers So
 - **Already working:** Firecrawl (web, research papers and the data library with AFCD, USDA, Open Food Facts, Hugging Face datasets), Supabase, PostHog, Netlify, GitHub.
 - **Optional later:** *athletedata* (connects Apple Health, Garmin and Oura) could let Claude read your own watch data when testing the exercise features in step 9. Not needed for step 3.
 - **Not needed:** nutrition database plugins in the directory (RAMROK and similar) duplicate what the data library already provides.
+
+---
+
+## 6. Pre-test results (SNAPMe, 22 December 2026)
+
+100 US meal photos from SNAPMe (USDA, CC BY-SA 4.0) with known calories, carbs, protein and fat from the participants' food records. Photos were shrunk to 1024 px as the app will do, sent once each with the app's meal schema. Total spend **US$0.51**. Scripts: `tools/accuracy-test/`; summary: `tools/accuracy-test/results/`.
+
+| | Haiku 5.5, low effort | Haiku 5.5, medium effort | **Sonnet 5.5, low effort** |
+|---|---|---|---|
+| Calories: typical error (median) | 29% | 35% | **27%** |
+| Calories within ±25% | 37% | 33% | **48%** |
+| Calories: typical bias | +17% (over) | +20% (over) | **+4%** |
+| Bias for small / medium / large meals | +26 / +3 / +20% | +37 / +3 / +18% | **+10 / +2 / +3%** |
+| Carbs within ±10 g | 61% | 61% | **64%** |
+| Carbs within ±15 g | 74% | 73% | **80%** |
+| Protein bias | +0.3 g | +0.3 g | +0.1 g |
+| Fat typical error (median) | 4.1 g | | 2.9 g |
+| Cost per photo | US$0.0003 | US$0.0005 | US$0.0044 |
+| Time per photo | 1.6 s | 3.3 s | 2.2 s |
+
+**What we learned**
+1. **Sonnet 5.5 is the better choice for meal photos.** More meals land within ±25%, and it has almost no overall bias at any portion size. Haiku over-estimates, especially small meals.
+2. **More effort does not help Haiku.** Medium effort was slower and slightly worse. Use low effort.
+3. **A calibration factor helps Haiku** (within ±25% rose from 32% to 44% on held-out meals) but does nothing for Sonnet, which is already unbiased.
+4. **Neither model reaches our 70% target on its own.** Letting the user confirm the dish and portion stays essential, and that effect is the next thing to measure, on your meals.
+5. **The app needs a sanity check.** Once in 100 photos Sonnet returned an impossible value (4,000 g of fat in a milky coffee). The app should check that calories roughly equal 4 × carbs + 4 × protein + 9 × fat, cap impossible values, and re-ask or flag when they don't add up.
+6. **Protein was not under-counted here**, unlike in the published studies. That may be because many SNAPMe meals are low in protein, so it still needs checking on South Asian meals.
+
+**Caveats:** US foods only; the right answers come from what participants recorded eating, not from weighing, and a few records don't match their photo. Your weighed South Asian meals will give the real answer.
+
+**Cost impact:** Sonnet for meal photos raises AI cost for a heavy Plus user (90 photos a month) from about US$0.03 to about **US$0.40 a month**. Options: Sonnet for Plus users and Haiku for the free tier, or Haiku first with Sonnet only when Haiku's confidence is low. The OPEX table in the technical plan should be updated once the model choice is final.
