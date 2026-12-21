@@ -98,8 +98,16 @@ Licences of SNAPMe and Nutrition5k to be confirmed before use. Neither covers So
 | Indian Thali Dataset (ITD), same team | 796 plates, 7,900 photos, 50 dishes | Dish outlines only, no weights | Useful only to check dish recognition |
 | Sri Lankan food atlas (Jayawardena 2017, [PMC7050724](https://pmc.ncbi.nlm.nih.gov/articles/PMC7050724/)) | Photos of rice and curries at known portion sizes | Weight per photo | Small; good for portion checks on Sri Lankan rice and curry. Licence to check. |
 | Pakistani cuisine set (Nutrients 2026, MDPI 18/19/3173) | About 250 photos per dish | Values per 100 g, not per photo | Not usable for portion accuracy |
-| FoodBD (Bangladesh) | Meal photos, 1,837 with nutrients | Estimated, not weighed | Weak |
+| **FoodBD** (Bangladesh, BMC Research Notes 2025; [Mendeley 10.17632/xh3ghf3jbg.2](https://data.mendeley.com/datasets/xh3ghf3jbg/2), CC BY 4.0) | 3,523 phone photos of home-style Bangladeshi meals (rice, dal, bhorta, fish and meat curries, roti), 67 dishes | **1,837 photos with calories, carbs, protein, fat, fibre and glycemic load set by a nutrition expert** (weights estimated per ingredient against Bangladeshi serving guides) | **Second test set.** Not weighed, so it measures "does Claude agree with a dietitian". About 330 MB. Mendeley's download page has a bot check, so you need to download it yourself. |
 | MM-Food-100K, DiningBench | Large and partly Asian | Nutrients estimated by people or AI | Not ground truth |
 | Kaggle and Hugging Face Indian food sets (Khana 130k, IndianFood 156k and others) | Dish photos | Dish names only | Recognition only |
 
-**Plan:** run the WED thalis through the existing pre-test scripts as soon as the download works. That gives a South Asian result in an hour for under US$2. It covers South Indian vegetarian canteen food. Your own 100 meals are still needed for Sri Lankan home cooking, coconut-based curries and mixed plates, but they could drop to about 50.
+**Download status (22 Dec):** the thali files are offline. The project site's address no longer exists, the university's file-server copy returns "not found", and the Internet Archive kept only a redirect. A background check retries every 30 minutes; if it stays down, email the authors (IIIT Hyderabad).
+
+**Comparison plan:** run Sonnet 5.5 with the same app prompt on three sets and score them the same way:
+1. SNAPMe (US, food records), already done: 27% typical calorie error, 48% within ±25%.
+2. FoodBD (Bangladeshi home meals, dietitian estimates): about 100 photos, about US$0.50.
+3. Indian Thali WED (South Indian canteen, weighed dishes): when available, about US$1.30 for all 282 plates.
+If the error is much worse on 2 and 3 than on SNAPMe, the prompt needs South Asian guidance (oil, coconut, ghee, rice density) before launch.
+
+**Earlier plan:** run the WED thalis through the existing pre-test scripts as soon as the download works. That gives a South Asian result in an hour for under US$2. It covers South Indian vegetarian canteen food. Your own 100 meals are still needed for Sri Lankan home cooking, coconut-based curries and mixed plates, but they could drop to about 50.
