@@ -90,6 +90,10 @@ F = {
  "vinegar":             (18, 0.0, 0, 0, 0, 240, 15, None),
  "tomato sauce":        (110, 26, 0.3, 1.0, 0.1, 240, 17, None),
  "soy sauce":           (53, 4.9, 0.8, 8.1, 0.6, 255, 16, None),
+ "wheat noodles":       (371, 74.7, 3.2, 13.0, 1.5, 100, 6, None),
+ "sesame":              (573, 23.4, 11.8, 17.7, 49.7, 144, 9, None),
+ "bamboo shoot":        (27, 5.2, 2.2, 2.6, 0.3, 150, 9, None),
+ "black-eyed beans":    (116, 20.8, 6.5, 7.7, 0.5, 170, 11, None),
  "spices":              (300, 50.0, 30.0, 12.0, 12.0, 100, 7, 0.5),
  "zero":                (0, 0, 0, 0, 0, 240, 15, 0.5),
 }
@@ -97,6 +101,7 @@ F = {
 # keyword -> food; first match wins, so specific phrases come first
 K = [
  (r"coconut water", "zero"),
+ (r"coriander (?:stalk|lea|sprig)|handful of coriander|fresh coriander|chopped coriander|coriander, chopped|curry leaves|curry leaf", "zero"),
  (r"chicken stock|vegetable stock|fish stock|\bstock\b|broth", "zero"),
  (r"coconut oil|vegetable oil|olive oil|canola|sunflower oil|cooking oil|\boil\b", "oil"),
  (r"thin coconut milk|light coconut milk|lite coconut milk|second extract|diluted coconut milk|low.?fat coconut milk", "thin coconut milk"),
@@ -109,6 +114,10 @@ K = [
  (r"atta|whole ?wheat flour|chapati flour", "atta"),
  (r"all.?purpose|plain flour|wheat flour|maida|\bflour\b", "wheat flour"),
  (r"rice noodle|vermicelli|seviyan|semiya", "rice noodles"),
+ (r"noodle|chow mein|spaghetti", "wheat noodles"),
+ (r"sesame seed|til\b|sesame", "sesame"),
+ (r"bamboo shoot|tama\b", "bamboo shoot"),
+ (r"black.?eyed|bodi|cowpea|lobia", "black-eyed beans"),
  (r"cooked rice|steamed rice|leftover rice", "rice cooked"),
  (r"red rice|brown rice|kekulu|suduru|samba", "red rice raw"),
  (r"\brice\b|basmati|jasmine", "rice raw"),
@@ -126,7 +135,8 @@ K = [
  (r"maldive fish|umbalakada|dried fish|sprats", "maldive fish"),
  (r"milk powder", "milk powder"),
  (r"ghee", "ghee"),
- (r"butter", "butter"),
+ (r"pumpkin|squash", "pumpkin"),
+ (r"\bbutter\b(?!nut)", "butter"),
  (r"cream", "cream"),
  (r"yogh?urt|curd", "yogurt"),
  (r"paneer", "paneer"),
@@ -134,7 +144,7 @@ K = [
  (r"\beggs?\b", "egg"),
  (r"chicken", "chicken"),
  (r"prawn|shrimp", "prawns"),
- (r"fish|tuna|seer|salmon|mackerel|kingfish|thalapath|kelawalla|paraw|cod|tilapia|snapper", "fish"),
+ (r"fish|tuna|seer|salmon|hilsa|ilish|rohu|rui|katla|pomfret|mackerel|kingfish|thalapath|kelawalla|paraw|cod|tilapia|snapper", "fish"),
  (r"mutton|lamb|goat", "mutton"),
  (r"beef|pork", "beef"),
  (r"garlic", "garlic"),
@@ -228,6 +238,19 @@ def parse_line(line):
     food = next((f for rx, f in KC if rx.search(re.sub(r"\(.*?\)", " ", s) or s)), None) or next((f for rx, f in KC if rx.search(s)), None)
     if food is None:
         return {"line": raw, "food": None, "grams": None, "note": "no match"}
+    if food == "rice raw" and "cooked" in s:
+        food = "rice cooked"
+    if food == "spices" and "handful" in raw.lower():
+        return {"line": raw, "food": "spices", "grams": 2.0, "note": "handful of spice leaves"}
+    if food == "oil" and re.search(r"deep.?fr|for fr(y|ying)|to fry|frying", s):
+        r0 = None
+        m2 = re.search(r"(?:^|\s)" + NUM + r"\s*(cups?|tbsp|tablespoons?|ml|l\b)?", s)
+        if m2:
+            q = num(m2.group(1)); u = (m2.group(2) or "")
+            g = q * (218 if u.startswith("cup") else 13.6 if u.startswith(("tbsp", "tablespoon")) else 0.92 if u == "ml" else 920 if u == "l" else 13.6)
+        else:
+            g = 200.0
+        return {"line": raw, "food": "oil", "grams": round(g * 0.15, 1), "note": "frying oil: 15% assumed absorbed"}
     if food == "spices" and re.search(r"\d\s*(?:whole\s+)?cloves?\b", s) and "garlic" not in s:
         return {"line": raw, "food": "spices", "grams": round(num(re.search(NUM, s).group(1)) * 0.1, 1), "note": "whole cloves"}
     if m:
@@ -331,6 +354,12 @@ def cooked_weight(items, family):
     if family == "kheer":
         milk = w.get("milk", 0)
         return (solids - milk) + milk * 0.6 + grain * 1.5, "milk reduced to 60%, rice absorbs liquid"
+    if family == "khichuri":
+        return (grain + pulse) * 2.8 + (solids - grain - pulse) * 0.85, "rice and dal x2.8 (cooked together in water)"
+    if family == "dumpling":
+        return grain * 1.6 + (solids - grain) * 0.85, "dough flour x1.6 (water in dough, steamed), filling x0.85"
+    if family == "noodle-soup":
+        return grain * 2.2 + (solids - grain) * 0.9 + water * 0.8, "noodles x2.2, 80% of broth kept"
     if family == "caramelised":
         return solids * 0.45, "onions cooked down: about 45% of the raw weight remains"
     if family == "raw":
@@ -350,7 +379,9 @@ def cooked_weight(items, family):
 FAMILY = {"kiribath": "rice", "string-hoppers": "steamed", "pittu": "steamed", "hoppers": "steamed", "pol-roti": "bread",
           "gotu-kola-sambol": "raw", "pol-sambol": "raw", "idli": "idli", "dosa": "dosa", "rasam": "soupy", "sambar": "soupy", "chapati": "bread",
           "paratha": "bread", "upma": "upma", "veg-biryani": "rice", "chicken-biryani": "rice", "lemon-rice": "rice",
-          "coconut-chutney": "raw", "seeni-sambol": "caramelised", "wambatu-moju": "caramelised", "kheer": "kheer", "kiri-pani": "raw"}
+          "coconut-chutney": "raw", "seeni-sambol": "caramelised", "wambatu-moju": "caramelised", "kheer": "kheer", "bd-khichuri": "khichuri", "np-momo": "dumpling", "np-thukpa": "noodle-soup",
+          "np-dal-bhat-dal": "soupy", "bd-dal": "soupy", "np-aloo-achar": "raw", "np-sel-roti": "bread", "bd-chicken-biryani": "rice",
+          "bd-aloo-bhorta": "raw", "bd-begun-bhorta": "raw", "kiri-pani": "raw"}
 
 
 ING_HEAD = re.compile(r"^\s*(?:#+\s*|\*\*)?\s*(?:ingredients?|you will need|what you need)\b", re.I)
@@ -413,6 +444,13 @@ def main():
         if sum(1 for it in items if it["food"]) < 3:
             continue
         fam = FAMILY.get(tag, "curry")
+        wts = {}
+        for it in items:
+            if it["grams"] and it["food"] != "zero":
+                wts[it["food"]] = wts.get(it["food"], 0) + it["grams"]
+        top = max(wts, key=wts.get) if wts else None
+        if fam in ("curry", "caramelised", "raw") and top in GRAIN + ("rice cooked",) and wts[top] > 0.3 * sum(wts.values()):
+            continue  # a bread or rice recipe on a curry page: wrong recipe picked up
         t = nutrients(items)
         w, rule = cooked_weight(items, fam)
         m = re.search(r"(?:serv(?:es|ings?)|yield|makes)\W{0,12}(\d{1,2})\b", md, re.I)
@@ -439,6 +477,9 @@ def main():
                     "protein_per100", "fat_per100", "kcal_per_serving_median", "carbs_per_serving_median", "check_vs_site_kcal", "yield_rule"])
         for dish, rs in sorted(by.items()):
             ok = [r for r in rs if r["per100"] and len(r["unparsed"]) == 0]
+            if len(ok) >= 3:
+                med = st.median(r["per100"][0] for r in ok)
+                ok = [r for r in ok if 0.55 * med <= r["per100"][0] <= 1.8 * med]
             if not ok:
                 continue
             col = lambda i: [r["per100"][i] for r in ok]

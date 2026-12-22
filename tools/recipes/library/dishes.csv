@@ -1,36 +1,55 @@
 dish,recipes,kcal_per100_median,kcal_per100_min,kcal_per100_max,carbs_per100,fibre_per100,protein_per100,fat_per100,kcal_per_serving_median,carbs_per_serving_median,check_vs_site_kcal,yield_rule
 aloo-gobi,3,79,75,99,11.9,2.5,2.2,3.5,321,44.1,1.06 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-beetroot-curry,5,109,51,165,9.4,2.9,1.8,8.1,203,14.3,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-butter-chicken,4,148,139,176,5.2,1.4,11.7,9.2,522,15.4,0.97 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-cashew-curry,2,363,357,369,18.3,3.6,9.2,30.8,448,22.6,1.07 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-chana-masala,2,106,101,110,15.6,3.4,4.7,3.2,762,114.7,3.01 (n=2),pulses x3.3 (cooked with water) + other ingredients
+bd-aloo-bhorta,3,127,92,128,14.7,2.0,1.8,7.2,183,21.2,1.05 (n=1),uncooked: sum of ingredients
+bd-beef-bhuna,2,171,153,189,5.8,1.3,9.2,12.6,1509,60.9,1.74 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+bd-begun-bhorta,2,61,50,72,5.9,2.6,1.0,4.2,142,12.2,,uncooked: sum of ingredients
+bd-chicken-biryani,2,197,188,206,14.7,1.0,8.5,11.6,699,43.4,,"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
+bd-dal,3,98,68,122,11.7,2.5,3.9,2.1,,,,"soupy: 80% of added water kept, pulses x2.0"
+bd-khichuri,3,152,121,237,20.7,1.8,4.4,3.5,684,115.7,,rice and dal x2.8 (cooked together in water)
+bd-macher-jhol,2,159,154,164,2.6,0.8,16.6,9.4,366,4.4,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+bd-shobji,1,134,134,134,20.1,2.8,2.4,5.3,181,27.1,2.01 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+beetroot-curry,3,114,109,165,9.1,2.9,1.8,8.6,203,14.3,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+butter-chicken,4,148,136,176,5.2,1.4,11.7,9.2,522,15.4,0.97 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+cashew-curry,2,363,356,369,18.2,3.5,9.2,30.8,447,22.4,1.07 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+chana-masala,2,105,99,110,15.4,3.2,4.7,3.2,757,113.8,2.99 (n=2),pulses x3.3 (cooked with water) + other ingredients
 chapati,2,265,258,273,47.6,7.0,8.7,6.2,,,,"flour x1.45 (water absorbed, some lost) + other ingredients x0.9"
-chicken-biryani,2,162,146,177,18.2,1.4,8.2,6.2,941,92.0,1.25 (n=1),"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
-chicken-curry-indian,1,112,112,112,5.3,1.7,15.9,2.9,,,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-dal-tadka,5,111,94,119,16.3,3.1,5.5,3.5,310,41.3,1.10 (n=3),pulses x3.3 (cooked with water) + other ingredients
+chicken-biryani,2,159,144,175,17.8,1.1,8.2,6.2,917,88.0,1.22 (n=1),"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
+chicken-curry-indian,5,106,101,108,5.6,1.1,10.7,4.5,390,25.7,1.40 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+dal-tadka,4,113,94,119,16.4,3.0,5.8,3.2,308,40.4,1.07 (n=2),pulses x3.3 (cooked with water) + other ingredients
 dhal-curry-extra,4,126,114,135,16.4,3.2,5.9,4.7,295,45.9,,pulses x3.3 (cooked with water) + other ingredients
-dosa,1,182,182,182,37.7,2.0,5.9,0.6,,,,rice and urad dal x2.0 (batter cooked thin on a pan)
-egg-curry,3,183,137,206,5.8,1.7,6.2,15.8,212,8.3,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-fish-curry,1,209,209,209,6.0,2.2,13.8,15.7,459,13.0,1.04 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+dosa,3,182,182,182,38.3,1.6,5.2,0.5,,,,rice and urad dal x2.0 (batter cooked thin on a pan)
+egg-curry,3,173,137,206,5.8,1.7,6.2,14.6,212,8.3,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+fish-curry,4,235,157,308,5.0,1.8,14.7,18.2,612,9.8,1.33 (n=2),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
 gotu-kola-sambol,2,105,85,126,8.4,3.5,3.3,7.4,94,7.2,,uncooked: sum of ingredients
 green-beans-curry,4,141,97,250,8.7,2.7,1.9,12.2,214,16.2,1.11 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-hoppers,1,179,179,179,9.5,0.8,7.8,12.4,,,,flour x2.0 (steamed) + other ingredients x0.95
+hoppers,3,188,179,203,12.4,0.8,7.8,11.7,427,52.2,1.18 (n=1),flour x2.0 (steamed) + other ingredients x0.95
 idli,1,144,144,144,28.1,2.4,6.3,0.6,,,,"rice and urad dal x2.5 (soaked, ground, steamed)"
-jackfruit-curry,1,143,143,143,13.8,3.5,2.7,9.6,,,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-kheer,1,132,132,132,16.3,0.2,4.9,5.5,,,,"milk reduced to 60%, rice absorbs liquid"
+jackfruit-curry,3,155,137,163,8.1,2.0,9.0,8.7,554,39.2,1.21 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+kadala-curry,3,132,114,166,16.2,3.7,4.7,6.0,267,25.8,1.05 (n=1),pulses x3.3 (cooked with water) + other ingredients
+kheer,3,165,132,213,21.0,0.4,4.9,5.5,,,,"milk reduced to 60%, rice absorbs liquid"
 kiri-hodi,1,204,204,204,6.9,2.2,3.0,19.7,284,9.6,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-kiribath,1,155,155,155,25.2,0.8,2.6,4.9,,,,"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
+kiribath,3,155,115,207,23.8,1.4,2.6,4.9,247,28.4,1.44 (n=1),"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
 kottu,4,213,168,269,15.9,2.0,11.2,10.9,,,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-lemon-rice,1,173,173,173,28.1,0.9,3.4,5.2,502,81.7,0.97 (n=1),"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
+lemon-rice,2,192,142,241,27.2,1.0,3.6,7.7,265,40.2,0.77 (n=2),"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
 mallung,3,68,66,109,7.8,3.3,3.3,3.6,66,7.2,0.74 (n=2),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+mutton-curry,2,221,180,261,4.2,1.3,14.9,16.3,609,15.2,0.58 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+np-aloo-achar,3,212,192,254,15.5,2.7,2.6,15.9,,,,uncooked: sum of ingredients
+np-aloo-tama,2,73,61,84,10.8,2.8,2.8,2.6,134,20.4,1.10 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+np-chicken-curry,1,127,127,127,5.3,1.5,13.9,5.6,1042,43.7,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+np-dal-bhat-dal,4,76,56,92,12.3,1.6,3.5,1.6,220,31.5,,"soupy: 80% of added water kept, pulses x2.0"
+np-momo,3,214,178,261,22.3,1.3,10.6,9.0,414,51.9,,"dough flour x1.6 (water in dough, steamed), filling x0.85"
+np-tarkari,3,69,56,91,10.4,2.7,1.9,2.6,186,28.0,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
 palak-paneer,2,174,155,193,6.2,1.8,6.6,14.2,,,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-paratha,1,310,310,310,44.7,6.6,8.2,12.7,243,35.1,2.51 (n=1),"flour x1.45 (water absorbed, some lost) + other ingredients x0.9"
-pol-roti,1,296,296,296,38.4,4.3,6.0,13.8,346,44.9,1.16 (n=1),"flour x1.45 (water absorbed, some lost) + other ingredients x0.9"
+paratha,2,337,310,364,43.5,4.0,7.0,15.8,942,113.0,7.29 (n=2),"flour x1.45 (water absorbed, some lost) + other ingredients x0.9"
+pittu,1,207,207,207,35.2,2.4,4.9,5.1,,,,flour x2.0 (steamed) + other ingredients x0.95
+pol-roti,4,284,265,296,38.0,3.5,5.8,13.8,460,51.1,1.16 (n=1),"flour x1.45 (water absorbed, some lost) + other ingredients x0.9"
+potato-curry,1,105,105,105,16.4,2.7,2.2,3.9,,,,"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
+pumpkin-curry,1,142,142,142,8.5,1.9,1.9,12.4,415,24.7,1.02 (n=1),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
 rajma,2,108,99,117,15.6,6.1,5.5,3.1,412,59.1,1.54 (n=2),"curry: vegetables and liquids x0.85, meat x0.75, 30% of added water kept"
-rasam,4,62,52,115,8.8,2.8,1.6,2.5,392,72.9,,"soupy: 80% of added water kept, pulses x2.0"
-sambar,4,82,69,161,13.1,2.6,3.5,2.2,234,34.5,0.88 (n=1),"soupy: 80% of added water kept, pulses x2.0"
-seeni-sambol,4,215,169,398,28.2,4.8,2.8,11.4,144,19.8,,onions cooked down: about 45% of the raw weight remains
+rasam,3,46,43,48,6.0,1.3,1.1,2.5,,,,"soupy: 80% of added water kept, pulses x2.0"
+sambar,3,69,65,81,11.1,2.2,2.9,2.1,203,27.8,0.76 (n=1),"soupy: 80% of added water kept, pulses x2.0"
+seeni-sambol,3,209,169,222,25.8,4.8,2.8,11.1,137,18.0,,onions cooked down: about 45% of the raw weight remains
 string-hoppers,4,197,193,206,38.8,1.5,3.0,3.0,93,18.6,1.99 (n=1),flour x2.0 (steamed) + other ingredients x0.95
-upma,2,175,171,179,23.2,2.2,4.8,7.2,328,43.7,0.91 (n=2),semolina x3.0 (cooked in water)
-veg-biryani,1,155,155,155,23.5,1.8,3.3,5.6,750,113.7,1.41 (n=1),"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
-wambatu-moju,3,510,205,819,15.1,5.0,2.4,51.3,,,,onions cooked down: about 45% of the raw weight remains
+upma,2,173,167,179,22.8,1.9,4.7,7.1,320,42.2,0.89 (n=2),semolina x3.0 (cooked in water)
+veg-biryani,3,148,134,152,22.4,1.6,3.2,5.5,662,90.8,1.37 (n=2),"raw rice x2.8 (absorbs water), cooked rice as is, others x0.8"
+wambatu-moju,2,176,147,205,21.6,6.3,3.2,9.9,,,,onions cooked down: about 45% of the raw weight remains
