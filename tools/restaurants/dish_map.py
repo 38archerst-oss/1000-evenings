@@ -1,0 +1,105 @@
+"""Map a free-text dish or product name to a canonical dish id. First matching rule wins.
+`library` is the matching tag in tools/recipes/library/dishes.csv (typical home recipe), when there is one."""
+import re
+
+SKIP = re.compile(r"\b(coke|pepsi|sprite|fanta|solo|water|soft drinks?|lemonade|ginger beer|red ?bull|mountain dew|bundaberg|"
+                  r"squash|bitter|juice|sauce|chutney extra|extra|batter|nuggets|chips|fries|fingers|salad|pickles?|onion salad|"
+                  r"meal deal|lunch box|family|combo|platter|kids?)\b", re.I)
+
+# (pattern, canonical id, library tag or "")
+RULES = [
+    (r"lamprais|lamprie", "lamprais", ""),
+    (r"string hopper.*kott|kott?h?[uo]", "kottu", "kottu"),
+    (r"pan roll|\broll\b|cutlet|patties|patty|short eats", "short-eats", ""),
+    (r"hodi|sodi", "kiri-hodi", "kiri-hodi"),
+    (r"nasi gor", "fried-rice", ""),
+    (r"string hopper|idiyappam", "string-hoppers", "string-hoppers"),
+    (r"watal+ap+am|watal+ap+an", "watalappam", ""),
+    (r"egg hopper|hopper|\bappam", "hoppers", "hoppers"),
+    (r"samosa cha+a?t", "chaat-street-snack", ""),
+    (r"samosa", "samosa", ""),
+    (r"pav bhaji", "pav-bhaji", ""),
+    (r"rupchanda|pomfret|hilsa|ilish|\brui\b|rohu|koral", "fish-curry", "fish-curry"),
+    (r"pittu|puttu", "pittu", "pittu"),
+    (r"pol roti|coconut roti", "pol-roti", "pol-roti"),
+    (r"kiribath|milk rice", "kiribath", "kiribath"),
+    (r"devil+ed", "devilled-meat", ""),
+    (r"watalappam|watalappan", "watalappam", ""),
+    (r"pol sambol|coconut sambol", "pol-sambol", ""),
+    (r"seeni sambol|onion sambol", "seeni-sambol", "seeni-sambol"),
+    (r"samb[ao]l", "pol-sambol", ""),
+    (r"\bbara\b", "bara", ""),
+    (r"wambatu|moju", "wambatu-moju", "wambatu-moju"),
+    (r"(jhol|soup) momo", "jhol-momo", "np-momo"),
+    (r"momo|dumpling", "momo", "np-momo"),
+    (r"thukpa", "thukpa", ""),
+    (r"chow ?mein", "chowmein", ""),
+    (r"choila", "choila", ""),
+    (r"sadeko|chatpate|chotpoti|fuchka|pani ?puri|golgappa|dahi puri|bhel|papdi|papri|chaat|chat\b", "chaat-street-snack", ""),
+    (r"sel roti", "sel-roti", ""),
+    (r"aloo (achar|sadeko)|mustang aloo", "aloo-achar", "np-aloo-achar"),
+    (r"khichuri|khichdi|khichri", "khichuri", "bd-khichuri"),
+    (r"tehari|kacchi|biri?y?ani|biriyani|dum ", "biryani", "chicken-biryani"),
+    (r"haleem", "haleem", ""),
+    (r"nihari", "nihari", ""),
+    (r"rezala", "rezala", ""),
+    (r"bhuna", "bhuna", "bd-beef-bhuna"),
+    (r"bhorta|bharta", "bhorta", "bd-begun-bhorta"),
+    (r"karahi|kadai|kadhai|kadahi", "karahi", ""),
+    (r"fried rice|schezwan.*rice", "fried-rice", ""),
+    (r"noodle|hakka", "noodles", ""),
+    (r"manchurian|chilli (chicken|paneer|gobi|prawn|goat|fish)|(chicken|paneer|gobi) chilli|majestic|chicken 65|gobi 65", "indo-chinese", ""),
+    (r"masala dosa|dosa|dosai|dossa|uttapam|uthappam", "dosa", "dosa"),
+    (r"idl[iy]", "idli", "idli"),
+    (r"vada|vadai|wade", "vada", ""),
+    (r"sambar|sambhar", "sambar", "sambar"),
+    (r"rasam", "rasam", "rasam"),
+    (r"upma|kesari", "upma", "upma"),
+    (r"butter chicken|murgh makhani", "butter-chicken", "butter-chicken"),
+    (r"tikka masala|lababdar", "tikka-masala", "butter-chicken"),
+    (r"korma|kurma|malai kofta", "korma", ""),
+    (r"vindaloo", "vindaloo", ""),
+    (r"rogan ?josh", "rogan-josh", "mutton-curry"),
+    (r"madras", "madras", ""),
+    (r"jalfrezi", "jalfrezi", ""),
+    (r"saag|palak|spinach curry", "saag-palak", "palak-paneer"),
+    (r"paneer", "paneer-curry", "palak-paneer"),
+    (r"tandoori chicken|chicken tikka|seekh|kebab|kabab|boti|malai tikka", "tandoori-kebab", ""),
+    (r"dal|daal|dhal|parippu|lentil", "dal", "dal-tadka"),
+    (r"chana|chole|channa|kadala|chickpea", "chana-masala", "chana-masala"),
+    (r"rajma|kidney bean", "rajma", "rajma"),
+    (r"aloo gobi|aallu gobhi|gobi masala", "aloo-gobi", "aloo-gobi"),
+    (r"(fish|macher|machh|ilish).*(curry|jhol|masala|moali|bengali|malabar)|fish curry", "fish-curry", "fish-curry"),
+    (r"prawn.*(curry|masala|malai|malabar)|chingri", "prawn-curry", ""),
+    (r"egg curry|egg masala|\\banda\\b", "egg-curry", "egg-curry"),
+    (r"(goat|mutton|lamb|beef).*(curry|masala|roast|fry|gravy)|gosht", "meat-curry", "mutton-curry"),
+    (r"chicken.*(curry|masala|roast|gravy|fry|saagwala)|curry chicken|mango chicken", "chicken-curry", "chicken-curry-indian"),
+    (r"(veg|vegetable|mixed veg|potato|aloo|bhindi|okra|pumpkin|jackfruit|beetroot|cashew|mushroom|eggplant|brinjal|baingan).*(curry|masala|matar|fry)|tarkari|shobji|sabzi", "vegetable-curry", "potato-curry"),
+    (r"^(tempered )?(potato|pumpkin|pumkin|eggplant|beans|green beans|cashew|beetroot|jackfruit|okra|dhal)\b", "vegetable-curry", "potato-curry"),
+    (r"naan|nan\b|kulcha", "naan", ""),
+    (r"paratha|parotta|porotta", "paratha", "paratha"),
+    (r"roti|chapati|chapatti|phulka", "roti", "chapati"),
+    (r"lemon\W*rice", "flavoured-rice", "lemon-rice"),
+    (r"pulao|pilau|jeera rice|zeera rice|saffron rice|yellow rice|coconut rice|lemon rice|ghee rice|biryani rice", "flavoured-rice", "lemon-rice"),
+    (r"(plain|steamed|basmati|white) rice|^rice$|bhat", "plain-rice", ""),
+    (r"samosa cha+a?t", "chaat-street-snack", ""),
+    (r"samosa", "samosa", ""),
+    (r"pakora|bhaji|bhajji|pakoda|punugulu|mirchi", "pakora", ""),
+    (r"pap+adum|pap+adam|papad", "pappadum", ""),
+    (r"raita|borhani", "raita", ""),
+    (r"lassi", "lassi", ""),
+    (r"gulab jamun|kalo jam", "gulab-jamun", ""),
+    (r"rasmalai|ras malai|rasgulla|roshogolla", "rasmalai", ""),
+    (r"kheer|payasam|firni|phirni|double ka meetha", "kheer", "kheer"),
+    (r"\\btea\\b|\\bchai\\b", "tea", ""),
+    (r"curry", "other-curry", ""),
+]
+RULES = [(re.compile(p, re.I), c, l) for p, c, l in RULES]
+
+def classify(name, desc=""):
+    if SKIP.search(name) and not re.search(r"dosa|kott|biryani|momo|naan", name, re.I):
+        return None, None
+    for rx, c, l in RULES:
+        if rx.search(name):
+            return c, l
+    return "other", None

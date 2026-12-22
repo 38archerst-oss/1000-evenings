@@ -8,3 +8,5 @@ FOUNDER-TODO.md
 tools/accuracy-test/data/
 tools/recipes/raw/
 tools/recipes/raw_social/
+tools/restaurants/raw/
+tools/restaurants/library/menu_items.csv

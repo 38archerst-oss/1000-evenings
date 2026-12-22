@@ -1,0 +1,70 @@
+dish,restaurants,menu_items,cuisines,median_price_aud,menu_names,stated_grams_median,stated_pieces_median,home_recipe_kcal100,home_recipe_tag,au_packaged_kcal100,au_packaged_n
+other,30,374,Indian 8; Nepali 8; Sri Lankan 6; Bangladeshi 6; Pakistani 2,18.99,Tea; Masala Tea; Ginger Chicken; Sweet And Sour Prawns; Butter Prawns; Mango Chutney,,4,,,,0
+biryani,23,195,Indian 7; Sri Lankan 6; Bangladeshi 6; Nepali 2; Pakistani 2,27.75,Chicken Biryani; Lamb Biryani; Chicken 65 Biryani; Beef Biryani; Vegetable Biryani; Egg Biryani,,,159,chicken-biryani,155,9
+chicken-curry,20,44,Indian 6; Sri Lankan 5; Bangladeshi 5; Nepali 2; Pakistani 2,23.95,Chicken Curry; Mango Chicken; Andhra Chicken Curry; Chicken Roast; Chicken Curry Tiffin; Traditional Chicken Curry,,,106,chicken-curry-indian,125,7
+meat-curry,20,55,Sri Lankan 6; Bangladeshi 6; Indian 5; Nepali 2; Pakistani 1,24.73,Goat Curry; Lamb Curry; Beef Curry; Mutton Fry; Gongura Goat Curry; Peppered Lamb Curry,,,221,mutton-curry,121,5
+fried-rice,19,92,Nepali 7; Sri Lankan 5; Indian 4; Pakistani 2; Bangladeshi 1,22.95,Chicken Fried Rice; Egg Fried Rice; Vegetable Fried Rice; Mixed Fried Rice; Veg Fried Rice; Fried Rice,,,,,,0
+plain-rice,18,19,Indian 6; Bangladeshi 4; Sri Lankan 3; Nepali 3; Pakistani 2,5.99,Plain Rice; Steamed Rice; Seasoned White Basmati Rice; Plain Basmati Rice; White Rice; Saffron Basmati Rice,,,,,140,6
+chaat-street-snack,17,52,Nepali 7; Indian 5; Bangladeshi 4; Pakistani 1,14.0,Pani Puri; Samosa Chaat; Dahi Puri; Wai Wai Sadeko; Chatpate; Papdi Chaat,,6,,,,0
+fish-curry,17,37,Indian 5; Bangladeshi 5; Sri Lankan 4; Pakistani 2; Nepali 1,27.0,Fish Curry; Spicy Fish Curry; Fish Moali; Fish Bengali; Jaffna Style Fish Curry; Milky Fish Curry,,,235,fish-curry,115,1
+dal,16,31,Indian 6; Sri Lankan 4; Bangladeshi 3; Pakistani 2; Nepali 1,20.13,Dal Tadka; Daal Makhani; Dhal Curry; Dal Fry; Dal Makhani; Yellow Daal,,4,113,dal-tadka,124,9
+lassi,16,24,Indian 5; Nepali 4; Bangladeshi 4; Pakistani 2; Sri Lankan 1,6.95,Mango Lassi; Sweet Lassi; Salty Lassi; Mango Lassi Bottle; Indrachowk Ko Lassi; Plain Lassi,,,,,,0
+samosa,16,18,Indian 8; Bangladeshi 3; Nepali 2; Pakistani 2; Sri Lankan 1,7.97,Samosa; Vegetable Samosa; Potato Samosa; Samosas; Mini Samosa; Chef'S Special Vegetable Samosa,,4,,,241,7
+flavoured-rice,15,26,Indian 6; Bangladeshi 5; Sri Lankan 2; Nepali 1; Pakistani 1,7.0,Jeera Rice; Saffron Rice; Yellow Rice; Peas Pulao; Coconut Rice; Pulao,,,192,lemon-rice,108,1
+gulab-jamun,15,16,Indian 6; Nepali 4; Bangladeshi 3; Pakistani 2,8.03,Gulab Jamun; Hot Gulab Jamun; Kalo Jam,,3,,,,0
+vegetable-curry,15,33,Sri Lankan 6; Indian 3; Nepali 3; Bangladeshi 3,20.0,Aloo Matar; Bhindi Masala; Mixed Vegetable Curry; Vegetable Curry; Soy Meat And Jackfruit Curry; Eggplant Curry,,,105,potato-curry,114,8
+butter-chicken,14,19,Indian 6; Bangladeshi 4; Pakistani 2; Sri Lankan 1; Nepali 1,23.99,Butter Chicken; Butter Chicken Scramble Egg; Cheesy Butter Chicken; Butter Chicken With Rice; Butter Chicken Curry; Punjabi Butter Chicken,,,148,butter-chicken,146,25
+prawn-curry,13,16,Indian 5; Bangladeshi 4; Sri Lankan 3; Pakistani 1,28.5,Prawn Malai Curry; Prawn Masala; Prawn Malabar; Prawns Curry; Jaffna Style Prawn Curry; Prawn Curry Mild,,,,,,0
+raita,13,13,Bangladeshi 5; Indian 4; Sri Lankan 2; Pakistani 2,4.5,Raita; Borhani; Borhani - Mint Yoghurt Drink; Cucumber Raita; Cucumber And Yoghurt Raita; Mint Raita,,,,,,0
+roti,13,27,Indian 5; Sri Lankan 4; Pakistani 2; Nepali 1; Bangladeshi 1,7.0,Tandoori Roti; Egg Roti; Plain Roti; Roti Bread; Garlic Roti; Roti,,3,265,chapati,304,17
+saag-palak,13,35,Indian 6; Bangladeshi 3; Pakistani 2; Sri Lankan 1; Nepali 1,22.99,Palak Paneer; Aloo Palak; Chicken Saag; Lamb Saag; Chicken Saagwala; Beef Saag,,,174,palak-paneer,133,9
+naan,12,62,Indian 6; Bangladeshi 3; Pakistani 2; Sri Lankan 1,7.0,Garlic Naan; Cheese Naan; Plain Naan; Butter Naan; Cheese And Garlic Naan; Keema Naan,,,,,276,11
+paneer-curry,12,34,Indian 6; Nepali 2; Bangladeshi 2; Pakistani 2,23.23,Paneer Butter Masala; Paneer 65; Shahi Paneer; Paneer Tikka; Mattar Paneer; Paneer Masala,,4,174,palak-paneer,,0
+tandoori-kebab,12,52,Indian 6; Bangladeshi 4; Pakistani 2,20.25,Chicken Tikka; Tandoori Chicken; Boti Kebab; Tandoori Chicken Full; Tandoori Chicken Half; Chicken Malai Boti,,4,,,128,4
+tikka-masala,12,20,Indian 6; Bangladeshi 4; Pakistani 2,26.45,Chicken Tikka Masala; Paneer Tikka Masala; Chicken Lababdar Masala; Chicken Tikka Masala Curry; Soya Tikka Masala; Badaami Chicken Tikka Masala,,,148,butter-chicken,122,6
+indo-chinese,11,74,Nepali 4; Indian 4; Pakistani 2; Bangladeshi 1,22.95,Chicken Manchurian; Chilli Chicken; Chicken 65; Chilli Paneer; Chicken 65 Dosa; Gobi Manchurian,,8,,,,0
+other-curry,11,20,Sri Lankan 5; Indian 2; Bangladeshi 2; Nepali 1; Pakistani 1,22.23,Mix Seafood Curry; Pork Black Curry; Soya Curry Tiffin; Galle Style Black Pork Curry; Sri Lankan Rice And Curry; Green Bean Curry,,,,,248,4
+korma,10,26,Indian 5; Bangladeshi 3; Pakistani 2,25.62,Lamb Korma; Chicken Korma; Beef Korma; Vegetable Korma; Malai Kofta; Mix Vegetable Korma,,,,,132,16
+rasmalai,10,10,Indian 4; Nepali 3; Bangladeshi 2; Pakistani 1,9.03,Rasmalai; Rasgulla; Roshogolla; Ras Malai,,4,,,,0
+chowmein,9,22,Nepali 8; Pakistani 1,21.5,Chicken Chow Mein; Buffalo Chow Mein; Vegetable Chow Mein; Chicken Chowmein; Vegetarian Chowmein; Veg Chow Mein,,,,,,0
+rogan-josh,9,10,Indian 5; Bangladeshi 3; Nepali 1,24.65,Lamb Rogan Josh; Mutton Rogan Josh; Goat Rogan Josh; Beef Rogan Josh,,,221,mutton-curry,124,23
+short-eats,9,16,Sri Lankan 4; Indian 3; Nepali 1; Pakistani 1,15.43,Spring Roll; Lamb Cutlets; Chicken Roll; Mutton Roll; Fish Cutlet; Sri Lankan Patties,,4,,,,0
+dosa,8,153,Indian 6; Sri Lankan 1; Bangladeshi 1,19.95,Masala Dosa; Plain Dosa; Onion Dosa; Mysore Masala Dosa; Chicken Dosa; Paneer Dosa,,3,182,dosa,,0
+karahi,8,21,Indian 5; Pakistani 2; Bangladeshi 1,26.95,Kadai Chicken; Kadai Paneer; Chicken Karahi; Mutton Karahi; Lamb Kadai; Beef Kadai,,,,,,0
+momo,8,87,Nepali 8,21.99,Chicken Momo; Momo Platter; Buffalo Momo; Chicken Chilli Momo; Chicken Steamed Momo; Mutton Steamed Momo,,8,214,np-momo,170,4
+noodles,8,40,Nepali 3; Indian 3; Bangladeshi 1; Pakistani 1,24.95,Chicken Noodles; Egg Noodles; Vegetable Noodles; Prawn Noodles; Schezwan Chicken Noodles; Schezwan Egg Noodles,,,,,,0
+pakora,8,22,Indian 4; Bangladeshi 2; Nepali 1; Pakistani 1,13.49,Vegetable Pakora; Punugulu; Cut Mirchi; Onion Bhaji; Prawn Pakora; Chicken Pakora,,2,,,277,1
+paratha,8,11,Bangladeshi 3; Sri Lankan 2; Indian 1; Nepali 1; Pakistani 1,7.5,Paratha; Parotta; Plain Paratha; Nepalese Paratha; Mughlai Paratha; Chicken Mughlai Paratha,,2,337,paratha,257,5
+vindaloo,8,25,Indian 4; Bangladeshi 2; Pakistani 2,25.3,Lamb Vindaloo; Chicken Vindaloo; Beef Vindaloo; Fish Vindaloo; Prawn Vindaloo; Prawns Vindaloo,,,,,126,2
+pappadum,7,7,Indian 3; Sri Lankan 3; Bangladeshi 1,3.5,Papadams; Pappadums; Papadam; Crispy Papadums; 5 Papadums,,4,,,314,1
+choila,6,14,Nepali 6,18.0,Chicken Choila Set; Chicken Choila; Soya Beans Choila Set; Veg Choila Set; Buff Choila Set; Buffalo Choila,,,,,,0
+idli,6,36,Indian 5; Bangladeshi 1,14.95,Idly; Sambar Idly; Ghee Podi Idly; Plain Idly; Ghee Idly; Double Idly And Vada,,2,144,idli,,0
+jhol-momo,6,15,Nepali 6,18.0,Chicken Jhol Momo; Mutton Jhol Momo; Vegetarian Jhol Momo; Jhol Momo; Jhol Momo Chicken; Jhol Momo Paneer,,,214,np-momo,,0
+kheer,6,6,Indian 3; Bangladeshi 2; Pakistani 1,6.35,Double Ka Meetha; Firni; Shahi Firni; Kheer,,,165,kheer,,0
+kottu,6,31,Sri Lankan 6,24.9,Kottu Roti; Prawns And Calamari Kottu; Creamy Cheese Kottu With Roast Chicken; Creamy Cheese Kottu With Prawns And Calamari; Chicken Kothu String Hoppers; Chicken Kottu Roti,,,213,kottu,,0
+madras,5,13,Indian 2; Pakistani 2; Bangladeshi 1,24.2,Chicken Madras; Lamb Madras; Beef Madras; Vegetable Madras; Fish Madras; Prawns Madras,,,,,142,8
+vada,5,14,Indian 4; Sri Lankan 1,15.45,Ulunthu Vada; Sambar Vada; Dahi Vada; Medu Vada; Palak Vada; Medhu Vada,,2,,,,0
+chana-masala,4,4,Indian 3; Sri Lankan 1,24.98,Channa Masala; Chickpeas Curry Pot; Chole Masala; Chana Masala,,,105,chana-masala,119,9
+devilled-meat,4,17,Sri Lankan 4,26.5,Devilled Chicken; Prawn Devilled Hotplate; Chicken Devilled Hotplate; Beef Devilled Hotplate; Squid Devilled Hotplate; Devilled Chicken Fried Rice,,,,,,0
+haleem,4,4,Bangladeshi 2; Pakistani 2,17.27,Haleem; Kuzi Haleem; Chicken Haleem,,,,,,0
+jalfrezi,4,6,Indian 2; Pakistani 2,27.45,Chicken Jalfrezi; Vegetable Jalfrezi; Fish Jalfrezi; Prawn Jalfrezi,,,,,,0
+khichuri,4,8,Bangladeshi 4,20.7,Bhuna Khichuri; Plain Khichuri; Beef Bhuna Khichuri; Chicken Bhuna Khichuri; Bhuna Khichuri With Meat; Bhuna Fish Khichuri Deal,,,152,bd-khichuri,88,2
+rezala,4,8,Bangladeshi 4,23.87,Beef Rezala; Goat Rezala; Goat Rezala Special; Beef Rezala Special; Rezala; Rezala Meat Curry Deal,,,,,,0
+sambar,4,5,Indian 3; Bangladeshi 1,12.99,Sambar Rice; Sambar; Sambar Rice With Papad,,,69,sambar,,0
+upma,4,7,Indian 4,6.9,Rava Kesari; Vegetable Upma; Tomato Bath Upma; Pineapple Kesari; Upma; Upma Pesarattu,,,173,upma,,0
+bhorta,3,11,Bangladeshi 1; Indian 1; Pakistani 1,8.0,Baingan Bharta; Bhorta Meal; Bhorta Deal; Aloo Bhorta; Eggplant Bhorta; Beans Bhorta,,,61,bd-begun-bhorta,,0
+bhuna,3,4,Bangladeshi 2; Indian 1,25.87,Beef Kolija Bhuna; Beef Kala Bhuna With Polao; Special Fish Bhuna; Bhuna Goat,,,171,bd-beef-bhuna,,0
+lamprais,3,6,Sri Lankan 3,20.4,Lamprais; Lamprais Rice; Vegetable Lamprais,,,,,,0
+nihari,3,7,Pakistani 2; Bangladeshi 1,27.0,Beef Nihari; Lamb Nihari; Lamb Shank Nihari With Maghaz; Beef Maghaz Nihari; Lamb Shank Nihari,,,,,,0
+pol-sambol,3,3,Sri Lankan 3,7.5,Coconut Sambal; Chilli Sambal; Coconut Sambol,,,,,,0
+string-hoppers,3,5,Sri Lankan 3,15.0,String Hoppers; String Hopper Meal; Red String Hoppers Pack; White String Hoppers Pack,,,197,string-hoppers,,0
+thukpa,3,7,Nepali 3,25.15,Chicken Thukpa; Veg Thukpa; Buffalo Thukpa; Mixed Thukpa; Vege Thukpa; Thukpa,,,,,,0
+watalappam,3,3,Sri Lankan 3,7.5,Watalappam; Watallapam,,,,,,0
+aloo-achar,2,2,Nepali 2,15.99,Mustang Aloo,,,212,np-aloo-achar,,0
+bara,2,6,Nepali 2,18.49,Plain Bara; Mix Bara; Chicken Keema Bara; Egg Bara; Keema Bara,,,,,,0
+pav-bhaji,2,2,Indian 2,18.95,Pav Bhaji,,,,,,0
+pol-roti,2,2,Sri Lankan 2,17.85,Coconut Roti,,3,284,pol-roti,,0
+wambatu-moju,2,2,Sri Lankan 2,13.75,Eggplant Moju; Pickled Eggplant Moju,,,176,wambatu-moju,,0
+aloo-gobi,1,1,Indian 1,20.0,Aallu Gobhi Masala,,,79,aloo-gobi,124,1
+egg-curry,1,1,Indian 1,25.95,Egg Masala,,,173,egg-curry,,0
+kiri-hodi,1,1,Sri Lankan 1,6.9,Hodi / Sodi,,,204,kiri-hodi,,0
