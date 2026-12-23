@@ -22,41 +22,9 @@ PRICES = {  # USD per million tokens (input, output), Anthropic list prices Nov 
     "claude-opus-5-5": (4.00, 20.00),
 }
 
-SYSTEM = (
-    "You estimate the nutrition of a meal from a single photo for a blood sugar wellness app. "
-    "Identify each food and drink you can see, estimate the amount actually on the plate or in the "
-    "container in grams (or millilitres for drinks), and estimate the totals. Judge from what is "
-    "visible: use the plate, bowl, cutlery and hands for scale. Do not read numbers or labels in the "
-    "photo. Larger portions are often under-estimated, so look carefully at how much food there is. "
-    "Report your best single estimate for each value."
-)
-
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "items": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "grams": {"type": "number"},
-                },
-                "required": ["name", "grams"],
-                "additionalProperties": False,
-            },
-        },
-        "calories_kcal": {"type": "number"},
-        "carbs_g": {"type": "number"},
-        "sugar_g": {"type": "number"},
-        "fibre_g": {"type": "number"},
-        "protein_g": {"type": "number"},
-        "fat_g": {"type": "number"},
-        "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
-    },
-    "required": ["items", "calories_kcal", "carbs_g", "sugar_g", "fibre_g", "protein_g", "fat_g", "confidence"],
-    "additionalProperties": False,
-}
+# The prompt and schema live in tools/meal-ai/prompt.py (version v1-current), shared with compare_variants.py.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "meal-ai"))
+from prompt import V1_SCHEMA as SCHEMA, V1_SYSTEM as SYSTEM  # noqa: E402
 
 
 def load_truth(path):

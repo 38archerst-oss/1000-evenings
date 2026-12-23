@@ -1,0 +1,22 @@
+[
+ {
+  "version": "v1-current",
+  "meals": 100,
+  "errors": 0,
+  "kcal_within_25%_share": 6.0,
+  "kcal_median_abs_err_%": 110.1,
+  "kcal_median_bias_%": 110.1,
+  "cost_usd": 0.571
+ },
+ {
+  "version": "v3-lookup",
+  "meals": 100,
+  "errors": 0,
+  "kcal_within_25%_share": 5.0,
+  "kcal_median_abs_err_%": 125.5,
+  "kcal_median_bias_%": 125.5,
+  "reference_found_%": 1.0,
+  "foods_matched_%": 97.4,
+  "cost_usd": 0.98
+ }
+]

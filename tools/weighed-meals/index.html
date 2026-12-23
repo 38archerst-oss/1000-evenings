@@ -33,6 +33,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--f-body);
@@ -87,10 +88,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .lines { display: grid; gap: 10px; }
 .line { display: grid; grid-template-columns: minmax(0, 1fr) 96px 40px; gap: 8px; align-items: end; }
 .line.ing { grid-template-columns: minmax(0, 1fr) 88px 40px; }
-.line .x { width: 40px; height: 46px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+.line .x, .ref-line .x { width: 40px; height: 46px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
 .line .other { grid-column: 1 / -1; }
 .unit { position: relative; }
 .unit input { padding-right: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.unit.cm::after { content: "cm"; }
+.unit.cm input { padding-right: 38px; }
 .unit::after { content: "g"; position: absolute; right: 10px; bottom: 12px; color: var(--muted); font-size: 14px; pointer-events: none; }
 .total { display: flex; justify-content: space-between; font: 600 15px/1 var(--f-head); font-variant-numeric: tabular-nums; padding-top: 4px; }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
@@ -105,6 +108,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .status { font-size: 14px; padding: 10px 12px; border-radius: 10px; background: var(--sun-tint); }
 .status.err { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
 .status.ok { background: transparent; border: 1px solid var(--ok); color: var(--ok); }
+.check { display: flex; gap: 10px; align-items: center; font: 500 15px/1.3 var(--f-body); cursor: pointer; }
+.check input { width: 22px; height: 22px; flex: none; accent-color: var(--ink); }
+.ref-line { display: grid; grid-template-columns: minmax(0, 1fr) 96px 40px; gap: 8px; align-items: end; }
+.secsave { display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; }
+.saved { font-size: 14px; color: var(--muted); }
+.saved.ok { color: var(--ok); }
+.saved.err { color: var(--danger); }
+.tag { display: inline-block; font: 600 12px/1 var(--f-head); background: var(--sun-tint); color: var(--ink); padding: 4px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+.draft { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ai { background: var(--bg); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
 .ai .kcal { font: 700 28px/1 var(--f-head); font-variant-numeric: tabular-nums; }
 .ai .kcal small { font: 500 14px/1 var(--f-body); color: var(--muted); margin-left: 4px; }
@@ -138,9 +150,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
   <!-- LOG A MEAL -->
   <section class="panel" id="panel-log">
+    <div class="status draft" id="draft-line" hidden><span id="draft-text"></span><button class="btn ghost small" id="new-meal" type="button">Start a new meal instead</button></div>
+    <p class="muted">Save each part when it is done. You can come back to an unfinished meal from the Logged tab.</p>
     <div class="box">
       <h2>Photos first, before you eat</h2>
-      <p class="muted">Take them on the plate you will eat from, in normal light, with nothing hidden under other food.</p>
+      <p class="muted">Take them on the plate you will eat from, in normal light, with nothing hidden under other food. Put something of known size beside the plate, in both photos: a coin, a drink can, or a card <b>back side up</b>. The AI finds it and uses it as a ruler.</p>
       <div class="photos">
         <label class="shot" id="shot-top">
           <div class="cap">From above<small>Straight down, whole plate in frame</small></div>
@@ -151,10 +165,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
           <input type="file" id="file-angle" accept="image/*" capture="environment">
         </label>
       </div>
+      <label class="check"><input type="checkbox" id="ref-in-photo"> A coin, card or can is in both photos</label>
       <div id="ai-wrap" hidden>
         <button class="btn ghost" id="ai-btn" type="button" disabled>Ask AI what is on the plate</button>
       </div>
       <div id="ai-out" class="ai" hidden aria-live="polite"></div>
+      <div class="secsave"><span class="saved" id="st-photos" aria-live="polite"></span><button class="btn small" id="save-photos" type="button" disabled>Save photos</button></div>
     </div>
 
     <div class="box">
@@ -167,6 +183,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       <div class="lines" id="items"></div>
       <button class="btn ghost small" id="add-item" type="button">Add another dish</button>
       <div class="total"><span>Total on plate</span><span id="plate-total">0 g</span></div>
+      <div class="secsave"><span class="saved" id="st-items" aria-live="polite"></span><button class="btn small" id="save-items" type="button" disabled>Save dishes</button></div>
     </div>
 
     <div class="box">
@@ -187,14 +204,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       <div class="field"><label for="meal-notes">Notes <span class="hint">(anything unusual: extra ghee, shared plate, eaten out)</span></label>
         <textarea id="meal-notes"></textarea>
       </div>
+      <div class="secsave"><span class="saved" id="st-details" aria-live="polite"></span><button class="btn small" id="save-details" type="button" disabled>Save details</button></div>
     </div>
 
     <div id="log-status" class="status" hidden></div>
-    <button class="btn" id="save-meal" type="button" disabled>Save meal</button>
+    <button class="btn" id="save-meal" type="button" disabled>Done, start the next meal</button>
   </section>
 
   <!-- RECIPES -->
   <section class="panel" id="panel-recipes" hidden>
+    <div class="box">
+      <h2>Your plates and bowls</h2>
+      <p class="muted">Measure each plate and bowl you eat from once, in centimetres, straight across the top from rim to rim. The AI uses these to judge how big the food is.</p>
+      <div class="lines" id="refs"></div>
+      <button class="btn ghost small" id="add-ref" type="button">Add a plate or bowl</button>
+      <div class="secsave"><span class="saved" id="st-refs" aria-live="polite"></span><button class="btn small" id="save-refs" type="button" disabled>Save plates</button></div>
+    </div>
     <div class="box">
       <h2 id="recipe-heading">Add a recipe</h2>
       <p class="muted">Weigh every ingredient raw, including oil, coconut milk and sugar. Weigh the empty pot first, then the full pot once cooked, so we know how much the water and cooking changed the weight.</p>
@@ -240,7 +265,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   let db = null, assets = null;
   let recipes = [], meals = [];
   let editingRecipeId = null;
-  const photoBlobs = { top: null, angle: null };
+  const photoBlobs = { top: null, angle: null };   // taken but not yet uploaded
+  const photoIds = { top: null, angle: null };     // uploaded and saved on the meal
+  let cur = null;                                  // the meal being logged: { id, items }
+  const dirty = { photos: false, items: false, details: false };
+  const busy = { photos: false, items: false, details: false };
+  const CUR_KEY = "wm-current-meal";
 
   // ---------- tabs ----------
   const tabs = document.querySelectorAll("nav.tabs button");
@@ -296,6 +326,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
         box.querySelector("img")?.remove();
         const img = document.createElement("img"); img.alt = key === "top" ? "Photo from above" : "Photo at an angle";
         img.src = URL.createObjectURL(blob); box.prepend(img); box.classList.add("filled");
+        markDirty("photos");
       } catch (e) { setStatus("log-status", "That photo could not be read. Try taking it again.", "err"); }
       validate();
     });
@@ -304,15 +335,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
   // ---------- AI estimate (same prompt as the app's meal-photo function) ----------
   let sample = null, aiEstimate = null, aiBusy = null;
-  const AI_PROMPT = [
-    "You estimate the nutrition of a meal from photos for a blood sugar wellness app used by South Asian and vegetarian families.",
-    "The first image is the plate from above; a second image, if present, is the same plate at an angle.",
-    "Identify each food and drink you can see, estimate the amount actually on the plate in grams (millilitres for drinks), and estimate the totals.",
-    "Judge from what is visible: use the plate, bowl, cutlery and hands for scale. Do not read numbers or labels in the photo.",
-    "Larger portions are often under-estimated, so look carefully at how much food there is. Remember cooking oil, ghee and coconut milk in curries.",
-    "Reply with JSON only, in this shape:",
-    '{"items":[{"name":"string","grams":0}],"calories_kcal":0,"carbs_g":0,"sugar_g":0,"fibre_g":0,"protein_g":0,"fat_g":0,"confidence":"low|medium|high"}'
-  ].join(" ");
+  // The prompt comes from tools/meal-ai/prompt.py (v2-reference); refresh it with tools/meal-ai/sync_log_prompt.py.
+  // PROMPT_V2:START
+  const PROMPT_V2 = {"version": "v2-reference", "base": "You estimate meals from photos for a blood sugar wellness app used by South Asian and vegetarian families in Australia. Identify each food and drink you can see and estimate the amount actually on the plate or in the container in grams (millilitres for drinks). Judge from what is visible. Do not read numbers or labels in the photo. Larger portions are often under-estimated, so look carefully at how much food there is.", "twoPhotos": "The first image is the plate from above; a second image, if present, is the same plate at an angle. Use the angle photo to judge the height of each food.", "refHead": "Something of known size will often be in the photo, placed by the user as a ruler. Look for it first.", "standard": ["- bank card, credit card or any card that size (back side up): 85.6 x 54 mm (width x height)", "- Australian $1 coin: 25 mm (diameter)", "- Australian $2 coin: 20.5 mm (diameter)", "- Australian 50c coin (12-sided): 31.65 mm (across the flats)", "- Australian 20c coin: 28.5 mm (diameter)", "- Australian 10c coin: 23.6 mm (diameter)", "- Australian 5c coin: 19.4 mm (diameter)", "- 375 mL drink can: 66 x 122 mm (diameter x height)", "- AA battery: 14.5 x 50.5 mm (diameter x length)", "- A4 sheet of paper: 210 x 297 mm (width x height)"], "rough": "Rough only (sizes vary): dinner fork, teaspoon, tablespoon, adult hand, adult finger, mobile phone (model unknown).", "refTail": "Name the object you used and the size you assumed. If it matches nothing above, say what it is, give your best guess of its size and set size_source to \"guess\". If there is no such object, use the plate, bowl and cutlery, set size_source to \"none\" and lower your confidence. Never reject a photo for having no reference. If the object is a card, never read or repeat any numbers, names or other details printed on it.", "range": "For each food give your best estimate in grams and a low-to-high range: a ruler gives width, not depth or weight, so the range should be honest.", "totals": "Remember cooking oil, ghee and coconut milk in curries. Estimate the totals for the whole plate.", "shape": "Reply with JSON only, in this shape: {\"reference\":{\"found\":true,\"object\":\"string\",\"size_mm\":\"string\",\"size_source\":\"standard|user|guess|none\"},\"items\":[{\"name\":\"string\",\"grams_low\":0,\"grams\":0,\"grams_high\":0}],\"calories_kcal\":0,\"carbs_g\":0,\"sugar_g\":0,\"fibre_g\":0,\"protein_g\":0,\"fat_g\":0,\"confidence\":\"low|medium|high\"}"};
+  // PROMPT_V2:END
+  let myRefs = [];  // plates and bowls the user measured once (settings/references)
+  function buildPrompt(twoPhotos) {
+    const P = PROMPT_V2, ref = [P.refHead];
+    const mine = myRefs.filter(r => r.name && r.size_mm);
+    if (mine.length) ref.push("Measured by this user:", ...mine.map(r => `- ${r.name}: ${r.size_mm} mm (${r.measures || "diameter"})`));
+    ref.push("Standard sizes:", ...P.standard, P.rough, P.refTail);
+    return [P.base, ...(twoPhotos ? [P.twoPhotos] : []), ref.join("\n"), P.range, P.totals, P.shape].join("\n\n");
+  }
   const AI_ERRORS = {
     not_granted: "Claude access was turned off for this page. You can allow it from the page's Permissions menu.",
     rate_limited: "You've reached your Claude usage limit for now. Try again later.",
@@ -321,7 +355,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     invalid_json: "Claude's answer came back in the wrong format. Tap the button to ask again.",
     cancelled: ""
   };
-  function aiReady() { $("ai-btn").disabled = !(sample && photoBlobs.top) || !!aiBusy; }
+  function aiReady() { $("ai-btn").disabled = !(sample && (photoBlobs.top || photoIds.top)) || !!aiBusy; }
+  const photoBlob = async k => photoBlobs[k] || (photoIds[k] ? await fetch("/_blob/" + encodeURIComponent(photoIds[k])).then(r => r.ok ? r.blob() : null).catch(() => null) : null);
   function clearAi() { aiEstimate = null; aiBusy?.abort(); aiBusy = null; $("ai-out").hidden = true; $("ai-out").innerHTML = ""; $("ai-btn").textContent = "Ask AI what is on the plate"; aiReady(); }
   ["top", "angle"].forEach(k => $("file-" + k).addEventListener("change", clearAi));
   function showAi(e, model) {
@@ -334,29 +369,37 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       const s = document.createElement("span"); s.textContent = l; d.append(b, s); m.appendChild(d);
     });
     const ul = document.createElement("ul");
-    (e.items || []).forEach(i => { const li = document.createElement("li"); li.textContent = `${i.name}, about ${Math.round(i.grams)} g`; ul.appendChild(li); });
+    (e.items || []).forEach(i => { const li = document.createElement("li"); li.textContent = `${i.name}, about ${Math.round(i.grams)} g` + (i.grams_high ? ` (${Math.round(i.grams_low)}–${Math.round(i.grams_high)} g)` : ""); ul.appendChild(li); });
+    const meas = document.createElement("p"); meas.className = "muted";
+    const r = e.reference;
+    meas.textContent = r ? (r.found ? `Measured against: ${r.object}${r.size_mm ? ` (${r.size_mm} mm${r.size_source === "guess" ? ", size guessed" : ""})` : ""}` : "No coin, card or can found, so it judged size from the plate. Less reliable.") : "";
     const note = document.createElement("p"); note.className = "muted";
     note.textContent = `Confidence ${e.confidence || "unknown"}${model ? " · " + model : ""}. Still weigh each dish below: the weights are what the test checks the AI against.`;
-    out.append(k, m, ul);
+    out.append(k, m, ul); if (meas.textContent) out.appendChild(meas);
     const check = (4 * e.carbs_g + 4 * e.protein_g + 9 * e.fat_g) / (e.calories_kcal || 1);
     if (!(check > 0.75 && check < 1.3)) { const w = document.createElement("p"); w.className = "warn"; w.textContent = "These numbers don't add up (calories should roughly equal 4 × carbs + 4 × protein + 9 × fat). Ask again."; out.appendChild(w); }
     out.appendChild(note);
   }
   $("ai-btn").addEventListener("click", async () => {
-    if (!sample || !photoBlobs.top || aiBusy) return;
+    if (!sample || !(photoBlobs.top || photoIds.top) || aiBusy) return;
     const ac = new AbortController(); aiBusy = ac; aiReady();
     $("ai-btn").textContent = "Looking at your plate…";
     const out = $("ai-out"); out.hidden = false; out.innerHTML = ""; const p = document.createElement("p"); p.className = "muted"; p.textContent = "This takes a few seconds."; out.appendChild(p);
     try {
-      const imgs = [photoBlobs.top, photoBlobs.angle].filter(Boolean);
-      const res = await sample.json(AI_PROMPT + " Estimate the nutrition of this meal.", { images: imgs, model: "claude-sonnet-5-5", effort: "low", modelTier: "default", cache: false, signal: ac.signal });
+      const imgs = (await Promise.all([photoBlob("top"), photoBlob("angle")])).filter(Boolean);
+      if (!imgs.length) throw { code: "image_rejected" };
+      const res = await sample.json(buildPrompt(imgs.length > 1) + "\n\nEstimate this meal.", { images: imgs, model: "claude-sonnet-5-5", effort: "low", modelTier: "default", cache: false, signal: ac.signal });
       const n = v => Number.isFinite(+v) ? +v : 0;
-      const e = { items: Array.isArray(res?.items) ? res.items.slice(0, 20).map(i => ({ name: String(i?.name || "food").slice(0, 80), grams: n(i?.grams) })) : [],
+      const rf = res?.reference || {};
+      const reference = { found: !!rf.found, object: String(rf.object || "").slice(0, 120), size_mm: String(rf.size_mm || "").slice(0, 20),
+        size_source: ["standard", "user", "guess", "none"].includes(rf.size_source) ? rf.size_source : "none" };
+      const e = { reference, items: Array.isArray(res?.items) ? res.items.slice(0, 20).map(i => ({ name: String(i?.name || "food").slice(0, 80), grams_low: n(i?.grams_low), grams: n(i?.grams), grams_high: n(i?.grams_high) })) : [],
         calories_kcal: n(res?.calories_kcal), carbs_g: n(res?.carbs_g), sugar_g: n(res?.sugar_g), fibre_g: n(res?.fibre_g), protein_g: n(res?.protein_g), fat_g: n(res?.fat_g),
         confidence: ["low", "medium", "high"].includes(res?.confidence) ? res.confidence : "unknown" };
-      aiEstimate = { ...e, askedAt: new Date().toISOString(), photosSent: imgs.length };
+      aiEstimate = { ...e, promptVersion: PROMPT_V2.version, askedAt: new Date().toISOString(), photosSent: imgs.length };
       showAi(e, "");
       $("ai-btn").textContent = "Ask again";
+      if (cur && db) db.doc("meals/" + cur.id).update({ aiEstimate, updatedAt: new Date().toISOString() }).catch(() => {});
     } catch (err) {
       const msg = AI_ERRORS[err?.code] ?? "Claude couldn't answer just now. Try again in a minute.";
       if (msg) { out.innerHTML = ""; const q = document.createElement("p"); q.className = "warn"; q.textContent = msg; out.appendChild(q); } else out.hidden = true;
@@ -388,10 +431,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       <div class="field other" hidden><label for="it-o-${n}">What is it? <span class="hint">brand and type, or "plain boiled rice"</span></label><input id="it-o-${n}" class="o"></div>`;
     $("items").appendChild(row);
     const d = row.querySelector(".d"), other = row.querySelector(".other");
+    if (data.kind === "other") d.value = "__other";
+    row.querySelector(".g").value = data.grams || "";
+    row.querySelector(".o").value = data.kind === "other" ? data.name || "" : "";
     const sync = () => { other.hidden = d.value !== "__other"; validate(); };
-    d.addEventListener("change", sync);
-    row.querySelectorAll("input").forEach(i => i.addEventListener("input", validate));
-    row.querySelector(".x").addEventListener("click", () => { row.remove(); if (!$("items").children.length) addItem(); validate(); });
+    d.addEventListener("change", () => { markDirty("items"); sync(); });
+    row.querySelectorAll("input").forEach(i => i.addEventListener("input", () => { markDirty("items"); validate(); }));
+    row.querySelector(".x").addEventListener("click", () => { row.remove(); if (!$("items").children.length) addItem(); markDirty("items"); validate(); });
     sync();
   }
   function refreshItemSelects() {
@@ -413,7 +459,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   function validate() {
     const items = readItems();
     $("plate-total").textContent = fmt(items.reduce((a, b) => a + b.grams, 0));
-    $("save-meal").disabled = !(db && assets && photoBlobs.top && items.length);
+    $("save-photos").disabled = !(db && assets && (photoBlobs.top || photoBlobs.angle || (dirty.photos && photoIds.top))) || busy.photos;
+    $("save-items").disabled = !(db && items.length && dirty.items) || busy.items;
+    $("save-details").disabled = !(db && dirty.details) || busy.details;
+    $("save-meal").disabled = !(db && (cur || dirty.photos || dirty.items || dirty.details)) || busy.photos || busy.items || busy.details;
     aiReady();
   }
 
@@ -489,37 +538,157 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     $("save-recipe").disabled = false;
   });
 
-  // ---------- save meal ----------
-  $("save-meal").addEventListener("click", async () => {
-    const items = readItems();
-    if (!photoBlobs.top || !items.length) return;
-    $("save-meal").disabled = true;
-    setStatus("log-status", "Uploading photos…");
-    try {
-      const up = async b => b ? (await assets.upload(b, { type: "image/jpeg" })).id : null;
-      const topId = await up(photoBlobs.top);
-      const angleId = await up(photoBlobs.angle);
-      setStatus("log-status", "Saving…");
-      const eaten = $("eaten-at").value ? new Date($("eaten-at").value).toISOString() : new Date().toISOString();
-      await db.collection("meals").add({
-        eatenAt: eaten, mealType: mealType.get(), photos: { top: topId, angle: angleId },
-        items, plateGrams: items.reduce((a, b) => a + b.grams, 0), leftoverGrams: num($("leftover").value),
-        notes: $("meal-notes").value.trim(), aiEstimate: aiEstimate || null, createdAt: new Date().toISOString()
-      });
-      setStatus("log-status", "Meal saved. Thank you, that is one more for the test.", "ok");
-      resetMealForm();
-    } catch (e) {
-      setStatus("log-status", "Could not save: " + (e?.message || e?.code || "unknown error") + ". Your entries are still here; try again.", "err");
-      validate();
-    }
-  });
-  function resetMealForm() {
-    clearAi();
-    ["top", "angle"].forEach(k => { photoBlobs[k] = null; const b = $("shot-" + k); b.querySelector("img")?.remove(); b.classList.remove("filled"); $("file-" + k).value = ""; });
-    $("items").innerHTML = ""; addItem();
-    $("leftover").value = ""; $("meal-notes").value = ""; $("eaten-at").value = localNow();
+  // ---------- save a meal one part at a time ----------
+  const LABEL = { photos: "Save photos", items: "Save dishes", details: "Save details" };
+  function sectionNote(part, msg, kind) { const el = $("st-" + part); el.textContent = msg; el.className = "saved" + (kind ? " " + kind : ""); }
+  function markDirty(part) {
+    dirty[part] = true;
+    if (cur) sectionNote(part, "Not saved yet");
     validate();
   }
+  ["eaten-at", "leftover", "meal-notes"].forEach(id => $(id).addEventListener("input", () => markDirty("details")));
+  try { $("ref-in-photo").checked = localStorage.getItem("wm-ref") === "1"; } catch (e) {}
+  $("ref-in-photo").addEventListener("change", () => { try { localStorage.setItem("wm-ref", $("ref-in-photo").checked ? "1" : "0"); } catch (e) {} if (photoIds.top || photoBlobs.top) markDirty("photos"); });
+  $("meal-type").addEventListener("click", e => { if (e.target.closest("button")) markDirty("details"); });
+
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const details = () => ({
+    eatenAt: $("eaten-at").value ? new Date($("eaten-at").value).toISOString() : new Date().toISOString(),
+    mealType: mealType.get(), leftoverGrams: num($("leftover").value), notes: $("meal-notes").value.trim()
+  });
+  const missing = items => [!photoIds.top && "the photo from above", !items.length && "the dishes and weights"].filter(Boolean);
+
+  async function saveSection(part) {
+    if (!db) throw new Error("not connected yet");
+    busy[part] = true; validate();
+    sectionNote(part, part === "photos" ? "Uploading…" : "Saving…");
+    try {
+      const body = {};
+      if (part === "photos") {
+        if (!assets) throw new Error("photos can only be saved by the page's owner or an editor");
+        for (const k of ["top", "angle"]) {
+          if (photoBlobs[k]) { photoIds[k] = (await assets.upload(photoBlobs[k], { type: "image/jpeg" })).id; photoBlobs[k] = null; }
+        }
+        body.photos = { ...photoIds };
+        body.aiEstimate = aiEstimate || null; // a retaken photo clears the old estimate
+        body.referencePhoto = $("ref-in-photo").checked;
+      }
+      if (part === "items") { body.items = readItems(); body.plateGrams = body.items.reduce((a, b) => a + b.grams, 0); }
+      if (part === "details") Object.assign(body, details());
+      const items = body.items || cur?.items || [];
+      const now = new Date().toISOString();
+      if (!cur) {
+        const id = newId();
+        await db.doc("meals/" + id).set({
+          ...details(), photos: { ...photoIds }, items: [], plateGrams: 0, aiEstimate: aiEstimate || null,
+          ...body, complete: !missing(items).length, createdAt: now, updatedAt: now
+        });
+        cur = { id, items };
+        dirty.details = false; sectionNote("details", "Saved", "ok");
+        try { localStorage.setItem(CUR_KEY, id); } catch (e) {}
+      } else {
+        await db.doc("meals/" + cur.id).update({ ...body, complete: !missing(items).length, updatedAt: now });
+        cur.items = items;
+      }
+      dirty[part] = false;
+      sectionNote(part, "Saved", "ok");
+      draftLine();
+      return true;
+    } catch (e) {
+      sectionNote(part, "Could not save: " + (e?.message || e?.code || "unknown error") + ". Try again.", "err");
+      return false;
+    } finally { busy[part] = false; validate(); }
+  }
+  ["photos", "items", "details"].forEach(part => $("save-" + part).addEventListener("click", () => saveSection(part)));
+
+  $("save-meal").addEventListener("click", async () => {
+    for (const part of ["photos", "items", "details"]) {
+      if (part === "photos" ? (photoBlobs.top || photoBlobs.angle) : part === "items" ? (dirty.items && readItems().length) : dirty.details) {
+        if (!(await saveSection(part))) return setStatus("log-status", "One part did not save. Check the message under it and try again.", "err");
+      }
+    }
+    if (!cur) return;
+    const gaps = missing(cur.items);
+    setStatus("log-status", gaps.length
+      ? `Saved as unfinished. It still needs ${gaps.join(" and ")}; open it from the Logged tab to finish it.`
+      : "Meal saved. Thank you, that is one more for the test.", "ok");
+    resetMealForm();
+  });
+  $("new-meal").addEventListener("click", () => { setStatus("log-status", "The unfinished meal is kept in the Logged tab.", ""); resetMealForm(); });
+
+  function draftLine() {
+    const m = cur && meals.find(x => x.id === cur.id);
+    const gaps = cur ? missing(cur.items) : [];
+    $("draft-line").hidden = !cur || !gaps.length;
+    if (cur && gaps.length) {
+      const when = new Date(m?.eatenAt || Date.now()).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+      $("draft-text").textContent = `Unfinished meal from ${when}. Still needs ${gaps.join(" and ")}.`;
+    }
+  }
+
+  function showSavedPhoto(k) {
+    const box = $("shot-" + k); box.querySelector("img")?.remove(); box.classList.remove("filled");
+    if (!photoIds[k]) return;
+    const img = document.createElement("img"); img.alt = k === "top" ? "Photo from above" : "Photo at an angle";
+    img.src = "/_blob/" + encodeURIComponent(photoIds[k]); box.prepend(img); box.classList.add("filled");
+  }
+  function resumeMeal(m) {
+    clearAi();
+    cur = { id: m.id, items: m.items || [] };
+    try { localStorage.setItem(CUR_KEY, m.id); } catch (e) {}
+    ["top", "angle"].forEach(k => { photoBlobs[k] = null; photoIds[k] = m.photos?.[k] || null; $("file-" + k).value = ""; showSavedPhoto(k); });
+    if (typeof m.referencePhoto === "boolean") $("ref-in-photo").checked = m.referencePhoto;
+    if (m.aiEstimate) { aiEstimate = m.aiEstimate; showAi(m.aiEstimate, ""); $("ai-btn").textContent = "Ask again"; }
+    $("items").innerHTML = ""; (m.items || []).forEach(i => addItem(i)); if (!(m.items || []).length) addItem();
+    if (m.eatenAt) { const d = new Date(m.eatenAt); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); $("eaten-at").value = d.toISOString().slice(0, 16); }
+    if (m.mealType) mealType.set(m.mealType);
+    $("leftover").value = m.leftoverGrams || ""; $("meal-notes").value = m.notes || "";
+    Object.keys(dirty).forEach(k => dirty[k] = false);
+    sectionNote("photos", photoIds.top ? "Saved" : "", photoIds.top ? "ok" : "");
+    sectionNote("items", (m.items || []).length ? "Saved" : "", (m.items || []).length ? "ok" : "");
+    sectionNote("details", "Saved", "ok");
+    setStatus("log-status", "");
+    draftLine(); validate();
+  }
+  function resetMealForm() {
+    clearAi();
+    cur = null;
+    try { localStorage.removeItem(CUR_KEY); } catch (e) {}
+    ["top", "angle"].forEach(k => { photoBlobs[k] = null; photoIds[k] = null; const b = $("shot-" + k); b.querySelector("img")?.remove(); b.classList.remove("filled"); $("file-" + k).value = ""; });
+    $("items").innerHTML = ""; addItem();
+    $("leftover").value = ""; $("meal-notes").value = ""; $("eaten-at").value = localNow();
+    Object.keys(dirty).forEach(k => dirty[k] = false);
+    ["photos", "items", "details"].forEach(k => sectionNote(k, ""));
+    draftLine(); validate();
+  }
+
+  // ---------- plates and bowls (measured once) ----------
+  function addRef(data = {}) {
+    const row = document.createElement("div"); row.className = "ref-line";
+    const n = $("refs").children.length + 1;
+    row.innerHTML = `
+      <div class="field"><label for="rf-n-${n}" class="hint">Plate or bowl</label><input id="rf-n-${n}" class="n" placeholder="${n === 1 ? "Everyday dinner plate" : n === 2 ? "Small curry bowl" : ""}"></div>
+      <div class="field"><label for="rf-s-${n}" class="hint">Across</label><div class="unit cm"><input id="rf-s-${n}" class="s" type="number" inputmode="decimal" min="0" step="0.5"></div></div>
+      <button type="button" class="x" aria-label="Remove">×</button>`;
+    row.querySelector(".n").value = data.name || "";
+    row.querySelector(".s").value = data.size_mm ? +data.size_mm / 10 : "";  // shown in cm, stored in mm
+    row.querySelectorAll("input").forEach(i => i.addEventListener("input", refsDirty));
+    row.querySelector(".x").addEventListener("click", () => { row.remove(); if (!$("refs").children.length) addRef(); refsDirty(); });
+    $("refs").appendChild(row);
+  }
+  function readRefs() {
+    return [...$("refs").children].map(r => ({ name: r.querySelector(".n").value.trim().slice(0, 60), size_mm: String(Math.round(num(r.querySelector(".s").value) * 10) || ""), measures: "diameter" })).filter(r => r.name && r.size_mm);
+  }
+  function refsDirty() { $("save-refs").disabled = !db; $("st-refs").textContent = "Not saved yet"; $("st-refs").className = "saved"; }
+  function showRefs(list) { $("refs").innerHTML = ""; (list.length ? list : [{}]).forEach(addRef); }
+  $("add-ref").addEventListener("click", () => addRef());
+  $("save-refs").addEventListener("click", async () => {
+    const list = readRefs();
+    $("save-refs").disabled = true;
+    try { await db.doc("settings/references").set({ items: list, updatedAt: new Date().toISOString() }); myRefs = list; $("st-refs").textContent = "Saved"; $("st-refs").className = "saved ok"; }
+    catch (e) { $("st-refs").textContent = "Could not save: " + (e?.message || e?.code || "unknown error"); $("st-refs").className = "saved err"; $("save-refs").disabled = false; }
+  });
+  showRefs([]);
 
   // ---------- lists ----------
   function renderRecipes() {
@@ -542,7 +711,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     });
   }
   function renderMeals() {
-    $("progress").textContent = `${meals.length} of ${GOAL} meals`;
+    const done = meals.filter(m => m.complete !== false).length;
+    $("progress").textContent = `${done} of ${GOAL} meals`;
     const el = $("meal-list");
     if (!meals.length) {
       el.innerHTML = `<div class="empty"><h3>No meals logged yet</h3><p class="muted">Each saved meal shows here with its photo and weights. Aim for about 50 over two to three weeks, a mix of breakfasts, lunches and dinners.</p></div>`;
@@ -552,12 +722,17 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     meals.forEach(m => {
       const card = document.createElement("div"); card.className = "item";
       const when = new Date(m.eatenAt || m.createdAt);
-      card.innerHTML = `${m.photos?.top ? `<img alt="Meal photo" loading="lazy">` : `<div class="ph"></div>`}<div class="meta"><h3></h3><p class="muted"></p><p class="dishes"></p><div class="acts"><button class="btn danger small del" type="button">Delete</button></div><div class="confirm cf" hidden></div></div>`;
+      card.innerHTML = `${m.photos?.top ? `<img alt="Meal photo" loading="lazy">` : `<div class="ph"></div>`}<div class="meta"><h3></h3><p class="muted"></p><p class="dishes"></p><div class="acts">${m.complete === false ? `<button class="btn small go" type="button">Finish this meal</button>` : ""}<button class="btn danger small del" type="button">Delete</button></div><div class="confirm cf" hidden></div></div>`;
+      if (m.complete === false) {
+        const t = document.createElement("span"); t.className = "tag"; t.textContent = "Unfinished";
+        card.querySelector("h3").after(t);
+        card.querySelector(".go").addEventListener("click", () => { resumeMeal(m); showTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      }
       if (m.photos?.top) card.querySelector("img").src = "/_blob/" + encodeURIComponent(m.photos.top);
       card.querySelector("h3").textContent = `${m.mealType ? m.mealType[0].toUpperCase() + m.mealType.slice(1) : "Meal"}, ${when.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}`;
       card.querySelector(".muted").textContent = `${fmt(m.plateGrams || 0)} on the plate${m.leftoverGrams ? `, ${fmt(m.leftoverGrams)} left` : ""}${m.photos?.angle ? " · 2 photos" : " · 1 photo"}${m.aiEstimate ? ` · AI said ${Math.round(m.aiEstimate.calories_kcal)} kcal` : ""}`;
       card.querySelector(".dishes").textContent = (m.items || []).map(i => `${i.name || recipes.find(r => r.id === i.recipeId)?.name || "Dish"} ${Math.round(i.grams)} g`).join(", ");
-      card.querySelector(".del").addEventListener("click", () => confirmDelete(card.querySelector(".cf"), "Delete this meal? Its photos stay stored.", () => db.doc("meals/" + m.id).delete()));
+      card.querySelector(".del").addEventListener("click", () => confirmDelete(card.querySelector(".cf"), "Delete this meal? Its photos stay stored.", () => db.doc("meals/" + m.id).delete().then(() => { if (cur?.id === m.id) resetMealForm(); })));
       el.appendChild(card);
     });
   }
@@ -583,13 +758,23 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     if (!assets) setStatus("conn", "Photos can only be saved by the page's owner or an editor.", "err");
     let firstR = false, firstM = false;
     const ready = () => { if (firstR && firstM) { clearTimeout(timer); if (assets) $("conn").hidden = true; } };
+    db.doc("settings/references").get().then(snap => {
+      if (snap.exists) { myRefs = Array.isArray(snap.data().items) ? snap.data().items : []; if ($("st-refs").textContent !== "Not saved yet") showRefs(myRefs); }
+    }).catch(() => {});
     db.collection("recipes").orderBy("name").onSnapshot(s => {
       recipes = s.docs.map(d => ({ id: d.id, ...d.data() })); firstR = true; ready();
       renderRecipes(); refreshItemSelects(); renderMeals(); validate();
     }, e => setStatus("conn", "Could not load recipes: " + (e?.message || e?.code), "err"));
     db.collection("meals").orderBy("eatenAt", "desc").onSnapshot(s => {
+      const first = !firstM;
       meals = s.docs.map(d => ({ id: d.id, ...d.data() })); firstM = true; ready();
       renderMeals(); renderRecipes();
+      if (first && !cur && !dirty.photos && !dirty.items && !dirty.details) {
+        let id = null; try { id = localStorage.getItem(CUR_KEY); } catch (e) {}
+        const m = id && meals.find(x => x.id === id && x.complete === false);
+        if (m) resumeMeal(m); else if (id) { try { localStorage.removeItem(CUR_KEY); } catch (e) {} }
+      }
+      draftLine();
     }, e => setStatus("conn", "Could not load meals: " + (e?.message || e?.code), "err"));
     validate();
   })();

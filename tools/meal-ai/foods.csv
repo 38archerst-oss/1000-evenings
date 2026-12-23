@@ -1,0 +1,169 @@
+id,name,state,kcal,carbs_g,sugar_g,fibre_g,protein_g,fat_g,source,source_detail,rank
+aloo-gobi,Aloo gobi,cooked,79.0,11.9,,2.5,2.2,3.5,library,"1000 Evenings recipe library, median of 3 public recipes",2
+bd-aloo-bhorta,Aloo bhorta (Bangladeshi),cooked,127.0,14.7,,2.0,1.8,7.2,library,"1000 Evenings recipe library, median of 3 public recipes",2
+bd-beef-bhuna,Beef bhuna (Bangladeshi),cooked,171.0,5.8,,1.3,9.2,12.6,library,"1000 Evenings recipe library, median of 2 public recipes",2
+bd-begun-bhorta,Begun bhorta (Bangladeshi),cooked,61.0,5.9,,2.6,1.0,4.2,library,"1000 Evenings recipe library, median of 2 public recipes",2
+bd-chicken-biryani,Chicken biryani (Bangladeshi),cooked,197.0,14.7,,1.0,8.5,11.6,library,"1000 Evenings recipe library, median of 2 public recipes",2
+bd-dal,Dal (Bangladeshi),cooked,98.0,11.7,,2.5,3.9,2.1,library,"1000 Evenings recipe library, median of 3 public recipes",2
+bd-khichuri,Khichuri (Bangladeshi),cooked,152.0,20.7,,1.8,4.4,3.5,library,"1000 Evenings recipe library, median of 3 public recipes",2
+bd-macher-jhol,Macher jhol (Bangladeshi),cooked,159.0,2.6,,0.8,16.6,9.4,library,"1000 Evenings recipe library, median of 2 public recipes",2
+bd-shobji,Shobji (Bangladeshi),cooked,134.0,20.1,,2.8,2.4,5.3,library,"1000 Evenings recipe library, median of 1 public recipes",2
+beetroot-curry,Beetroot curry,cooked,114.0,9.1,,2.9,1.8,8.6,library,"1000 Evenings recipe library, median of 3 public recipes",2
+butter-chicken,Butter chicken,cooked,148.0,5.2,,1.4,11.7,9.2,library,"1000 Evenings recipe library, median of 4 public recipes",2
+cashew-curry,Cashew curry,cooked,363.0,18.2,,3.5,9.2,30.8,library,"1000 Evenings recipe library, median of 2 public recipes",2
+chana-masala,Chana masala,cooked,105.0,15.4,,3.2,4.7,3.2,library,"1000 Evenings recipe library, median of 2 public recipes",2
+chapati,Chapati,cooked,265.0,47.6,,7.0,8.7,6.2,library,"1000 Evenings recipe library, median of 2 public recipes",2
+chicken-biryani,Chicken biryani,cooked,159.0,17.8,,1.1,8.2,6.2,library,"1000 Evenings recipe library, median of 2 public recipes",2
+chicken-curry-indian,Chicken curry indian,cooked,106.0,5.6,,1.1,10.7,4.5,library,"1000 Evenings recipe library, median of 5 public recipes",2
+dal-tadka,Dal tadka,cooked,113.0,16.4,,3.0,5.8,3.2,library,"1000 Evenings recipe library, median of 4 public recipes",2
+dhal-curry-extra,Dhal curry extra,cooked,126.0,16.4,,3.2,5.9,4.7,library,"1000 Evenings recipe library, median of 4 public recipes",2
+dosa,Dosa,cooked,182.0,38.3,,1.6,5.2,0.5,library,"1000 Evenings recipe library, median of 3 public recipes",2
+egg-curry,Egg curry,cooked,173.0,5.8,,1.7,6.2,14.6,library,"1000 Evenings recipe library, median of 3 public recipes",2
+fish-curry,Fish curry,cooked,235.0,5.0,,1.8,14.7,18.2,library,"1000 Evenings recipe library, median of 4 public recipes",2
+gotu-kola-sambol,Gotu kola sambol,cooked,105.0,8.4,,3.5,3.3,7.4,library,"1000 Evenings recipe library, median of 2 public recipes",2
+green-beans-curry,Green beans curry,cooked,141.0,8.7,,2.7,1.9,12.2,library,"1000 Evenings recipe library, median of 4 public recipes",2
+hoppers,Hoppers,cooked,188.0,12.4,,0.8,7.8,11.7,library,"1000 Evenings recipe library, median of 3 public recipes",2
+idli,Idli,cooked,144.0,28.1,,2.4,6.3,0.6,library,"1000 Evenings recipe library, median of 1 public recipes",2
+jackfruit-curry,Jackfruit curry,cooked,155.0,8.1,,2.0,9.0,8.7,library,"1000 Evenings recipe library, median of 3 public recipes",2
+kadala-curry,Kadala curry,cooked,132.0,16.2,,3.7,4.7,6.0,library,"1000 Evenings recipe library, median of 3 public recipes",2
+kheer,Kheer,cooked,165.0,21.0,,0.4,4.9,5.5,library,"1000 Evenings recipe library, median of 3 public recipes",2
+kiri-hodi,Kiri hodi,cooked,204.0,6.9,,2.2,3.0,19.7,library,"1000 Evenings recipe library, median of 1 public recipes",2
+kiribath,Kiribath,cooked,155.0,23.8,,1.4,2.6,4.9,library,"1000 Evenings recipe library, median of 3 public recipes",2
+kottu,Kottu,cooked,213.0,15.9,,2.0,11.2,10.9,library,"1000 Evenings recipe library, median of 4 public recipes",2
+lemon-rice,Lemon rice,cooked,192.0,27.2,,1.0,3.6,7.7,library,"1000 Evenings recipe library, median of 2 public recipes",2
+mallung,Mallung,cooked,68.0,7.8,,3.3,3.3,3.6,library,"1000 Evenings recipe library, median of 3 public recipes",2
+mutton-curry,Mutton curry,cooked,221.0,4.2,,1.3,14.9,16.3,library,"1000 Evenings recipe library, median of 2 public recipes",2
+np-aloo-achar,Aloo achar (Nepali),cooked,212.0,15.5,,2.7,2.6,15.9,library,"1000 Evenings recipe library, median of 3 public recipes",2
+np-aloo-tama,Aloo tama (Nepali),cooked,73.0,10.8,,2.8,2.8,2.6,library,"1000 Evenings recipe library, median of 2 public recipes",2
+np-chicken-curry,Chicken curry (Nepali),cooked,127.0,5.3,,1.5,13.9,5.6,library,"1000 Evenings recipe library, median of 1 public recipes",2
+np-dal-bhat-dal,Dal bhat dal (Nepali),cooked,76.0,12.3,,1.6,3.5,1.6,library,"1000 Evenings recipe library, median of 4 public recipes",2
+np-momo,Momo (Nepali),cooked,214.0,22.3,,1.3,10.6,9.0,library,"1000 Evenings recipe library, median of 3 public recipes",2
+np-tarkari,Tarkari (Nepali),cooked,69.0,10.4,,2.7,1.9,2.6,library,"1000 Evenings recipe library, median of 3 public recipes",2
+palak-paneer,Palak paneer,cooked,174.0,6.2,,1.8,6.6,14.2,library,"1000 Evenings recipe library, median of 2 public recipes",2
+paratha,Paratha,cooked,337.0,43.5,,4.0,7.0,15.8,library,"1000 Evenings recipe library, median of 2 public recipes",2
+pittu,Pittu,cooked,207.0,35.2,,2.4,4.9,5.1,library,"1000 Evenings recipe library, median of 1 public recipes",2
+pol-roti,Pol roti,cooked,284.0,38.0,,3.5,5.8,13.8,library,"1000 Evenings recipe library, median of 4 public recipes",2
+potato-curry,Potato curry,cooked,105.0,16.4,,2.7,2.2,3.9,library,"1000 Evenings recipe library, median of 1 public recipes",2
+pumpkin-curry,Pumpkin curry,cooked,142.0,8.5,,1.9,1.9,12.4,library,"1000 Evenings recipe library, median of 1 public recipes",2
+rajma,Rajma,cooked,108.0,15.6,,6.1,5.5,3.1,library,"1000 Evenings recipe library, median of 2 public recipes",2
+rasam,Rasam,cooked,46.0,6.0,,1.3,1.1,2.5,library,"1000 Evenings recipe library, median of 3 public recipes",2
+sambar,Sambar,cooked,69.0,11.1,,2.2,2.9,2.1,library,"1000 Evenings recipe library, median of 3 public recipes",2
+seeni-sambol,Seeni sambol,cooked,209.0,25.8,,4.8,2.8,11.1,library,"1000 Evenings recipe library, median of 3 public recipes",2
+string-hoppers,String hoppers,cooked,197.0,38.8,,1.5,3.0,3.0,library,"1000 Evenings recipe library, median of 4 public recipes",2
+upma,Upma,cooked,173.0,22.8,,1.9,4.7,7.1,library,"1000 Evenings recipe library, median of 2 public recipes",2
+veg-biryani,Veg biryani,cooked,148.0,22.4,,1.6,3.2,5.5,library,"1000 Evenings recipe library, median of 3 public recipes",2
+wambatu-moju,Wambatu moju,cooked,176.0,21.6,,6.3,3.2,9.9,library,"1000 Evenings recipe library, median of 2 public recipes",2
+pkg:aloo-gobi,Aloo gobi (Australian ready meal or packaged),packaged,124.0,14.4,3.5,0.5,2.7,6.1,packaged,"Open Food Facts (ODbL), median of 1 Australian products",3
+pkg:biryani,Biryani (Australian ready meal or packaged),packaged,155.0,13.9,1.0,0.9,6.3,6.3,packaged,"Open Food Facts (ODbL), median of 9 Australian products",3
+pkg:butter-chicken,Butter chicken (Australian ready meal or packaged),packaged,146.0,9.6,4.1,1.1,8.9,8.0,packaged,"Open Food Facts (ODbL), median of 25 Australian products",3
+pkg:chana-masala,Chana masala (Australian ready meal or packaged),packaged,119.0,11.0,3.3,3.7,3.5,3.6,packaged,"Open Food Facts (ODbL), median of 9 Australian products",3
+pkg:chicken-curry,Chicken curry (Australian ready meal or packaged),packaged,125.0,7.7,1.9,1.6,9.9,3.8,packaged,"Open Food Facts (ODbL), median of 7 Australian products",3
+pkg:dal,Dal (Australian ready meal or packaged),packaged,124.0,13.1,1.9,1.7,5.2,2.7,packaged,"Open Food Facts (ODbL), median of 9 Australian products",3
+pkg:fish-curry,Fish curry (Australian ready meal or packaged),packaged,115.0,11.4,0.8,1.1,8.3,3.8,packaged,"Open Food Facts (ODbL), median of 1 Australian products",3
+pkg:flavoured-rice,Flavoured rice (Australian ready meal or packaged),packaged,108.0,6.1,1.9,,12.9,3.8,packaged,"Open Food Facts (ODbL), median of 1 Australian products",3
+pkg:khichuri,Khichuri (Australian ready meal or packaged),packaged,87.5,11.5,0.2,2.0,2.5,3.5,packaged,"Open Food Facts (ODbL), median of 2 Australian products",3
+pkg:korma,Korma (Australian ready meal or packaged),packaged,132.0,9.3,2.1,1.3,8.5,4.8,packaged,"Open Food Facts (ODbL), median of 16 Australian products",3
+pkg:madras,Madras (Australian ready meal or packaged),packaged,141.5,14.9,2.2,1.6,10.3,6.1,packaged,"Open Food Facts (ODbL), median of 8 Australian products",3
+pkg:meat-curry,Meat curry (Australian ready meal or packaged),packaged,121.0,12.7,1.3,1.2,8.6,3.6,packaged,"Open Food Facts (ODbL), median of 5 Australian products",3
+pkg:momo,Momo (Australian ready meal or packaged),packaged,170.0,2.7,1.4,,11.6,12.4,packaged,"Open Food Facts (ODbL), median of 4 Australian products",3
+pkg:naan,Naan (Australian ready meal or packaged),packaged,276.0,46.1,3.9,2.7,8.2,6.2,packaged,"Open Food Facts (ODbL), median of 11 Australian products",3
+pkg:other-curry,Other curry (Australian ready meal or packaged),packaged,248.5,33.5,2.8,11.1,11.3,6.7,packaged,"Open Food Facts (ODbL), median of 4 Australian products",3
+pkg:pakora,Pakora (Australian ready meal or packaged),packaged,277.0,15.4,3.5,6.4,6.4,19.9,packaged,"Open Food Facts (ODbL), median of 1 Australian products",3
+pkg:paneer-cheese,Paneer cheese (Australian ready meal or packaged),packaged,269.0,2.5,1.9,1.0,20.4,19.4,packaged,"Open Food Facts (ODbL), median of 8 Australian products",3
+pkg:pappadum,Pappadum (Australian ready meal or packaged),packaged,314.0,56.1,0.0,,19.3,0.0,packaged,"Open Food Facts (ODbL), median of 1 Australian products",3
+pkg:paratha,Paratha (Australian ready meal or packaged),packaged,257.0,43.9,1.2,3.6,6.2,10.0,packaged,"Open Food Facts (ODbL), median of 5 Australian products",3
+pkg:plain-rice,Plain rice (Australian ready meal or packaged),packaged,140.0,30.2,0.1,1.2,3.4,0.8,packaged,"Open Food Facts (ODbL), median of 6 Australian products",3
+pkg:rogan-josh,Rogan josh (Australian ready meal or packaged),packaged,124.0,13.2,1.6,1.1,8.2,3.8,packaged,"Open Food Facts (ODbL), median of 23 Australian products",3
+pkg:roti,Roti (Australian ready meal or packaged),packaged,304.0,45.1,2.7,3.8,8.0,7.6,packaged,"Open Food Facts (ODbL), median of 17 Australian products",3
+pkg:saag-palak,Saag palak (Australian ready meal or packaged),packaged,133.0,5.6,1.0,1.0,8.7,7.9,packaged,"Open Food Facts (ODbL), median of 9 Australian products",3
+pkg:samosa,Samosa (Australian ready meal or packaged),packaged,241.0,30.0,1.8,2.5,5.8,10.1,packaged,"Open Food Facts (ODbL), median of 7 Australian products",3
+pkg:tandoori-kebab,Tandoori kebab (Australian ready meal or packaged),packaged,128.5,10.6,2.4,1.9,12.5,5.1,packaged,"Open Food Facts (ODbL), median of 4 Australian products",3
+pkg:tikka-masala,Tikka masala (Australian ready meal or packaged),packaged,121.5,7.5,4.2,2.0,6.7,6.1,packaged,"Open Food Facts (ODbL), median of 6 Australian products",3
+pkg:vegetable-curry,Vegetable curry (Australian ready meal or packaged),packaged,113.5,13.9,2.2,2.4,3.3,3.5,packaged,"Open Food Facts (ODbL), median of 8 Australian products",3
+pkg:vindaloo,Vindaloo (Australian ready meal or packaged),packaged,126.5,4.1,2.3,,12.8,6.3,packaged,"Open Food Facts (ODbL), median of 2 Australian products",3
+usda:rice-raw,Rice raw,raw,365,80.0,,1.3,7.1,0.7,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:red-rice-raw,Red rice raw,raw,360,76.0,,3.4,7.5,2.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:rice-cooked,Rice cooked,cooked,130,28.2,,0.4,2.7,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:rice-flour,Rice flour,raw,366,80.1,,2.4,6.0,1.4,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:wheat-flour,Wheat flour,raw,364,76.3,,2.7,10.3,1.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:atta,Atta,raw,340,72.0,,10.7,13.2,2.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:semolina,Semolina,raw,360,72.8,,3.9,12.7,1.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:rice-noodles,Rice noodles,raw,364,80.2,,1.6,6.0,0.6,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:roti,Roti,cooked,326,45.0,,3.6,6.4,13.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:bread,Bread,cooked,265,49.0,,2.7,9.0,3.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:red-lentils,Red lentils,raw,358,63.1,,10.8,23.9,2.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:toor-dal,Toor dal,raw,343,62.8,,15.0,21.7,1.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:moong-dal,Moong dal,raw,347,62.6,,16.3,23.9,1.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:urad-dal,Urad dal,raw,341,59.0,,18.3,25.2,1.6,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:chana-dal,Chana dal,raw,360,60.0,,17.0,22.0,5.6,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:chickpeas-dry,Chickpeas dry,raw,378,63.0,,12.2,20.5,6.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:chickpeas-cooked,Chickpeas cooked,cooked,164,27.4,,7.6,8.9,2.6,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:kidney-beans-dry,Kidney beans dry,raw,333,60.0,,24.9,23.6,0.8,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:kidney-beans-cooked,Kidney beans cooked,cooked,127,22.8,,6.4,8.7,0.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:thin-coconut-milk,Thin coconut milk,raw,77,1.8,,0.7,0.8,7.9,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:coconut-milk,Coconut milk,raw,230,5.5,,2.2,2.3,23.8,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:coconut-cream,Coconut cream,raw,330,6.7,,2.2,3.6,34.7,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:desiccated-coconut,Desiccated coconut,raw,660,23.7,,16.3,6.9,64.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:grated-coconut,Grated coconut,raw,354,15.2,,9.0,3.3,33.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:oil,Oil,raw,884,0,,0,0,100.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:ghee,Ghee,raw,876,0,,0,0.3,99.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:butter,Butter,raw,717,0.1,,0,0.9,81.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:milk-powder,Milk powder,raw,496,38.4,,0,26.3,26.7,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:milk,Milk,raw,61,4.8,,0,3.2,3.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:cream,Cream,raw,340,2.8,,0,2.8,36.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:yogurt,Yogurt,raw,61,4.7,,0,3.5,3.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:paneer,Paneer,raw,296,3.4,,0,20.0,22.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:egg,Egg,raw,143,0.7,,0,12.6,9.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:chicken,Chicken,raw,119,0,,0,21.4,3.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:fish,Fish,raw,120,0,,0,21.0,4.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:prawns,Prawns,raw,85,0,,0,20.1,0.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:mutton,Mutton,raw,200,0,,0,18.0,14.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:beef,Beef,raw,250,0,,0,17.2,20.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:maldive-fish,Maldive fish,raw,300,0,,0,70.0,2.0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:onion,Onion,raw,40,9.3,,1.7,1.1,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:shallot,Shallot,raw,72,16.8,,3.2,2.5,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:leek,Leek,raw,61,14.2,,1.8,1.5,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:spring-onion,Spring onion,raw,32,7.3,,2.6,1.8,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:garlic,Garlic,raw,149,33.1,,2.1,6.4,0.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:ginger,Ginger,raw,80,17.8,,2.0,1.8,0.8,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:green-chilli,Green chilli,raw,40,9.5,,1.5,2.0,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:capsicum,Capsicum,raw,31,6.0,,2.1,1.0,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:tomato,Tomato,raw,18,3.9,,1.2,0.9,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:potato,Potato,raw,77,17.5,,2.2,2.0,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:sweet-potato,Sweet potato,raw,86,20.1,,3.0,1.6,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:beetroot,Beetroot,raw,43,9.6,,2.8,1.6,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:green-beans,Green beans,raw,31,7.0,,2.7,1.8,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:carrot,Carrot,raw,41,9.6,,2.8,0.9,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:cabbage,Cabbage,raw,25,5.8,,2.5,1.3,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:leafy-greens,Leafy greens,raw,30,4.5,,2.5,3.0,0.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:brinjal,Brinjal,raw,25,5.9,,3.0,1.0,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:young-jackfruit,Young jackfruit,raw,40,9.0,,3.0,1.5,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:pumpkin,Pumpkin,raw,26,6.5,,0.5,1.0,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:cauliflower,Cauliflower,raw,25,5.0,,2.0,1.9,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:okra,Okra,raw,33,7.5,,3.2,1.9,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:peas,Peas,raw,81,14.5,,5.7,5.4,0.4,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:mushroom,Mushroom,raw,22,3.3,,1.0,3.1,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:cashew,Cashew,raw,553,30.2,,3.3,18.2,43.9,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:peanut,Peanut,raw,567,16.1,,8.5,25.8,49.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:raisin,Raisin,raw,299,79.2,,3.7,3.1,0.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:banana,Banana,raw,89,22.8,,2.6,1.1,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:sugar,Sugar,raw,387,100,,0,0,0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:jaggery,Jaggery,raw,383,98.0,,0,0.4,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:treacle,Treacle,raw,290,75.0,,0,0,0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:honey,Honey,raw,304,82.4,,0.2,0.3,0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:tamarind,Tamarind,raw,239,62.5,,5.1,2.8,0.6,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:lime-juice,Lime juice,raw,25,8.4,,0.4,0.4,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:vinegar,Vinegar,raw,18,0.0,,0,0,0,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:tomato-sauce,Tomato sauce,raw,110,26,,0.3,1.0,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:soy-sauce,Soy sauce,raw,53,4.9,,0.8,8.1,0.6,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:wheat-noodles,Wheat noodles,raw,371,74.7,,3.2,13.0,1.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:sesame,Sesame,raw,573,23.4,,11.8,17.7,49.7,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:bamboo-shoot,Bamboo shoot,raw,27,5.2,,2.2,2.6,0.3,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:black-eyed-beans,Black-eyed beans,raw,116,20.8,,6.5,7.7,0.5,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:apple,"Apple, raw",raw,52,13.8,10.4,2.4,0.3,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:orange,"Orange, raw",raw,47,11.8,9.4,2.4,0.9,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:mango,"Mango, raw",raw,60,15.0,13.7,1.6,0.8,0.4,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:dates,"Dates, medjool",raw,277,75.0,66.5,6.7,1.8,0.2,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:cucumber,"Cucumber, raw",raw,15,3.6,1.7,0.5,0.7,0.1,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:egg-boiled,"Egg, hard-boiled",cooked,155,1.1,1.1,0.0,12.6,10.6,usda,approx. USDA FoodData Central (SR Legacy),4
+usda:egg-fried,"Egg, fried",cooked,196,0.8,0.4,0.0,13.6,14.8,usda,approx. USDA FoodData Central (SR Legacy),4

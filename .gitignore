@@ -10,3 +10,8 @@ tools/recipes/raw/
 tools/recipes/raw_social/
 tools/restaurants/raw/
 tools/restaurants/library/menu_items.csv
+tools/meal-ai/data/
+__pycache__/
+.pytest_cache/
+tools/cgm/raw/
+tools/cgm/data/
