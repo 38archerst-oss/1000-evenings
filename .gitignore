@@ -15,3 +15,7 @@ __pycache__/
 .pytest_cache/
 tools/cgm/raw/
 tools/cgm/data/
+
+# Android test builds downloaded from CI
+*.apk
+*-apk.zip

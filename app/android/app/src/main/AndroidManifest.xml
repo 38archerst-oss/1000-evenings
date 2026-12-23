@@ -22,6 +22,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Dexcom sign-in returns here: thousandevenings://dexcom?result=connected -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="thousandevenings" android:host="dexcom" />
+            </intent-filter>
+
         </activity>
 
         <provider

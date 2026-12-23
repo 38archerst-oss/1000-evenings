@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1000 Evenings Staging: privacy</title>
+<style>
+  :root { --bg: #FAF6F0; --text: #142A36; --muted: #3E5560; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0F2029; --text: #F1EBE2; --muted: #A9B4BA; } }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, sans-serif; max-width: 640px; }
+  h1, h2 { line-height: 1.25; } h2 { font-size: 1.1rem; margin-top: 1.6em; }
+  p, li { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>How 1000 Evenings uses your health data</h1>
+<p>This is the staging version of 1000 Evenings, used by the founder and their family to test the app. It gives wellness information only. It does not replace your Dexcom alarms or advice from your doctor or diabetes educator.</p>
+
+<h2>What the app reads</h2>
+<ul>
+  <li>From Health Connect: steps, active calories, resting heart rate, heart rate during workouts, sleep, workouts and blood glucose.</li>
+  <li>From Dexcom, if you connect it: your sensor glucose readings.</li>
+  <li>Files you choose to upload, such as a Dexcom Clarity export.</li>
+</ul>
+<p>The app only reads. It never writes to Health Connect or changes anything in your Dexcom account.</p>
+
+<h2>Where it is kept</h2>
+<p>In a private database run by Supabase in Sydney, Australia. Only you can see your data, unless you choose to share parts of it with a family member in the app. You can stop sharing at any time.</p>
+
+<h2>What is never done with it</h2>
+<ul>
+  <li>It is not sold or shared with advertisers.</li>
+  <li>App usage statistics never include readings, meals, photos or names.</li>
+</ul>
+
+<h2>Removing it</h2>
+<p>You can remove Health Connect access in Android settings, disconnect Dexcom in the app, and ask for all your data to be deleted. It will be removed within 7 days.</p>
+
+<p>Owned by 1000 Autumns Pty Ltd. Questions: ask the founder directly.</p>
+</body>
+</html>

@@ -11,6 +11,7 @@ import {Today} from './screens/Today';
 import {Me} from './screens/Me';
 import {Placeholder} from './screens/Placeholder';
 import {supabase} from './lib/supabase';
+import * as hc from './lib/healthSync';
 
 type TabKey = 'today' | 'log' | 'coach' | 'insights' | 'me';
 const NAV: NavItem[] = [
@@ -31,6 +32,24 @@ export function Shell({session}: {session: Session}) {
   }, [session.user.id]);
   useEffect(() => { loadName(); }, [loadName]);
 
+  // Health Connect: sync quietly when the app opens or comes back to the front (at most every 15 minutes).
+  const [refreshKey, setRefreshKey] = useState(0);
+  const bump = useCallback(() => setRefreshKey(k => k + 1), []);
+  useEffect(() => {
+    if (!hc.isNative()) return;
+    let last = 0;
+    const maybeSync = async () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 15 * 60e3) return;
+      last = Date.now();
+      const {data} = await supabase.from('connections').select('status').eq('provider', 'health_connect').maybeSingle();
+      if (data?.status !== 'connected' && data?.status !== 'error') return;
+      try { await hc.sync(session.user.id); bump(); } catch { /* shown on the Me tab */ }
+    };
+    maybeSync();
+    document.addEventListener('visibilitychange', maybeSync);
+    return () => document.removeEventListener('visibilitychange', maybeSync);
+  }, [session.user.id, bump]);
+
   const choose = (v: string) => { setTab(v as TabKey); localStorageSet('tab', v); };
 
   return (
@@ -40,11 +59,11 @@ export function Shell({session}: {session: Session}) {
         header={<LayoutHeader padding={3} hasDivider><Brand /></LayoutHeader>}
         content={
           <LayoutContent padding={4}>
-            {tab === 'today' && <Today name={name || 'there'} />}
+            {tab === 'today' && <Today name={name || 'there'} uid={session.user.id} refreshKey={refreshKey} />}
             {tab === 'log' && <Placeholder title="Log a meal" description="Photograph a meal and the AI estimates it. Arrives in phase 3." />}
             {tab === 'coach' && <Placeholder title="Coach" description="Ask about your meals and glucose. Arrives in phase 5." />}
             {tab === 'insights' && <Placeholder title="Insights" description="What each meal and walk did to your glucose, and your weekly report. Arrives in phase 4." />}
-            {tab === 'me' && <Me session={session} onProfileChange={loadName} />}
+            {tab === 'me' && <Me session={session} onProfileChange={loadName} onDataChange={bump} />}
           </LayoutContent>
         }
         footer={

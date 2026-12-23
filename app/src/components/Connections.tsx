@@ -1,0 +1,151 @@
+import {useCallback, useEffect, useState} from 'react';
+import {VStack} from '@astryxdesign/core/VStack';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Heading} from '@astryxdesign/core/Heading';
+import {Text} from '@astryxdesign/core/Text';
+import {Button} from '@astryxdesign/core/Button';
+import {Banner} from '@astryxdesign/core/Banner';
+import {FileInput} from '@astryxdesign/core/FileInput';
+import {supabase} from '../lib/supabase';
+import * as hc from '../lib/healthSync';
+import {disconnectDexcom, onDexcomReturn, startDexcom, syncDexcom} from '../lib/dexcom';
+import {parseClarityCsv} from '../lib/clarityCsv';
+
+type Conn = {provider: 'health_connect' | 'dexcom'; status: string; last_sync_at: string | null; detail: Record<string, unknown>};
+type Note = {status: 'error' | 'success' | 'info'; text: string};
+
+export function Connections({uid, onDataChange}: {uid: string; onDataChange?: () => void}) {
+  const [conns, setConns] = useState<Record<string, Conn>>({});
+  const [hcAvail, setHcAvail] = useState<hc.Availability | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+
+  const load = useCallback(async () => {
+    const {data} = await supabase.from('connections').select('provider, status, last_sync_at, detail');
+    setConns(Object.fromEntries(((data as Conn[]) ?? []).map(c => [c.provider, c])));
+  }, []);
+  useEffect(() => { load(); hc.availability().then(setHcAvail); }, [load]);
+  useEffect(() => onDexcomReturn(r => {
+    setNote(r.result === 'connected' ? {status: 'success', text: 'Dexcom connected. Readings arrive a few hours behind your sensor.'}
+      : r.result === 'cancelled' ? {status: 'info', text: 'Dexcom sign-in was cancelled.'}
+      : {status: 'error', text: r.reason ?? 'Dexcom sign-in did not finish. Try again.'});
+    load(); onDataChange?.();
+  }), [load, onDataChange]);
+
+  const run = async (key: string, fn: () => Promise<Note>) => {
+    setBusy(key); setNote(null);
+    try { setNote(await fn()); } catch (e) { setNote({status: 'error', text: e instanceof Error ? e.message : String(e)}); }
+    setBusy(null); load(); onDataChange?.();
+  };
+
+  const hcConn = conns.health_connect;
+  const hcConnected = hcConn?.status === 'connected' || hcConn?.status === 'error';
+  const connectHc = () => run('hc-connect', async () => {
+    const allowed = await hc.connect(uid);
+    if (!allowed.length) return {status: 'error', text: 'No permissions were given. Open Health Connect settings to allow them.'};
+    const r = await hc.sync(uid);
+    return syncNote(r);
+  });
+  const syncHc = () => run('hc-sync', async () => syncNote(await hc.sync(uid)));
+
+  const dex = conns.dexcom;
+  const dexConnected = dex?.status === 'connected' || dex?.status === 'error';
+
+  const importCsv = () => run('csv', async () => {
+    if (!file) return {status: 'error', text: 'Choose a Clarity CSV file first.'};
+    const parsed = parseClarityCsv(await file.text());
+    if (parsed.error) return {status: 'error', text: parsed.error};
+    if (!parsed.readings.length) return {status: 'error', text: 'No glucose readings were found in that file.'};
+    const rows = parsed.readings.map(r => ({...r, user_id: uid, source: 'clarity_csv', is_delayed: true}));
+    for (let i = 0; i < rows.length; i += 500) {
+      const {error} = await supabase.from('glucose_readings').upsert(rows.slice(i, i + 500), {onConflict: 'user_id,source,measured_at', ignoreDuplicates: true});
+      if (error) throw error;
+    }
+    setFile(null);
+    const first = new Date(parsed.readings[0].measured_at), last = new Date(parsed.readings[parsed.readings.length - 1].measured_at);
+    return {status: 'success', text: `Imported ${parsed.readings.length.toLocaleString('en-AU')} readings from ${shortDate(first)} to ${shortDate(last)}.`};
+  });
+
+  return (
+    <VStack gap={5}>
+      <Heading level={2}>Connections</Heading>
+      {note && <Banner status={note.status} title={note.text} />}
+
+      <VStack gap={2}>
+        <Text weight="semibold">Health Connect</Text>
+        <Text color="secondary">Steps, sleep, heart rate and workouts from your Galaxy Watch, Samsung Health and Google Fit. Glucose too, if the Dexcom app shares it.</Text>
+        {hcAvail && !hcAvail.available ? (
+          <Text color="secondary">{hcAvail.reason}</Text>
+        ) : (
+          <>
+            {hcConnected && <Text color="secondary">{statusLine(hcConn)}</Text>}
+            <HStack gap={2}>
+              {hcConnected ? (
+                <>
+                  <Button label="Sync now" isLoading={busy === 'hc-sync'} clickAction={syncHc} />
+                  <Button variant="ghost" label="Permissions" clickAction={() => connectHc()} />
+                </>
+              ) : (
+                <Button variant="primary" label="Connect Health Connect" isLoading={busy === 'hc-connect'} clickAction={connectHc} />
+              )}
+            </HStack>
+          </>
+        )}
+      </VStack>
+
+      <VStack gap={2}>
+        <Text weight="semibold">Dexcom</Text>
+        <Text color="secondary">Sign in to your Dexcom account once. Readings then arrive every 30 minutes, a few hours behind your sensor. Keep using the Dexcom app for alarms.</Text>
+        {dexConnected && <Text color="secondary">{statusLine(dex)}</Text>}
+        <HStack gap={2}>
+          {dexConnected ? (
+            <>
+              <Button label="Sync now" isLoading={busy === 'dex-sync'} clickAction={() => run('dex-sync', async () => {
+                const r = await syncDexcom();
+                return {status: 'success', text: r.saved ? `${r.saved.toLocaleString('en-AU')} readings checked.` : 'No new readings yet.'};
+              })} />
+              <Button variant="ghost" label="Disconnect" isLoading={busy === 'dex-off'} clickAction={() => run('dex-off', async () => {
+                await disconnectDexcom();
+                return {status: 'info', text: 'Dexcom disconnected. Readings already saved stay until you delete them.'};
+              })} />
+            </>
+          ) : (
+            <Button variant="primary" label="Connect Dexcom" isLoading={busy === 'dex-start'} clickAction={() => run('dex-start', async () => {
+              await startDexcom();
+              return {status: 'info', text: 'Finish signing in on the Dexcom page.'};
+            })} />
+          )}
+        </HStack>
+      </VStack>
+
+      <VStack gap={2}>
+        <Text weight="semibold">Dexcom Clarity file</Text>
+        <Text color="secondary">The fallback that always works. In Clarity, choose Export, download the CSV, then add it here.</Text>
+        <FileInput label="Clarity CSV" isLabelHidden accept=".csv,text/csv" value={file}
+          onChange={f => setFile(Array.isArray(f) ? f[0] ?? null : f)} placeholder="Choose the CSV file" />
+        <HStack><Button label="Import readings" isDisabled={!file} isLoading={busy === 'csv'} clickAction={importCsv} /></HStack>
+      </VStack>
+    </VStack>
+  );
+}
+
+function syncNote(r: hc.SyncResult): Note {
+  const parts = [`${r.days} days of activity`, `${r.workouts} workouts`, `${r.glucose.toLocaleString('en-AU')} glucose readings`];
+  if (r.errors.length) return {status: r.days || r.glucose ? 'info' : 'error', text: `Synced ${parts.join(', ')}. Some data could not be read: ${r.errors[0]}`};
+  return {status: 'success', text: `Synced ${parts.join(', ')}.`};
+}
+function statusLine(c: Conn | undefined): string {
+  if (!c) return '';
+  if (c.status === 'error') return `Last try had a problem: ${String((c.detail as {error?: string})?.error ?? 'unknown')}`;
+  return c.last_sync_at ? `Last synced ${timeAgo(new Date(c.last_sync_at))}.` : 'Connected. Waiting for the first sync.';
+}
+function timeAgo(d: Date): string {
+  const m = Math.round((Date.now() - d.getTime()) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  return shortDate(d);
+}
+const shortDate = (d: Date) => d.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});

@@ -8,10 +8,9 @@ import {Button} from '@astryxdesign/core/Button';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Divider} from '@astryxdesign/core/Divider';
-import {List, ListItem} from '@astryxdesign/core/List';
-import {Badge} from '@astryxdesign/core/Badge';
 import type {Session} from '@supabase/supabase-js';
 import {supabase} from '../lib/supabase';
+import {Connections} from '../components/Connections';
 
 type Link = {
   id: string; owner_id: string; viewer_id: string | null; invite_code: string; status: string;
@@ -19,7 +18,7 @@ type Link = {
 };
 type Profile = {id: string; display_name: string | null};
 
-export function Me({session, onProfileChange}: {session: Session; onProfileChange: () => void}) {
+export function Me({session, onProfileChange, onDataChange}: {session: Session; onProfileChange: () => void; onDataChange?: () => void}) {
   const uid = session.user.id;
   const [name, setName] = useState('');
   const [links, setLinks] = useState<Link[]>([]);
@@ -86,15 +85,7 @@ export function Me({session, onProfileChange}: {session: Session; onProfileChang
 
       <Divider />
 
-      <VStack>
-        <VStack gap={3}>
-          <Heading level={2}>Connections</Heading>
-          <List edge="outset">
-            <ListItem label="Health Connect" description="Galaxy Watch, Samsung Health and Google Fit" endContent={<Badge label="Phase 2" />} />
-            <ListItem label="Dexcom" description="Glucose from your Dexcom ONE+" endContent={<Badge label="Phase 2" />} />
-          </List>
-        </VStack>
-      </VStack>
+      <Connections uid={uid} onDataChange={onDataChange} />
 
       <Divider />
 
