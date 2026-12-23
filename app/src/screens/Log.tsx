@@ -16,6 +16,7 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {supabase} from '../lib/supabase';
 import {capturePhoto, uploadPhoto, type Photo} from '../lib/photos';
 import {analyseMeal, guessMealType, saveFingerPrick, saveMeal, scaleTotals, type EditItem, type Estimate, type MealType} from '../lib/meals';
+import {track} from '../lib/analytics';
 
 type Note = {status: 'error' | 'success' | 'info' | 'warning'; text: string};
 type Slot = 'top' | 'side';
@@ -59,7 +60,7 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
 
   const take = (slot: Slot, source: 'camera' | 'gallery') => run(`photo-${slot}`, async () => {
     const p = await capturePhoto(source);
-    if (p) setPhotos(prev => ({...prev, [slot]: p}));
+    if (p) { setPhotos(prev => ({...prev, [slot]: p})); track('meal_photo_taken', {source}); }
   });
 
   const reset = () => {
@@ -73,7 +74,8 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
     const uploaded = [await uploadPhoto(uid, mealId, 'top', photos.top.blob)];
     if (photos.side) uploaded.push(await uploadPhoto(uid, mealId, 'side', photos.side.blob));
     setPaths(uploaded);
-    const r = await analyseMeal(uploaded, note);
+    const r = await analyseMeal(uploaded, note).catch(e => { track('meal_estimated', {ok: false}); throw e; });
+    track('meal_estimated', {ok: true, count: uploaded.length});
     setEstimate(r);
     setItems(r.estimate.items.map(i => ({name: i.name, grams: Math.round(i.grams)})));
     setCarbs(Math.round(r.estimate.carbs_g)); setCarbsTouched(false);
@@ -95,6 +97,7 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
     const photoPaths = paths.length ? paths : photos.top ? [await uploadPhoto(uid, mealId, 'top', photos.top.blob)] : [];
     await saveMeal({id: mealId, uid, eatenAt: fromLocalInput(eatenAt), mealType, photoPaths, note, items: named, carbs_g: carbs,
       estimate: estimate?.estimate ?? null, promptVersion: estimate?.prompt_version ?? null, model: estimate?.model ?? null});
+    track('meal_saved', {with_photo: photoPaths.length > 0, edited: !!estimate && (carbsTouched || named.length !== estimate.estimate.items.length)});
     reset(); loadToday(); onSaved?.();
     return {status: 'success', text: 'Meal saved. It shows on your glucose curve on Today.'};
   });
@@ -102,6 +105,7 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
   const savePrick = () => run('prick', async () => {
     if (mmol == null || mmol <= 0 || mmol >= 40) return {status: 'error', text: 'Enter the reading in mmol/L, for example 6.4.'};
     await saveFingerPrick(uid, mmol, fromLocalInput(prickAt));
+    track('fingerprick_saved');
     setMmol(null); setPrickAt(toLocalInput(new Date())); onSaved?.();
     return {status: 'success', text: `Saved ${mmol.toFixed(1)} mmol/L.`};
   });

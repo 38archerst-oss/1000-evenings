@@ -23,6 +23,7 @@
     "@heroicons/react": "^2.2.0",
     "@stylexjs/stylex": "^0.19.2",
     "@supabase/supabase-js": "^2.121.0",
+    "posthog-js": "^1.458.7",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "^3.11.3"

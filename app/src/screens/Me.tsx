@@ -11,6 +11,7 @@ import {Divider} from '@astryxdesign/core/Divider';
 import type {Session} from '@supabase/supabase-js';
 import {supabase} from '../lib/supabase';
 import {Connections} from '../components/Connections';
+import {track} from '../lib/analytics';
 
 type Link = {
   id: string; owner_id: string; viewer_id: string | null; invite_code: string; status: string;
@@ -49,11 +50,13 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
   const createInvite = async () => {
     const {error} = await supabase.from('family_links').insert({owner_id: uid});
     setNote(error ? {status: 'error', text: error.message} : {status: 'success', text: 'Invite code created. Send it to your family member.'});
+    if (!error) track('family_invite_created');
     load();
   };
   const accept = async () => {
     const {error} = await supabase.rpc('accept_family_invite', {code});
-    setNote(error ? {status: 'error', text: error.message} : {status: 'success', text: 'Connected. You can now see what they share with you.'});
+    setNote(error ? {status: 'error', text: error.message} : {status: 'success', text: 'Connected. You can now see what they share with you on Today and Insights.'});
+    if (!error) { track('family_invite_accepted'); onProfileChange(); }
     setCode('');
     load();
   };

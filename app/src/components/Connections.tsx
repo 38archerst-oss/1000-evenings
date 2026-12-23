@@ -11,6 +11,7 @@ import * as hc from '../lib/healthSync';
 import {disconnectDexcom, onDexcomReturn, startDexcom, syncDexcom} from '../lib/dexcom';
 import {parseClarityCsv} from '../lib/clarityCsv';
 import {readFitTakeout} from '../lib/fitTakeout';
+import {track} from '../lib/analytics';
 
 type Conn = {provider: 'health_connect' | 'dexcom'; status: string; last_sync_at: string | null; detail: Record<string, unknown>};
 type Note = {status: 'error' | 'success' | 'info'; text: string};
@@ -49,7 +50,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
     const r = await hc.sync(uid);
     return syncNote(r);
   });
-  const syncHc = () => run('hc-sync', async () => syncNote(await hc.sync(uid)));
+  const syncHc = () => run('hc-sync', async () => { const r = await hc.sync(uid); track('health_connect_synced', {ok: !r.errors.length}); return syncNote(r); });
   // Past data: shown until the person has allowed it, unless their Health Connect is too old to offer it.
   const hcDetail = (hcConn?.detail ?? {}) as {history?: boolean; historyAvailable?: boolean};
   const offerHistory = hcConnected && hcDetail.history !== true && hcDetail.historyAvailable !== false;
@@ -74,6 +75,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
       if (error) throw error;
     }
     setFitFile(null);
+    track('fit_imported', {count: parsed.days.length});
     const first = parsed.days[0].day, last = parsed.days[parsed.days.length - 1].day;
     return {status: 'success', text: `Imported steps for ${parsed.days.length.toLocaleString('en-AU')} days, ${longDate(first)} to ${longDate(last)}.`};
   });
@@ -92,6 +94,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
       if (error) throw error;
     }
     setFile(null);
+    track('clarity_imported', {count: parsed.readings.length});
     const first = new Date(parsed.readings[0].measured_at), last = new Date(parsed.readings[parsed.readings.length - 1].measured_at);
     return {status: 'success', text: `Imported ${parsed.readings.length.toLocaleString('en-AU')} readings from ${shortDate(first)} to ${shortDate(last)}.`};
   });
@@ -155,6 +158,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
             </>
           ) : (
             <Button variant="primary" label="Connect Dexcom" isLoading={busy === 'dex-start'} clickAction={() => run('dex-start', async () => {
+              track('dexcom_connect_started');
               await startDexcom();
               return {status: 'info', text: 'Finish signing in on the Dexcom page.'};
             })} />

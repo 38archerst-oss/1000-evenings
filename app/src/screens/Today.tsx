@@ -19,14 +19,14 @@ type Workout = {start_at: string; end_at: string; workout_type: string; avg_hr: 
 const RANGE = {low: 3.9, high: 10};
 const SOURCE_ORDER = ['dexcom_api', 'health_connect', 'clarity_csv'];
 
-export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; refreshKey?: number}) {
+export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: string; uid: string; refreshKey?: number; viewingOther?: boolean}) {
   const [readings, setReadings] = useState<Reading[] | null>(null);
   const [today, setToday] = useState<Day | null>(null);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [meals, setMeals] = useState<Meal[]>([]);
 
   const load = useCallback(async () => {
-    if (PREVIEW) { const r = sampleReadings(); setReadings(r); setToday(sampleDay); setWorkouts(sampleWorkouts); setMeals(sampleMeals(r)); return; }
+    if (PREVIEW && !viewingOther) { const r = sampleReadings(); setReadings(r); setToday(sampleDay); setWorkouts(sampleWorkouts); setMeals(sampleMeals(r)); return; }
     // Dexcom data arrives hours late, so show the latest 24 hours that have readings.
     const {data: last} = await supabase.from('glucose_readings').select('measured_at').eq('user_id', uid)
       .order('measured_at', {ascending: false}).limit(1).maybeSingle();
@@ -51,7 +51,7 @@ export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; r
     const {data: w} = await supabase.from('workouts').select('start_at, end_at, workout_type, avg_hr, active_kcal')
       .eq('user_id', uid).gte('start_at', midnight.toISOString()).order('start_at');
     setWorkouts((w as Workout[]) ?? []);
-  }, [uid]);
+  }, [uid, viewingOther]);
   useEffect(() => { load(); }, [load, refreshKey]);
 
   const hour = new Date().getHours();
@@ -60,7 +60,7 @@ export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; r
   return (
     <VStack gap={6}>
       <VStack gap={1}>
-        <Heading level={1}>{greeting}, {name}</Heading>
+        <Heading level={1}>{viewingOther ? `${name}'s day` : `${greeting}, ${name}`}</Heading>
         <Text color="secondary">{new Date().toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'})}</Text>
       </VStack>
 

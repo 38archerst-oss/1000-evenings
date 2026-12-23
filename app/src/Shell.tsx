@@ -9,9 +9,13 @@ import {Brand} from './components/Brand';
 import {BottomNav, type NavItem} from './components/BottomNav';
 import {Today} from './screens/Today';
 import {Me} from './screens/Me';
-import {Placeholder} from './screens/Placeholder';
 import {Log} from './screens/Log';
 import {Insights} from './screens/Insights';
+import {Coach} from './screens/Coach';
+import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
+import {Text} from '@astryxdesign/core/Text';
+import {VStack} from '@astryxdesign/core/VStack';
+import {track} from './lib/analytics';
 import {supabase} from './lib/supabase';
 import * as hc from './lib/healthSync';
 
@@ -52,7 +56,40 @@ export function Shell({session}: {session: Session}) {
     return () => document.removeEventListener('visibilitychange', maybeSync);
   }, [session.user.id, bump]);
 
+  // Family: people who share their day with me. Today and Insights can show theirs, read-only.
+  type Sharer = {id: string; name: string; glucose: boolean; meals: boolean; activity: boolean};
+  const [sharers, setSharers] = useState<Sharer[]>([]);
+  const [viewing, setViewing] = useState<string>(session.user.id);
+  const loadSharers = useCallback(async () => {
+    const {data: links} = await supabase.from('family_links').select('owner_id, share_glucose, share_meals, share_activity')
+      .eq('viewer_id', session.user.id).eq('status', 'accepted');
+    const ls = (links as {owner_id: string; share_glucose: boolean; share_meals: boolean; share_activity: boolean}[]) ?? [];
+    if (!ls.length) { setSharers([]); return; }
+    const {data: ps} = await supabase.from('profiles').select('id, display_name').in('id', ls.map(l => l.owner_id));
+    const names = Object.fromEntries(((ps as {id: string; display_name: string | null}[]) ?? []).map(p => [p.id, p.display_name || 'Family member']));
+    setSharers(ls.map(l => ({id: l.owner_id, name: names[l.owner_id] ?? 'Family member', glucose: l.share_glucose, meals: l.share_meals, activity: l.share_activity})));
+  }, [session.user.id]);
+  useEffect(() => { loadSharers(); }, [loadSharers, refreshKey]);
+  useEffect(() => { if (viewing !== session.user.id && !sharers.some(s => s.id === viewing)) setViewing(session.user.id); }, [sharers, viewing, session.user.id]);
+  const other = sharers.find(s => s.id === viewing) ?? null;
+
+  useEffect(() => { track('screen_viewed', {tab}); }, [tab]);
   const choose = (v: string) => { setTab(v as TabKey); localStorageSet('tab', v); };
+
+  const switcher = sharers.length > 0 && (tab === 'today' || tab === 'insights') && (
+    <VStack gap={1}>
+      <SegmentedControl label="Whose day" value={viewing} size="sm" layout="fill"
+        onChange={v => { setViewing(v); track('family_view_switched', {tab}); }}>
+        <SegmentedControlItem value={session.user.id} label="Me" />
+        {sharers.map(s => <SegmentedControlItem key={s.id} value={s.id} label={s.name} />)}
+      </SegmentedControl>
+      {other && (
+        <Text size="sm" color="secondary">
+          {other.name} shares {[other.glucose && 'glucose', other.meals && 'meals', other.activity && 'activity'].filter(Boolean).join(', ') || 'nothing right now'}. Read only.
+        </Text>
+      )}
+    </VStack>
+  );
 
   return (
     <AppShell mobileNav={false}>
@@ -61,10 +98,13 @@ export function Shell({session}: {session: Session}) {
         header={<LayoutHeader padding={3} hasDivider><Brand /></LayoutHeader>}
         content={
           <LayoutContent padding={4}>
-            {tab === 'today' && <Today name={name || 'there'} uid={session.user.id} refreshKey={refreshKey} />}
+            {switcher}
+            {tab === 'today' && (other
+              ? <Today key={other.id} name={other.name} uid={other.id} viewingOther refreshKey={refreshKey} />
+              : <Today name={name || 'there'} uid={session.user.id} refreshKey={refreshKey} />)}
             {tab === 'log' && <Log uid={session.user.id} onSaved={bump} />}
-            {tab === 'coach' && <Placeholder title="Coach" description="Ask about your meals and glucose. Arrives in phase 5." />}
-            {tab === 'insights' && <Insights uid={session.user.id} refreshKey={refreshKey} />}
+            {tab === 'coach' && <Coach uid={session.user.id} />}
+            {tab === 'insights' && <Insights key={viewing} uid={viewing} viewingOther={!!other} name={other?.name} refreshKey={refreshKey} />}
             {tab === 'me' && <Me session={session} onProfileChange={loadName} onDataChange={bump} />}
           </LayoutContent>
         }

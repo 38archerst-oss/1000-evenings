@@ -12,10 +12,11 @@ import {supabase} from '../lib/supabase';
 import {build, loadInsights, type Insights as Data, type MealInsight, type Period} from '../lib/insightsData';
 import {oneSource} from '../lib/glucoseMetrics';
 import {PREVIEW, sampleWeeks} from '../lib/previewData';
+import {track} from '../lib/analytics';
 
 type Report = {week_start: string; summary: string; focus: string | null; created_at: string};
 
-export function Insights({uid, refreshKey = 0}: {uid: string; refreshKey?: number}) {
+export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid: string; refreshKey?: number; viewingOther?: boolean; name?: string}) {
   const [data, setData] = useState<Data | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +26,7 @@ export function Insights({uid, refreshKey = 0}: {uid: string; refreshKey?: numbe
   const load = useCallback(async () => {
     setError(null);
     try {
-      if (PREVIEW) {
+      if (PREVIEW && !viewingOther) {
         const s = sampleWeeks();
         setData(build(oneSource(s.readings), s.meals, s.workouts, s.activity));
         setReport({week_start: '', created_at: new Date().toISOString(), focus: 'Try a 15-minute walk after two dinners this week, and see whether those evenings rise less.',
@@ -34,13 +35,13 @@ export function Insights({uid, refreshKey = 0}: {uid: string; refreshKey?: numbe
       }
       const [d, {data: r}] = await Promise.all([
         loadInsights(uid),
-        supabase.from('weekly_reports').select('week_start, summary, focus, created_at').eq('user_id', uid).order('week_start', {ascending: false}).limit(1).maybeSingle(),
+        viewingOther ? Promise.resolve({data: null}) : supabase.from('weekly_reports').select('week_start, summary, focus, created_at').eq('user_id', uid).order('week_start', {ascending: false}).limit(1).maybeSingle(),
       ]);
       setData(d); setReport(r as Report | null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [uid]);
+  }, [uid, viewingOther]);
   useEffect(() => { load(); }, [load, refreshKey]);
 
   if (error) return <VStack gap={4}><Heading level={1}>Insights</Heading><Text color="secondary">Insights could not load: {error}</Text></VStack>;
@@ -52,9 +53,9 @@ export function Insights({uid, refreshKey = 0}: {uid: string; refreshKey?: numbe
 
   return (
     <VStack gap={6}>
-      <Heading level={1}>Insights</Heading>
+      <Heading level={1}>{viewingOther ? `${name}'s insights` : 'Insights'}</Heading>
 
-      {report && (
+      {report && !viewingOther && (
         <Card>
           <VStack gap={2}>
             <Heading level={2}>Your week</Heading>
@@ -80,7 +81,7 @@ export function Insights({uid, refreshKey = 0}: {uid: string; refreshKey?: numbe
           <>
             <List edge="outset">
               {meals.map(m => (
-                <ListItem key={m.id} isSelected={m.id === selected} onClick={() => setSelected(m.id === selected ? null : m.id)}
+                <ListItem key={m.id} isSelected={m.id === selected} onClick={() => { if (m.id !== selected) track('insights_meal_opened'); setSelected(m.id === selected ? null : m.id); }}
                   label={mealTitle(m)} description={mealLine(m)}
                   endContent={<Text hasTabularNumbers>{m.response && !m.overlapped ? `+${m.response.rise.toFixed(1)}` : '–'}</Text>} />
               ))}

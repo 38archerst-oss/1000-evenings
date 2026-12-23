@@ -1,0 +1,74 @@
+// "This week in numbers" for one person, worked out from the database. Used by the weekly report and the coach,
+// so both describe the same numbers. Every number comes from here, never from the model.
+import type {SupabaseClient} from 'npm:@supabase/supabase-js@2.121.0';
+import {exerciseResponse, mealResponse, oneSource, overlaps, rankFoods, summarise, type Reading} from './glucose_metrics.ts';
+
+const DAY = 864e5;
+export const TZ = 'Australia/Sydney';
+
+export const sydneyDay = (t: number) => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(t);
+const sydneyLabel = (iso: string) => new Intl.DateTimeFormat('en-AU', {timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit'}).format(Date.parse(iso));
+
+async function readings(db: SupabaseClient, uid: string, from: number): Promise<Reading[]> {
+  const out: Reading[] = [];
+  for (let page = 0; page < 20; page++) {
+    const {data, error} = await db.from('glucose_readings').select('measured_at, mmol, source').eq('user_id', uid)
+      .gte('measured_at', new Date(from).toISOString()).order('measured_at').range(page * 1000, page * 1000 + 999);
+    if (error) throw error;
+    out.push(...((data as Reading[]) ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+/** Everything the report says, as numbers. Also stored with the report. */
+export async function weekNumbers(db: SupabaseClient, uid: string, end: number) {
+  const start = end - 7 * DAY, prevStart = end - 14 * DAY;
+  const series = oneSource(await readings(db, uid, prevStart));
+  const [{data: meals}, {data: workouts}, {data: activity}] = await Promise.all([
+    db.from('meals').select('id, eaten_at, meal_type, items, carbs_g').eq('user_id', uid).gte('eaten_at', new Date(prevStart).toISOString()).order('eaten_at'),
+    db.from('workouts').select('start_at, end_at, workout_type').eq('user_id', uid).gte('start_at', new Date(prevStart).toISOString()),
+    db.from('activity_daily').select('day, source, steps, sleep_minutes').eq('user_id', uid).gte('day', sydneyDay(prevStart)),
+  ]);
+  const thisWeek = series.filter(p => p.t >= start && p.t < end), lastWeek = series.filter(p => p.t >= prevStart && p.t < start);
+  const ms = ((meals ?? []) as {id: string; eaten_at: string; meal_type: string | null; items: {name: string}[]; carbs_g: number | null}[])
+    .filter(m => Date.parse(m.eaten_at) >= start && Date.parse(m.eaten_at) < end)
+    .map(m => {
+      const t = Date.parse(m.eaten_at);
+      return {...m, response: mealResponse(series, t), overlapped: overlaps(m.eaten_at, meals ?? []),
+        walkedAfter: (workouts ?? []).some(w => { const s = Date.parse(w.start_at); return s >= t && s - t <= 3600e3; })};
+    });
+  const clean = ms.filter(m => m.response && !m.overlapped);
+  const byRise = [...clean].sort((a, b) => b.response!.rise - a.response!.rise);
+  const describe = (m: typeof clean[number]) => ({when: sydneyLabel(m.eaten_at), meal: m.meal_type, foods: (m.items ?? []).map(i => i.name),
+    carbs_g: m.carbs_g, rise_mmol: m.response!.rise, minutes_to_peak: m.response!.minutesToPeak, walked_after: m.walkedAfter});
+  const med = (xs: number[]) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), k = s.length >> 1; return Math.round((s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2) * 10) / 10; };
+  const acts = (activity ?? []) as {day: string; source: string; steps: number | null; sleep_minutes: number | null}[];
+  const perDay = (lo: number, hi: number, k: 'steps' | 'sleep_minutes') => {
+    const days = new Map<string, number>();
+    for (const a of acts) if (a.day >= sydneyDay(lo) && a.day < sydneyDay(hi) && a[k] != null && (a.source === 'health_connect' || !days.has(a.day))) days.set(a.day, a[k]!);
+    const v = [...days.values()].filter(x => x > 0);
+    return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+  };
+  const ws = ((workouts ?? []) as {start_at: string; end_at: string; workout_type: string}[]).filter(w => Date.parse(w.start_at) >= start && Date.parse(w.start_at) < end);
+  return {
+    week: {from: sydneyDay(start), to: sydneyDay(end - 1)},
+    glucose_this_week: summarise(thisWeek), glucose_last_week: summarise(lastWeek),
+    lowest_reading: thisWeek.length ? Math.min(...thisWeek.map(p => p.mmol)) : null,
+    highest_reading: thisWeek.length ? Math.max(...thisWeek.map(p => p.mmol)) : null,
+    meals_logged: ms.length, meals_with_full_glucose: clean.length,
+    biggest_rises: byRise.slice(0, 3).map(describe), smallest_rises: byRise.slice(-2).reverse().map(describe),
+    foods_ranked: rankFoods(clean as never, 2).slice(0, 6).map(f => ({food: f.name, meals: f.meals, median_rise_mmol: f.medianRise})),
+    median_rise_with_walk_after: med(clean.filter(m => m.walkedAfter).map(m => m.response!.rise)),
+    median_rise_without_walk: med(clean.filter(m => !m.walkedAfter).map(m => m.response!.rise)),
+    workouts: ws.map(w => ({when: sydneyLabel(w.start_at), type: w.workout_type,
+      minutes: Math.round((Date.parse(w.end_at) - Date.parse(w.start_at)) / 60e3),
+      glucose_change_mmol: exerciseResponse(series, Date.parse(w.start_at), Date.parse(w.end_at))?.change ?? null})),
+    steps_a_day: perDay(start, end, 'steps'), steps_a_day_last_week: perDay(prevStart, start, 'steps'),
+    sleep_minutes_a_night: perDay(start, end, 'sleep_minutes'),
+    recent_meals: [...ms].reverse().slice(0, 12).map(m => ({when: sydneyLabel(m.eaten_at), meal: m.meal_type, foods: (m.items ?? []).map(i => i.name),
+      carbs_g: m.carbs_g, rise_mmol: m.response && !m.overlapped ? m.response.rise : null,
+      note: !m.response ? 'not enough glucose data' : m.overlapped ? 'another meal within 2 h' : undefined, walked_after: m.walkedAfter})),
+  };
+}
+

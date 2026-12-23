@@ -17,6 +17,9 @@ List the applied migrations with the Supabase MCP `list_migrations` tool (projec
 5. `weekly_reports` + `weekly_report_schedule` (24 Dec 2026): the reports table, `weekly_report` as an AI call kind, and the
    Sunday 08:00 UTC job (7 pm Sydney in summer). Copy in `migrations/20261224020000_weekly_reports.sql`.
 
+6. `coach_messages` (24 Dec 2026): the coach conversation, and `coach` as an AI call kind. Copy in
+   `migrations/20261224030000_coach_messages.sql`.
+
 ## Edge functions (deployed 24 Dec 2026)
 
 - `analyse-meal`: estimates a meal from one or two photos in the caller's own `meal-photos` folder, using Claude Sonnet 5.5
@@ -27,6 +30,9 @@ List the applied migrations with the Supabase MCP `list_migrations` tool (projec
   `app/src/lib/glucoseMetrics.ts` made by `tools/sync_shared.mjs`; `npm run test:metrics` in `app/` fails if it drifts), then asks
   Claude Sonnet 5.5 (low effort) for a short summary and one idea, under the coach's safety lines. The numbers are stored with
   the words. Scheduled path uses the Vault secret; a signed-in person can ask for their own, at most 3 a day.
+- `coach`: answers a person's question from their own week (`_shared/week_numbers.ts`, shared with the weekly report) and the
+  CGM facts in `_shared/coach_knowledge.ts` (a copy of `tools/cgm/coach_knowledge.md` made by `tools/sync_shared.mjs`), inside the
+  coach's safety lines. Claude Haiku 5.5 at low effort; at most 40 messages a day; the last 20 messages are sent as history.
 - `dexcom-auth`, `dexcom-sync`: below.
 
 
