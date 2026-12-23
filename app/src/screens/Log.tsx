@@ -13,9 +13,10 @@ import {DateTimeInput, type ISODateTimeString} from '@astryxdesign/core/DateTime
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {Thumbnail} from '@astryxdesign/core/Thumbnail';
 import {List, ListItem} from '@astryxdesign/core/List';
+import {MeterLog} from '../components/MeterLog';
 import {supabase} from '../lib/supabase';
 import {capturePhoto, uploadPhoto, type Photo} from '../lib/photos';
-import {analyseMeal, guessMealType, saveFingerPrick, saveMeal, scaleTotals, type EditItem, type Estimate, type MealType} from '../lib/meals';
+import {analyseMeal, guessMealType, saveMeal, scaleTotals, type EditItem, type Estimate, type MealType} from '../lib/meals';
 import {track} from '../lib/analytics';
 
 type Note = {status: 'error' | 'success' | 'info' | 'warning'; text: string};
@@ -39,8 +40,6 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
   const [carbsTouched, setCarbsTouched] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<Note | null>(null);
-  const [mmol, setMmol] = useState<number | null>(null);
-  const [prickAt, setPrickAt] = useState(() => toLocalInput(new Date()));
   const [today, setToday] = useState<SavedMeal[]>([]);
 
   const loadToday = useCallback(async () => {
@@ -102,13 +101,6 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
     return {status: 'success', text: 'Meal saved. It shows on your glucose curve on Today.'};
   });
 
-  const savePrick = () => run('prick', async () => {
-    if (mmol == null || mmol <= 0 || mmol >= 40) return {status: 'error', text: 'Enter the reading in mmol/L, for example 6.4.'};
-    await saveFingerPrick(uid, mmol, fromLocalInput(prickAt));
-    track('fingerprick_saved');
-    setMmol(null); setPrickAt(toLocalInput(new Date())); onSaved?.();
-    return {status: 'success', text: `Saved ${mmol.toFixed(1)} mmol/L.`};
-  });
 
   const reviewing = estimate !== null || items.length > 0;
   const ref = estimate?.estimate.reference;
@@ -186,12 +178,7 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
 
       <Divider />
 
-      <VStack gap={3}>
-        <Heading level={2}>Finger-prick reading</Heading>
-        <NumberInput label="Reading" value={mmol} onChange={setMmol} min={1} max={33} step={0.1} units="mmol/L" />
-        <DateTimeInput label="Taken at" value={prickAt} onChange={v => v && setPrickAt(v)} />
-        <HStack><Button label="Save reading" isLoading={busy === 'prick'} clickAction={savePrick} /></HStack>
-      </VStack>
+      <MeterLog uid={uid} onSaved={onSaved} />
 
       {today.length > 0 && (
         <>

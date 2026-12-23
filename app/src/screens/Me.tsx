@@ -11,6 +11,7 @@ import {Divider} from '@astryxdesign/core/Divider';
 import type {Session} from '@supabase/supabase-js';
 import {supabase} from '../lib/supabase';
 import {Connections} from '../components/Connections';
+import {deleteMyAccount, exportMyData} from '../lib/myData';
 import {track} from '../lib/analytics';
 
 type Link = {
@@ -26,6 +27,9 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
   const [people, setPeople] = useState<Record<string, string>>({});
   const [code, setCode] = useState('');
   const [note, setNote] = useState<{status: 'error' | 'success'; text: string} | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [confirmText, setConfirmText] = useState('');
+  const [showDelete, setShowDelete] = useState(false);
 
   const load = useCallback(async () => {
     const [{data: me}, {data: ls}] = await Promise.all([
@@ -120,6 +124,36 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
             placeholder="8 letters and numbers" onEnter={accept} />
           <HStack><Button label="Accept code" isDisabled={code.trim().length < 8} clickAction={accept} /></HStack>
         </VStack>
+      </VStack>
+
+      <Divider />
+
+      <VStack gap={3}>
+        <Heading level={2}>Your data</Heading>
+        <Text color="secondary">Everything the app keeps about you is stored in Sydney, Australia. You can take a copy or delete it at any time.</Text>
+        <HStack><Button label="Send me my data" isLoading={busy === 'export'} clickAction={async () => {
+          setBusy('export'); setNote(null);
+          try {
+            const r = await exportMyData();
+            setNote({status: 'success', text: `Your data is ready: ${r.readings.toLocaleString('en-AU')} glucose readings and links to ${r.photos} photos (the links work for 7 days).`});
+          } catch (e) { setNote({status: 'error', text: e instanceof Error ? e.message : String(e)}); }
+          setBusy(null);
+        }} /></HStack>
+        {!showDelete ? (
+          <HStack><Button variant="ghost" label="Delete my account and data" clickAction={() => setShowDelete(true)} /></HStack>
+        ) : (
+          <VStack gap={2}>
+            <Text>This permanently deletes your account, every reading, meal, photo, report and coach message, and your family links. It can't be undone. Take a copy first if you want one.</Text>
+            <TextInput label="Type DELETE to confirm" value={confirmText} onChange={setConfirmText} autoCapitalize="characters" />
+            <HStack gap={2}>
+              <Button variant="destructive" label="Delete everything" isDisabled={confirmText.trim() !== 'DELETE'} isLoading={busy === 'delete'} clickAction={async () => {
+                setBusy('delete'); setNote(null);
+                try { await deleteMyAccount(); } catch (e) { setNote({status: 'error', text: e instanceof Error ? e.message : String(e)}); setBusy(null); }
+              }} />
+              <Button variant="ghost" label="Cancel" clickAction={() => { setShowDelete(false); setConfirmText(''); }} />
+            </HStack>
+          </VStack>
+        )}
       </VStack>
 
       <Divider />

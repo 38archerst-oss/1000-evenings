@@ -63,9 +63,3 @@ export async function saveMeal(m: SaveMeal) {
   if (error) throw new Error(`The meal could not be saved: ${error.message}`);
 }
 
-export async function saveFingerPrick(uid: string, mmol: number, at: Date) {
-  const {error} = await supabase.from('glucose_readings').upsert({
-    user_id: uid, measured_at: at.toISOString(), mmol: Math.round(mmol * 10) / 10, source: 'fingerprick', is_delayed: false,
-  }, {onConflict: 'user_id,source,measured_at'});
-  if (error) throw new Error(`The reading could not be saved: ${error.message}`);
-}

@@ -20,6 +20,9 @@ List the applied migrations with the Supabase MCP `list_migrations` tool (projec
 6. `coach_messages` (24 Dec 2026): the coach conversation, and `coach` as an AI call kind. Copy in
    `migrations/20261224030000_coach_messages.sql`.
 
+7. `meter_readings` (24 Dec 2026): full finger-prick meter readings, meter averages, the private `meter-photos` bucket, each
+   person's preferred unit, and `read_meter` as an AI call kind. Copy in `migrations/20261224040000_meter_readings.sql`.
+
 ## Edge functions (deployed 24 Dec 2026)
 
 - `analyse-meal`: estimates a meal from one or two photos in the caller's own `meal-photos` folder, using Claude Sonnet 5.5
@@ -33,6 +36,10 @@ List the applied migrations with the Supabase MCP `list_migrations` tool (projec
 - `coach`: answers a person's question from their own week (`_shared/week_numbers.ts`, shared with the weekly report) and the
   CGM facts in `_shared/coach_knowledge.ts` (a copy of `tools/cgm/coach_knowledge.md` made by `tools/sync_shared.mjs`), inside the
   coach's safety lines. Claude Haiku 5.5 at low effort; at most 40 messages a day; the last 20 messages are sent as history.
+- `read-meter`: reads up to 6 photos of a meter screen (every reading, ketones, meal markers, averages, warnings; never insulin
+  doses), with Claude Haiku 5.5 at low effort; 60 a day. Fields from `tools/meters/meters.md`.
+- `export-data`: everything stored about the caller as one JSON document, with 7-day photo links. `delete-account`: removes the
+  caller's photos, then the account (every table cascades). Shared file listing in `_shared/user_files.ts`.
 - `dexcom-auth`, `dexcom-sync`: below.
 
 
