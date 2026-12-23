@@ -5,13 +5,14 @@ import {Text} from '@astryxdesign/core/Text';
 import {Card} from '@astryxdesign/core/Card';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {useTheme} from '@astryxdesign/core/theme';
-import {ComposedChart, Line, ReferenceArea, ResponsiveContainer, XAxis, YAxis} from 'recharts';
+import {ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, XAxis, YAxis} from 'recharts';
 import {supabase} from '../lib/supabase';
 import {localDay} from '../lib/healthSync';
-import {PREVIEW, sampleDay, sampleReadings, sampleWorkouts} from '../lib/previewData';
+import {PREVIEW, sampleDay, sampleMeals, sampleReadings, sampleWorkouts} from '../lib/previewData';
 
 type Reading = {measured_at: string; mmol: number; source: string};
 type Day = {day: string; steps: number | null; active_kcal: number | null; resting_hr: number | null; sleep_minutes: number | null};
+type Meal = {id: string; eaten_at: string; meal_type: string | null; items: {name: string}[]; carbs_g: number | null};
 type Workout = {start_at: string; end_at: string; workout_type: string; avg_hr: number | null; active_kcal: number | null};
 
 // The range Dexcom shows by default. Shown as a calm band, never as a judgement.
@@ -22,9 +23,10 @@ export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; r
   const [readings, setReadings] = useState<Reading[] | null>(null);
   const [today, setToday] = useState<Day | null>(null);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const [meals, setMeals] = useState<Meal[]>([]);
 
   const load = useCallback(async () => {
-    if (PREVIEW) { setReadings(sampleReadings()); setToday(sampleDay); setWorkouts(sampleWorkouts); return; }
+    if (PREVIEW) { const r = sampleReadings(); setReadings(r); setToday(sampleDay); setWorkouts(sampleWorkouts); setMeals(sampleMeals(r)); return; }
     // Dexcom data arrives hours late, so show the latest 24 hours that have readings.
     const {data: last} = await supabase.from('glucose_readings').select('measured_at').eq('user_id', uid)
       .order('measured_at', {ascending: false}).limit(1).maybeSingle();
@@ -35,6 +37,12 @@ export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; r
         .order('measured_at').limit(2000);
       setReadings(oneSource((data as Reading[]) ?? []));
     } else setReadings([]);
+    // Meals for the chart window (or today when there is no glucose yet).
+    const windowEnd = last ? new Date(last.measured_at) : new Date();
+    const windowStart = last ? new Date(windowEnd.getTime() - 24 * 3600e3) : (() => { const m = new Date(); m.setHours(0, 0, 0, 0); return m; })();
+    const {data: ms} = await supabase.from('meals').select('id, eaten_at, meal_type, items, carbs_g').eq('user_id', uid)
+      .gte('eaten_at', windowStart.toISOString()).lte('eaten_at', new Date(Math.max(windowEnd.getTime(), Date.now())).toISOString()).order('eaten_at');
+    setMeals((ms as Meal[]) ?? []);
     // A day can have rows from Health Connect and from a Google Fit import; Health Connect wins, imports fill gaps.
     const {data: d} = await supabase.from('activity_daily').select('day, source, steps, active_kcal, resting_hr, sleep_minutes')
       .eq('user_id', uid).eq('day', localDay(new Date()));
@@ -56,7 +64,20 @@ export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; r
         <Text color="secondary">{new Date().toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'})}</Text>
       </VStack>
 
-      <GlucoseCard readings={readings} />
+      <GlucoseCard readings={readings} meals={meals} />
+
+      {meals.length > 0 && (
+        <VStack gap={2}>
+          <Heading level={2}>Meals</Heading>
+          <List edge="outset">
+            {meals.map(m => (
+              <ListItem key={m.id} label={`${time(m.eaten_at)} ${m.meal_type ? m.meal_type.charAt(0).toUpperCase() + m.meal_type.slice(1) : 'Meal'}`}
+                description={(m.items ?? []).map(i => i.name).join(', ')}
+                endContent={<Text hasTabularNumbers>{m.carbs_g != null ? `${Math.round(m.carbs_g)} g carbs` : ''}</Text>} />
+            ))}
+          </List>
+        </VStack>
+      )}
 
       <VStack gap={2}>
         <Heading level={2}>Today's activity</Heading>
@@ -79,7 +100,7 @@ export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; r
   );
 }
 
-function GlucoseCard({readings}: {readings: Reading[] | null}) {
+function GlucoseCard({readings, meals}: {readings: Reading[] | null; meals: Meal[]}) {
   const {token} = useTheme();
   if (readings === null) return <Card><Text color="secondary">Loading glucose…</Text></Card>;
   if (!readings.length) {
@@ -112,6 +133,10 @@ function GlucoseCard({readings}: {readings: Reading[] | null}) {
         <ResponsiveContainer width="100%" height={180}>
           <ComposedChart data={data} margin={{top: 4, right: 4, bottom: 0, left: -24}}>
             <ReferenceArea y1={RANGE.low} y2={RANGE.high} fill={token('--color-accent-muted')} fillOpacity={0.6} stroke="none" ifOverflow="hidden" />
+            {meals.map(m => (
+              <ReferenceLine key={m.id} x={+new Date(m.eaten_at)} stroke={token('--color-warning')} strokeDasharray="3 3" ifOverflow="hidden"
+                label={{value: '●', position: 'top', fill: token('--color-warning'), fontSize: 10}} />
+            ))}
             <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickCount={5}
               tickFormatter={t => new Date(t).toLocaleTimeString('en-AU', {hour: 'numeric'})}
               stroke={muted} tick={{fill: muted, fontSize: 12}} tickLine={false} axisLine={false} />

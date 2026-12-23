@@ -15,3 +15,12 @@ export function sampleReadings() {
 export const sampleDay = {day: '', steps: 7421, active_kcal: 312, resting_hr: 61, sleep_minutes: 412};
 export const sampleWorkouts = [{start_at: new Date(new Date().setHours(7, 10, 0, 0)).toISOString(),
   end_at: new Date(new Date().setHours(7, 42, 0, 0)).toISOString(), workout_type: 'walking', avg_hr: 104, active_kcal: 140}];
+
+export function sampleMeals(readings: {measured_at: string}[]) {
+  const pick = (h: number) => readings.find(r => new Date(r.measured_at).getHours() === h)?.measured_at ?? new Date().toISOString();
+  return [
+    {id: 'b', eaten_at: pick(8), meal_type: 'breakfast', items: [{name: 'Idli'}, {name: 'Sambar'}, {name: 'Coconut chutney'}], carbs_g: 58},
+    {id: 'l', eaten_at: pick(13), meal_type: 'lunch', items: [{name: 'Rice'}, {name: 'Dhal'}, {name: 'Beans curry'}], carbs_g: 82},
+    {id: 'd', eaten_at: pick(19), meal_type: 'dinner', items: [{name: 'String hoppers'}, {name: 'Chicken curry'}], carbs_g: 95},
+  ];
+}
