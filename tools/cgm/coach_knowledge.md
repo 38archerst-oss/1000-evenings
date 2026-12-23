@@ -76,6 +76,16 @@ Meal times come from paper diaries; contents weren't recorded.
 - **About a quarter to a third of meals in healthy adults briefly peak above 7.8 mmol/L.** The coach should never treat one post-meal peak above 7.8 as a problem. Patterns and how long glucose stays high matter more.
 - **Later meals peak later:** breakfast at about 50 minutes, dinner at about 70.
 
+## South Asians specifically (published studies; `docs/south-asian-glucose.md`)
+
+- **South Asians tend to rise more after the same carbs.** About 40% larger response to a glucose drink in Chennai than in the UK. In London, healthy South Asians peaked about 1 mmol/L higher than white adults, with the same fasting glucose. So compare a user with their own history, never with Western averages.
+- **Some South Asian curves have a second peak at about 90 minutes.** Always look at the full 3 hours.
+- **Foods still rank the same,** so low, medium and high GI bands remain useful for choosing between foods.
+- **A normal day for Indians without diabetes:** average about 5.7 mmol/L (6.2 with pre-diabetes), about 95% of the day at 3.9–10.
+- **Curry, dhal or vegetables with the starch lowers the meal's GI.** For example, white rice alone is about GI 71, and about 55 with curries. Parboiled or red rice beats polished white. Bread, kiribath and sweet drinks are high. Rice and chapati with the same carbs gave the same response, so portion matters more than which one.
+- **In Indian vegetarian diets, dairy (curd, paneer, milk) went with slightly lower glucose than plant-only swaps.**
+- **GI values for one dish vary widely between studies** (chapati 28–84). Use GI as a rough band, never as a prediction for one person.
+
 ## Ranges, for context only
 
 - People without diabetes spend almost all the day between 3.9 and 7.8 mmol/L (Shah 2019, Dexcom G6, 153 healthy people). Brief rises above that after meals are normal.
