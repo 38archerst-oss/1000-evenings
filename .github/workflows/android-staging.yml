@@ -25,6 +25,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            app/android/**/*.gradle*
+            app/android/**/gradle-wrapper.properties
       # Newer SDK command-line tools (the runner's preinstalled ones are too old to list recent platforms).
       # `packages` replaces the action's default, which still asks for the removed `tools` package.
       - uses: android-actions/setup-android@v3
@@ -49,9 +53,30 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
+      # Maven Central rate-limits GitHub's shared runners (HTTP 429). Fetch its libraries from Google's
+      # official Maven Central mirror instead (CI only), then build, retrying once if a download still fails.
+      - name: Use Google's Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/central-mirror.gradle <<'GRADLE'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def swap = { repo ->
+            if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith('https://repo.maven.apache.org')) {
+              repo.url = mirror
+            }
+          }
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories.configureEach(swap)
+            settings.dependencyResolutionManagement.repositories.configureEach(swap)
+          }
+          allprojects {
+            buildscript.repositories.configureEach(swap)
+            repositories.configureEach(swap)
+          }
+          GRADLE
       - name: Build debug APK
         working-directory: app/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon || (sleep 60 && ./gradlew assembleDebug --no-daemon)
       - uses: actions/upload-artifact@v4
         with:
           name: 1000-evenings-staging-apk
