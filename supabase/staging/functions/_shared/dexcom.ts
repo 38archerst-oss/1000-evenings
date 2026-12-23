@@ -10,7 +10,7 @@ import {createClient, type SupabaseClient} from 'npm:@supabase/supabase-js@2.121
 
 export const MGDL_PER_MMOL = 18.016;
 const MAX_WINDOW_DAYS = 30; // Dexcom allows at most 30 days per EGV request.
-const FIRST_SYNC_DAYS = 30;
+const FIRST_SYNC_DAYS = 90; // How far back the first connection looks (fetched 30 days at a time).
 
 export function env(name: string): string {
   const v = Deno.env.get(name);
@@ -71,6 +71,27 @@ async function validAccessToken(db: SupabaseClient, uid: string): Promise<string
 // ---- Readings ----
 type Egv = {systemTime: string; value: number | null; unit?: string; trend?: string | null; status?: string | null};
 const dexTime = (d: Date) => d.toISOString().slice(0, 19); // Dexcom wants YYYY-MM-DDThh:mm:ss in UTC
+const fromDexTime = (t: string) => new Date(t.endsWith('Z') ? t : t + 'Z');
+
+/**
+ * Where the first sync starts: 90 days back, or the account's first sensor reading if that is later,
+ * so a new sensor wearer doesn't trigger months of empty requests. Dexcom's dataRange call says
+ * when the account's readings begin; if it fails, the full 90 days are fetched instead.
+ */
+async function firstSyncStart(token: string, end: Date): Promise<Date> {
+  const earliest = new Date(end.getTime() - FIRST_SYNC_DAYS * 864e5);
+  try {
+    const res = await fetch(`${apiBase()}/v3/users/self/dataRange`, {headers: {Authorization: `Bearer ${token}`}});
+    if (!res.ok) return earliest;
+    const body = await res.json() as {egvs?: {start?: {systemTime?: string}}};
+    const first = body.egvs?.start?.systemTime;
+    if (!first) return earliest;
+    const t = fromDexTime(first);
+    return Number.isNaN(t.getTime()) || t < earliest ? earliest : t;
+  } catch {
+    return earliest;
+  }
+}
 
 export async function syncUser(db: SupabaseClient, uid: string): Promise<{saved: number; from: string}> {
   try {
@@ -78,7 +99,7 @@ export async function syncUser(db: SupabaseClient, uid: string): Promise<{saved:
     const {data: last} = await db.from('glucose_readings').select('measured_at').eq('user_id', uid).eq('source', 'dexcom_api')
       .order('measured_at', {ascending: false}).limit(1).maybeSingle();
     const end = new Date();
-    let start = last ? new Date(new Date(last.measured_at).getTime() - 3600_000) : new Date(end.getTime() - FIRST_SYNC_DAYS * 864e5);
+    let start = last ? new Date(new Date(last.measured_at).getTime() - 3600_000) : await firstSyncStart(token, end);
     const from = start.toISOString();
     let saved = 0;
     while (start < end) {
@@ -91,7 +112,7 @@ export async function syncUser(db: SupabaseClient, uid: string): Promise<{saved:
         .filter(r => typeof r.value === 'number' && r.value > 0)
         .map(r => ({
           user_id: uid, source: 'dexcom_api', is_delayed: true, trend: r.trend ?? null,
-          measured_at: new Date(r.systemTime.endsWith('Z') ? r.systemTime : r.systemTime + 'Z').toISOString(),
+          measured_at: fromDexTime(r.systemTime).toISOString(),
           mmol: Math.round(((r.unit === 'mmol/L' ? r.value! : r.value! / MGDL_PER_MMOL)) * 10) / 10,
         }))
         .filter(r => r.mmol > 0 && r.mmol < 40);

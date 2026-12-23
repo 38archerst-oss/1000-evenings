@@ -1,0 +1,34 @@
+diff --git a/landing/index.html b/landing/index.html
+index 72aa166..982d782 100644
+--- a/landing/index.html
++++ b/landing/index.html
+@@ -148,6 +148,7 @@
+       <div class="row"><h3>A finger-prick meter</h3><p>Type the number in or take a photo of the meter screen.</p></div>
+       <div class="row"><h3>A CGM, if you use one</h3><p>Dexcom, Libre and others, through Apple Health or Health Connect, or by uploading your export.</p></div>
+     </div>
++    <p class="small"><a href="connect.html">How connecting your data works</a>, and how much past data each source can share.</p>
+   </section>
+ 
+   <section class="join" id="join" aria-labelledby="join-title">
+@@ -190,6 +191,8 @@
+       <details><summary>Do I need a CGM?</summary><p>No. A finger-prick meter works well: the app reminds you to check two hours after a meal. If you already wear a CGM, it can use those readings too.</p></details>
+       <details><summary>When does it launch?</summary><p>We’re testing with a small group in early 2027 and plan to open in Australia later in 2027, on iPhone and Android. Waitlist members hear first.</p></details>
+       <details><summary>What will it cost?</summary><p>There will be a free version. Plus, with unlimited meal photos and the coach, is planned at A$12.99 a month or A$99 a year.</p></details>
++      <details><summary>Can it use my past Google Fit or Samsung Health data?</summary><p>Partly, today. On Android the app reads Health Connect, which only holds data from the day Google Fit or Samsung Health started sharing with it. Older history stays in your Google or Samsung account, and we’re planning imports for the files those apps let you download. <a href="connect.html">How connecting your data works</a>.</p></details>
++      <details><summary>Will it bring in my past Dexcom readings?</summary><p>Yes. Dexcom keeps your readings online, so connecting your Dexcom account brings in up to the last 90 days, and a Clarity export can cover any dates you choose. New readings arrive a few hours late, and your Dexcom app stays in charge of alarms.</p></details>
+       <details><summary>What happens to my data?</summary><p>Your waitlist details are stored in Australia and used only to tell you about early access. We never sell them. Ask us to delete them any time at <a href="mailto:info@1000evenings.com">info@1000evenings.com</a>.</p></details>
+     </div>
+   </section>
+diff --git a/landing/sitemap.xml b/landing/sitemap.xml
+index 15d1cf2..cb530aa 100644
+--- a/landing/sitemap.xml
++++ b/landing/sitemap.xml
+@@ -4,4 +4,8 @@
+     <loc>https://1000evenings.com/</loc>
+     <lastmod>2026-12-21</lastmod>
+   </url>
++  <url>
++    <loc>https://1000evenings.com/connect.html</loc>
++    <lastmod>2026-12-24</lastmod>
++  </url>
+ </urlset>

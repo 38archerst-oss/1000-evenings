@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connecting your health data: 1000 Evenings</title>
+<meta name="description" content="How 1000 Evenings brings in steps, sleep, workouts and glucose from your phone, watch and CGM, and how much past data each one can share.">
+<meta name="theme-color" content="#FAF6F0">
+<link rel="canonical" href="https://1000evenings.com/connect.html">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="assets/symbol.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700&family=Outfit:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="container">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="/" translate="no"><img src="assets/symbol.svg" alt="" width="32" height="32"> 1000 evenings</a>
+    <a class="btn btn--clear btn--small" href="/#join">Join the waitlist</a>
+  </nav>
+  <main class="doc" id="main">
+    <h1>Connecting your health data</h1>
+    <p>1000 Evenings works best when it can see your meals, your movement and your sugar side by side. Here’s where each kind of data comes from, and how far back it can go. The app is in testing now, so some of this is still being built. Those parts are marked as planned.</p>
+
+    <h2>Where the data comes from</h2>
+    <ul>
+      <li><strong>Your phone’s health store.</strong> On Android that’s Health Connect, and on iPhone it’s Apple Health. Google Fit, Samsung Health, your watch and many CGM apps already save to it. 1000 Evenings reads from it, and never writes to it or changes anything there.</li>
+      <li><strong>Your CGM account.</strong> If you wear a Dexcom, you can sign in to your Dexcom account once in the app.</li>
+      <li><strong>Files you export.</strong> A Dexcom Clarity export, for example, can be added on the Me tab.</li>
+      <li><strong>You.</strong> Finger-prick readings can be typed in, and meals are logged with a photo.</li>
+    </ul>
+
+    <h2>How far back can the app see?</h2>
+    <p>It depends on the source. Turning on sharing early gives the app the longest history.</p>
+
+    <h2>Google Fit and Samsung Health on Android</h2>
+    <ul>
+      <li>The app reads them through Health Connect. Health Connect only holds data from the day each app started sharing with it, so if you switched sharing on last week, you’ll see about a week.</li>
+      <li>Android lets an app read up to 30 days before you first gave it permission. <em>Planned:</em> the app will also ask for Health Connect’s “past data” permission, so it can read everything Health Connect holds.</li>
+      <li>Older Google Fit history stays in your Google account. Google no longer lets new apps read it directly, but you can download it from Google Takeout (choose Fit). <em>Planned:</em> an import for that download, so years of steps and activity come in at once.</li>
+      <li>Samsung Health can also download your history (Settings, then Download personal data). <em>Planned:</em> an import for that file too.</li>
+    </ul>
+    <p class="small">Tip: in Google Fit or Samsung Health, turn on Health Connect sharing as soon as you can, even before you install 1000 Evenings. From then on, your history builds up.</p>
+
+    <h2>Apple Health on iPhone</h2>
+    <p>Apple Health keeps your history on your phone. Once you allow it, the app can read past days as well as new ones, for the types of data you choose.</p>
+
+    <h2>Dexcom</h2>
+    <ul>
+      <li><strong>Signing in to your Dexcom account</strong> is the main route. Dexcom keeps your readings online, so the first time you connect, the app brings in up to the last 90 days as well as new readings.</li>
+      <li><strong>Readings arrive a few hours late.</strong> Dexcom holds data back before sharing it with other apps, which is fine for looking back at meals. Your Dexcom app stays in charge of alarms.</li>
+      <li><strong>A Clarity export</strong> works for any dates you choose. In Dexcom Clarity, choose Export and download the CSV, then add it in the app.</li>
+      <li><strong>Through Health Connect or Apple Health:</strong> if your Dexcom app shares glucose there, the app can read it too. This only covers readings from the day sharing was turned on.</li>
+    </ul>
+    <p>History only exists from when you first wore a sensor. If you’ve used a Dexcom before, those older readings can come in too.</p>
+
+    <h2>Other CGMs, like FreeStyle Libre</h2>
+    <p>If your CGM’s app shares glucose with Apple Health or Health Connect, 1000 Evenings reads it from there. How far back that goes depends on when the CGM app started sharing.</p>
+
+    <h2>If you get the same reading twice</h2>
+    <p>If your glucose arrives by more than one route, for example from both your Dexcom account and Health Connect, the app shows a single curve, so nothing is counted twice.</p>
+
+    <h2>Your data</h2>
+    <ul>
+      <li>It’s stored in Sydney, Australia, and only you can see it unless you choose to share with a family member.</li>
+      <li>You can disconnect any source at any time, and ask for everything to be deleted.</li>
+      <li>It’s never sold or used for advertising.</li>
+    </ul>
+
+    <p class="small">1000 Evenings is a wellness app. It doesn’t diagnose anything, give medication advice or replace your CGM’s alarms. Questions: <a href="mailto:info@1000evenings.com">info@1000evenings.com</a>. Last updated 24 December 2026.</p>
+  </main>
+</div>
+<footer class="container foot">
+  <span class="wordmark" translate="no"><img src="assets/symbol.svg" alt="" width="32" height="32" loading="lazy"> 1000 evenings</span>
+  <p>Questions: <a href="mailto:info@1000evenings.com">info@1000evenings.com</a>. <a href="privacy.html">Privacy</a>. © 2026 1000 Autumns Pty Ltd.</p>
+</footer>
+<script src="analytics.js" defer></script>
+</body>
+</html>

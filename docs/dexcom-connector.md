@@ -15,6 +15,7 @@ When readings come from more than one route, the Today chart shows the most comp
 ## Files
 
 - `supabase/staging/functions/_shared/dexcom.ts`: sign-in link signing, token swap and refresh, fetching readings (`/v3/users/self/egvs`, at most 30 days per request), saving in mmol/L.
+- **History:** the first connection brings in the last 90 days, in three 30-day requests. It starts later if `/v3/users/self/dataRange` shows the account's first reading is more recent, so a new sensor wearer doesn't trigger empty requests. After that, each sync fetches from the last saved reading (minus an hour, in case of late arrivals).
 - `supabase/staging/functions/dexcom-auth`: start sign-in, Dexcom's redirect back, disconnect.
 - `supabase/staging/functions/dexcom-sync`: "Sync now" from the app, and the 30-minute scheduled sync.
 - `app/src/lib/dexcom.ts`: opens Dexcom's sign-in page in a Chrome tab. The tab closes itself when Dexcom sends it back to `thousandevenings://dexcom`.
