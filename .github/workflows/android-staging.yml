@@ -25,13 +25,27 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # The runner already has the Android SDK. Accept its licences and add only the platform this app compiles against
-      # (compileSdkVersion in app/android/variables.gradle); Gradle fetches matching build tools itself.
+      # Newer SDK command-line tools (the runner's preinstalled ones are too old to list recent platforms).
+      # `packages` replaces the action's default, which still asks for the removed `tools` package.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      # Add only the platform this app compiles against (compileSdkVersion in app/android/variables.gradle);
+      # Gradle fetches matching build tools itself.
       - name: Android SDK platform
         run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-37" "platform-tools" > /dev/null
+          SDKM=$(command -v sdkmanager)
+          echo "Using $SDKM"
+          (yes || true) | "$SDKM" --licenses > /dev/null 2>&1 || true
+          # Platform 37 may be published as android-37 or android-37.0 etc.; take the first stable match.
+          PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-37(\.[0-9]+)?' | grep -v -i -E 'ext|preview' | sort -u | head -1)
+          if [ -z "$PKG" ]; then
+            echo "No Android platform 37 package found. Available platforms:"
+            "$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-[0-9A-Za-z.-]+' | sort -u
+            exit 1
+          fi
+          echo "Installing $PKG"
+          "$SDKM" --install "$PKG" "platform-tools" > /dev/null
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
