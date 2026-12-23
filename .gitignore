@@ -18,4 +18,4 @@ tools/cgm/data/
 
 # Android test builds downloaded from CI
 *.apk
-*-apk.zip
+*-apk*.zip
