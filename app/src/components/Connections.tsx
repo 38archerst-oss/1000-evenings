@@ -10,6 +10,7 @@ import {supabase} from '../lib/supabase';
 import * as hc from '../lib/healthSync';
 import {disconnectDexcom, onDexcomReturn, startDexcom, syncDexcom} from '../lib/dexcom';
 import {parseClarityCsv} from '../lib/clarityCsv';
+import {readFitTakeout} from '../lib/fitTakeout';
 
 type Conn = {provider: 'health_connect' | 'dexcom'; status: string; last_sync_at: string | null; detail: Record<string, unknown>};
 type Note = {status: 'error' | 'success' | 'info'; text: string};
@@ -20,6 +21,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [fitFile, setFitFile] = useState<File | null>(null);
 
   const load = useCallback(async () => {
     const {data} = await supabase.from('connections').select('provider, status, last_sync_at, detail');
@@ -48,6 +50,33 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
     return syncNote(r);
   });
   const syncHc = () => run('hc-sync', async () => syncNote(await hc.sync(uid)));
+  // Past data: shown until the person has allowed it, unless their Health Connect is too old to offer it.
+  const hcDetail = (hcConn?.detail ?? {}) as {history?: boolean; historyAvailable?: boolean};
+  const offerHistory = hcConnected && hcDetail.history !== true && hcDetail.historyAvailable !== false;
+  const allowHistory = () => run('hc-history', async () => {
+    await hc.connect(uid);
+    const {data} = await supabase.from('connections').select('detail').eq('provider', 'health_connect').maybeSingle();
+    const d = (data?.detail ?? {}) as {history?: boolean; historyAvailable?: boolean};
+    if (d.historyAvailable === false) return {status: 'info', text: 'This phone’s Health Connect can’t share past data yet. Update Health Connect from the Play Store, then try again.'};
+    if (d.history !== true) return {status: 'info', text: 'Past data wasn’t allowed. You can allow it any time from here.'};
+    return syncNote(await hc.sync(uid), 'Past data allowed. ');
+  });
+
+  const importFit = () => run('fit', async () => {
+    if (!fitFile) return {status: 'error', text: 'Choose your Google Takeout file first.'};
+    const parsed = await readFitTakeout(fitFile);
+    if (parsed.error) return {status: 'error', text: parsed.error};
+    if (!parsed.days.length) return {status: 'error', text: 'No days with steps were found in that file.'};
+    const now = new Date().toISOString();
+    const rows = parsed.days.map(d => ({user_id: uid, day: d.day, source: 'google_fit_takeout', steps: d.steps, updated_at: now}));
+    for (let i = 0; i < rows.length; i += 500) {
+      const {error} = await supabase.from('activity_daily').upsert(rows.slice(i, i + 500), {onConflict: 'user_id,day,source'});
+      if (error) throw error;
+    }
+    setFitFile(null);
+    const first = parsed.days[0].day, last = parsed.days[parsed.days.length - 1].day;
+    return {status: 'success', text: `Imported steps for ${parsed.days.length.toLocaleString('en-AU')} days, ${longDate(first)} to ${longDate(last)}.`};
+  });
 
   const dex = conns.dexcom;
   const dexConnected = dex?.status === 'connected' || dex?.status === 'error';
@@ -90,8 +119,22 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
                 <Button variant="primary" label="Connect Health Connect" isLoading={busy === 'hc-connect'} clickAction={connectHc} />
               )}
             </HStack>
+            {offerHistory && (
+              <VStack gap={2}>
+                <Text color="secondary">Android only lets the app see 30 days before you connected. Allow past data to bring in up to a year of what Health Connect holds.</Text>
+                <HStack><Button label="Allow past data" isLoading={busy === 'hc-history'} clickAction={allowHistory} /></HStack>
+              </VStack>
+            )}
           </>
         )}
+      </VStack>
+
+      <VStack gap={2}>
+        <Text weight="semibold">Google Fit history</Text>
+        <Text color="secondary">For steps from before Health Connect. At takeout.google.com, choose only Fit and export. Then add the zip here, or just the “Daily activity metrics” file from inside it.</Text>
+        <FileInput label="Google Takeout file" isLabelHidden accept=".zip,.csv,application/zip,text/csv" value={fitFile}
+          onChange={f => setFitFile(Array.isArray(f) ? f[0] ?? null : f)} placeholder="Choose the Takeout zip" />
+        <HStack><Button label="Import steps" isDisabled={!fitFile} isLoading={busy === 'fit'} clickAction={importFit} /></HStack>
       </VStack>
 
       <VStack gap={2}>
@@ -130,10 +173,10 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
   );
 }
 
-function syncNote(r: hc.SyncResult): Note {
+function syncNote(r: hc.SyncResult, prefix = ''): Note {
   const parts = [`${r.days} days of activity`, `${r.workouts} workouts`, `${r.glucose.toLocaleString('en-AU')} glucose readings`];
-  if (r.errors.length) return {status: r.days || r.glucose ? 'info' : 'error', text: `Synced ${parts.join(', ')}. Some data could not be read: ${r.errors[0]}`};
-  return {status: 'success', text: `Synced ${parts.join(', ')}.`};
+  if (r.errors.length) return {status: r.days || r.glucose ? 'info' : 'error', text: `${prefix}Synced ${parts.join(', ')}. Some data could not be read: ${r.errors[0]}`};
+  return {status: 'success', text: `${prefix}Synced ${parts.join(', ')}.`};
 }
 function statusLine(c: Conn | undefined): string {
   if (!c) return '';
@@ -148,4 +191,5 @@ function timeAgo(d: Date): string {
   if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
   return shortDate(d);
 }
+const longDate = (day: string) => new Date(day + 'T12:00:00').toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'});
 const shortDate = (d: Date) => d.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});

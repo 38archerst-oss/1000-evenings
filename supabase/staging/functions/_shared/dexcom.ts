@@ -4,7 +4,7 @@
 //   DEXCOM_CLIENT_ID, DEXCOM_CLIENT_SECRET  from developer.dexcom.com → your app
 //   DEXCOM_API_BASE   https://sandbox-api.dexcom.com while testing with Dexcom's made-up users;
 //                     the real-data host once Dexcom approves the app (see docs/dexcom-connector.md)
-//   CRON_SECRET       random string; the 30-minute scheduled sync sends it
+//   CRON_SECRET       optional; the 30-minute schedule normally uses a secret generated in the database's Vault
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 import {createClient, type SupabaseClient} from 'npm:@supabase/supabase-js@2.121.0';
 

@@ -6,7 +6,7 @@
 
 | Route | How it works | Delay | Status |
 |---|---|---|---|
-| **Dexcom API** | You sign in to Dexcom once in the app. Every 30 minutes the server fetches new readings | A few hours (Dexcom holds data back for apps) | Code written. Needs your Dexcom developer account, then deploying |
+| **Dexcom API** | You sign in to Dexcom once in the app. Every 30 minutes the server fetches new readings | A few hours (Dexcom holds data back for apps) | Deployed 24 Dec 2026, pointing at Dexcom's sandbox. The 30-minute schedule is on |
 | **Health Connect** | If the Dexcom app shares glucose with Health Connect, the app reads it with steps and sleep | About 3 hours (G7; ONE+ still to check) | Works now, in the Android app |
 | **Clarity CSV** | Export from Clarity, choose the file on the Me tab | Whatever you export | Works now |
 
@@ -39,24 +39,13 @@ When readings come from more than one route, the Today chart shows the most comp
 - **Sandbox:** Dexcom's test server with made-up users. Pick one from the dropdown on its sign-in page; no password is needed. It proves the whole chain works before real data is involved.
 - **Real data:** a new app can read real accounts only for a few test users until Dexcom approves it. Two people (you and Dad) fits that. **To check in the developer portal:** which host serves Australian accounts. Dexcom runs separate servers for the US, Europe ("OUS", `api.dexcom.eu`) and Japan, and Australian accounts are likely on the European one. Change `DEXCOM_API_BASE` to switch; nothing in the code changes.
 
-## The 30-minute schedule (run after deploying)
+## The 30-minute schedule (on since 24 Dec 2026)
 
-Runs in the staging database with pg_cron and pg_net. The secret comes from Vault, not from this file.
+pg_cron calls `dexcom-sync` every 30 minutes with pg_net. It proves itself with a random secret that the database made in its own Vault (`dexcom_cron_secret`), so nobody had to copy a secret anywhere. The function checks it through `check_cron_secret`, which says yes or no without revealing the value. `CRON_SECRET` in the function secrets is no longer needed; if it's set, it's accepted too. SQL: `supabase/staging/migrations/20261224000000_dexcom_sync_schedule.sql`.
 
-```sql
-create extension if not exists pg_cron;
-create extension if not exists pg_net;
-select vault.create_secret('<same CRON_SECRET>', 'dexcom_cron_secret');
-select cron.schedule('dexcom-sync', '*/30 * * * *', $$
-  select net.http_post(
-    url := 'https://edtkwbhrcftyzsidbvpz.supabase.co/functions/v1/dexcom-sync',
-    headers := jsonb_build_object('Content-Type', 'application/json',
-      'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'dexcom_cron_secret')),
-    body := '{}'::jsonb);
-$$);
-```
+Checked on deploy: a wrong secret gets 403, an unsigned app call gets 401, a forged sign-in return is turned away, a cancelled sign-in returns to the app, and the scheduled call succeeds (0 users connected so far).
 
-Deploy both functions with JWT checking turned off (`verify_jwt = false`). Dexcom's redirect carries no Supabase token, so each function checks the caller itself: a signed-in user, the cron secret, or a signed sign-in link that expires in 15 minutes.
+Both functions run with JWT checking turned off (`verify_jwt = false`). Dexcom's redirect carries no Supabase token, so each function checks the caller itself: a signed-in user, the schedule's secret, or a signed sign-in link that expires in 15 minutes.
 
 ## Wellness lines kept
 

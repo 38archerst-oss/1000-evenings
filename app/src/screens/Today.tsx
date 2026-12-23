@@ -35,9 +35,10 @@ export function Today({name, uid, refreshKey = 0}: {name: string; uid: string; r
         .order('measured_at').limit(2000);
       setReadings(oneSource((data as Reading[]) ?? []));
     } else setReadings([]);
-    const {data: d} = await supabase.from('activity_daily').select('day, steps, active_kcal, resting_hr, sleep_minutes')
-      .eq('user_id', uid).eq('day', localDay(new Date())).maybeSingle();
-    setToday(d as Day | null);
+    // A day can have rows from Health Connect and from a Google Fit import; Health Connect wins, imports fill gaps.
+    const {data: d} = await supabase.from('activity_daily').select('day, source, steps, active_kcal, resting_hr, sleep_minutes')
+      .eq('user_id', uid).eq('day', localDay(new Date()));
+    setToday(mergeDay((d as (Day & {source: string})[]) ?? []));
     const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
     const {data: w} = await supabase.from('workouts').select('start_at, end_at, workout_type, avg_hr, active_kcal')
       .eq('user_id', uid).gte('start_at', midnight.toISOString()).order('start_at');
@@ -126,6 +127,14 @@ function GlucoseCard({readings}: {readings: Reading[] | null}) {
       </VStack>
     </Card>
   );
+}
+
+function mergeDay(rows: (Day & {source: string})[]): Day | null {
+  if (!rows.length) return null;
+  const sorted = [...rows].sort((a, b) => (a.source === 'health_connect' ? -1 : 0) - (b.source === 'health_connect' ? -1 : 0));
+  const pick = <K extends keyof Day>(k: K) => sorted.find(r => r[k] != null)?.[k] ?? null;
+  return {day: rows[0].day, steps: pick('steps') as number | null, active_kcal: pick('active_kcal') as number | null,
+    resting_hr: pick('resting_hr') as number | null, sleep_minutes: pick('sleep_minutes') as number | null};
 }
 
 /** When readings come from more than one route, show the most complete one so the curve isn't doubled. */

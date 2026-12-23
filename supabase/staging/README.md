@@ -8,7 +8,11 @@ Applied with the Supabase MCP on 23 Dec 2026:
 
 List the applied migrations with the Supabase MCP `list_migrations` tool (project edtkwbhrcftyzsidbvpz).
 
-## Edge functions (phase 2, not deployed yet)
+3. `dexcom_sync_schedule` + `fix_check_cron_secret_param` (24 Dec 2026): pg_cron and pg_net, a Vault secret made in the
+   database, `check_cron_secret`, and the 30-minute `dexcom-sync` job. Copy in `migrations/20261224000000_dexcom_sync_schedule.sql`.
 
-`functions/dexcom-auth` and `functions/dexcom-sync` share `functions/_shared/dexcom.ts`. Setup, secrets and the
-30-minute schedule are in `docs/dexcom-connector.md`. Deploy both with `verify_jwt = false`; they check the caller themselves.
+## Edge functions (deployed 24 Dec 2026)
+
+`functions/dexcom-auth` and `functions/dexcom-sync` share `functions/_shared/dexcom.ts`, both with `verify_jwt = false`
+(they check the caller themselves). When deploying through the MCP, upload `_shared/dexcom.ts` next to `index.ts` and change
+the import to `./_shared/dexcom.ts`; the Supabase CLI handles the `../_shared` layout as it is. Setup is in `docs/dexcom-connector.md`.

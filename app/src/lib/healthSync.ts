@@ -11,6 +11,7 @@ import {supabase} from './supabase';
 
 export const READ_TYPES: HealthDataType[] = ['steps', 'calories', 'restingHeartRate', 'heartRate', 'sleep', 'workouts', 'bloodGlucose'];
 const FIRST_SYNC_DAYS = 30; // Health Connect allows 30 days back without the history permission.
+const HISTORY_DAYS = 365; // With the past-data permission, the first sync after it is granted looks back a year.
 const OVERLAP_DAYS = 2; // Re-read the last 2 days each time: watches and the Dexcom app write late.
 const MGDL_PER_MMOL = 18.016;
 
@@ -29,10 +30,14 @@ export async function availability(): Promise<Availability> {
 
 /** Opens the Health Connect permission sheet. Returns the types the person allowed. */
 export async function connect(uid: string): Promise<HealthDataType[]> {
-  const status = await Health.requestAuthorization({read: READ_TYPES});
+  const status = await Health.requestAuthorization({read: READ_TYPES, requestHistoryAccess: true});
+  const {data: conn} = await supabase.from('connections').select('detail').eq('user_id', uid).eq('provider', 'health_connect').maybeSingle();
+  const detail = (conn?.detail ?? {}) as Record<string, unknown>;
   await supabase.from('connections').upsert({
     user_id: uid, provider: 'health_connect', status: status.readAuthorized.length ? 'connected' : 'disconnected',
-    detail: {allowed: status.readAuthorized, denied: status.readDenied}, updated_at: new Date().toISOString(),
+    detail: {...detail, allowed: status.readAuthorized, denied: status.readDenied,
+      history: status.historyAccessAuthorized ?? false, historyAvailable: status.historyAccessAvailable ?? false},
+    updated_at: new Date().toISOString(),
   });
   return status.readAuthorized;
 }
@@ -51,12 +56,17 @@ export type SyncResult = {days: number; glucose: number; workouts: number; from:
 /** Reads from Health Connect since the last sync (minus an overlap) and saves to Supabase. */
 export async function sync(uid: string): Promise<SyncResult> {
   const allowed = new Set(await allowedTypes());
-  const {data: conn} = await supabase.from('connections').select('last_sync_at')
+  const {data: conn} = await supabase.from('connections').select('last_sync_at, detail')
     .eq('user_id', uid).eq('provider', 'health_connect').maybeSingle();
+  const detail = (conn?.detail ?? {}) as Record<string, unknown>;
   const now = new Date();
-  const start = startOfLocalDay(conn?.last_sync_at
-    ? new Date(new Date(conn.last_sync_at).getTime() - OVERLAP_DAYS * 864e5)
-    : new Date(now.getTime() - FIRST_SYNC_DAYS * 864e5));
+  // Once the past-data permission is granted, look back a year one time, then carry on from the last sync.
+  const backfill = detail.history === true && detail.historyBackfilled !== true;
+  const start = startOfLocalDay(backfill
+    ? new Date(now.getTime() - HISTORY_DAYS * 864e5)
+    : conn?.last_sync_at
+      ? new Date(new Date(conn.last_sync_at).getTime() - OVERLAP_DAYS * 864e5)
+      : new Date(now.getTime() - FIRST_SYNC_DAYS * 864e5));
   const range = {startDate: start.toISOString(), endDate: now.toISOString()};
   const errors: string[] = [];
   const attempt = async <T,>(label: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
@@ -104,7 +114,7 @@ export async function sync(uid: string): Promise<SyncResult> {
         const page = await Health.queryWorkouts({...range, limit: 100, anchor});
         all.push(...page.workouts);
         anchor = page.anchor || undefined;
-      } while (anchor && all.length < 1000);
+      } while (anchor && all.length < 3000);
       return all;
     }, []);
     const rows = [];
@@ -145,7 +155,8 @@ export async function sync(uid: string): Promise<SyncResult> {
   await supabase.from('connections').upsert({
     user_id: uid, provider: 'health_connect', status: errors.length && !dailyRows.length ? 'error' : 'connected',
     last_sync_at: errors.length && !dailyRows.length ? conn?.last_sync_at ?? null : now.toISOString(),
-    detail: {allowed: [...allowed], last: {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, errors}},
+    detail: {...detail, allowed: [...allowed], last: {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, errors},
+      historyBackfilled: detail.historyBackfilled === true || (backfill && !errors.length)},
     updated_at: now.toISOString(),
   });
   return {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, from: range.startDate, errors};

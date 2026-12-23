@@ -1,8 +1,9 @@
 // Pulls new Dexcom readings into glucose_readings.
 //   POST (signed in)                     → syncs the caller now ("Sync now" in the app)
-//   POST with header x-cron-secret       → syncs everyone with Dexcom connected (every 30 minutes, pg_cron)
+//   POST with header x-cron-secret       → syncs everyone with Dexcom connected (every 30 minutes, pg_cron;
+//                                          the secret is generated inside the database's Vault)
 // Deployed with verify_jwt off; both paths are checked here.
-import {admin, cors, env, json, syncUser, userFrom} from '../_shared/dexcom.ts';
+import {admin, cors, json, syncUser, userFrom} from '../_shared/dexcom.ts';
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', {headers: cors});
@@ -11,7 +12,10 @@ Deno.serve(async req => {
 
   const cron = req.headers.get('x-cron-secret');
   if (cron) {
-    if (cron !== env('CRON_SECRET')) return json({error: 'Forbidden'}, 403);
+    // The schedule's secret lives in the database's Vault; check_cron_secret compares without revealing it.
+    const envSecret = Deno.env.get('CRON_SECRET');
+    const {data: vaultOk} = await db.rpc('check_cron_secret', {secret: cron});
+    if (vaultOk !== true && !(envSecret && cron === envSecret)) return json({error: 'Forbidden'}, 403);
     const {data: users} = await db.from('dexcom_tokens').select('user_id');
     const results: Record<string, unknown> = {};
     for (const {user_id} of users ?? []) {
