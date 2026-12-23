@@ -1,0 +1,39 @@
+# Builds the 1000 Evenings staging app for Android and attaches the APK to the run.
+# Download it from the run's "Artifacts" section and install it on the phone (allow installs from your browser or files app).
+name: Android staging APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android-staging.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 1000-evenings-staging-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

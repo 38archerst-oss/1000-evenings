@@ -1,0 +1,11 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+
+/* Phone-feel basics (no colours or spacing here: those live in the theme). */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+html, body, #root { height: 100%; }
+body { background: var(--color-background-body); color: var(--color-text-primary); }
