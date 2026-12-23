@@ -1,0 +1,50 @@
+import {readFileSync} from 'node:fs';
+// Run: npm run test:metrics  (needs python3; compares with tools/cgm/analyse_meals.py, then checks the other helpers)
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {exerciseResponse, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
+const file = join(mkdtempSync(join(tmpdir(), 'metrics-')), 'cases.json');
+execFileSync('python3', [fileURLToPath(new URL('./make_metric_cases.py', import.meta.url)), file]);
+const cases = JSON.parse(readFileSync(file, 'utf8'));
+let bad = 0;
+// Python works in mg/dL and misses a reading exactly 0.5 mmol/L above the start by float rounding; that is the only allowed difference.
+const exactHalf = (s: {t: number; mmol: number}[], r: {start: number; minutesToReturn: number | null}, t0: number) =>
+  r.minutesToReturn !== null && Math.abs(s.find(p => p.t === t0 + r.minutesToReturn! * 60000)!.mmol - (r.start + 0.5)) < 1e-6;
+for (const [i, c] of cases.entries()) {
+  const series = c.pts.map(([t, g]: [string, number]) => ({t: Date.parse(t), mmol: g}));
+  const r = mealResponse(series, Date.parse(c.t0), c.step);
+  const e = c.expected;
+  const same = e === null ? r === null : r !== null &&
+    Math.abs(r.start - e.start_mmol) < 0.011 && Math.abs(r.peak - e.peak_mmol) < 0.011 && Math.abs(r.rise - e.rise_mmol) < 0.011 &&
+    r.minutesToPeak === e.minutes_to_peak && ((r.minutesToReturn ?? '') === e.minutes_to_return || exactHalf(series, r, Date.parse(c.t0))) && Math.abs(r.area2h - e.area_2h_mmol_min) < 0.11 && r.readings === e.readings_3h;
+  if (!same) { bad++; console.log('DIFF', i, JSON.stringify(r), JSON.stringify(e)); }
+}
+console.log(bad ? `FAIL ${bad} of ${cases.length} meal curves` : `ok all ${cases.length} meal curves match the Python`);
+
+const check = (ok: boolean, what: string) => { console.log(ok ? 'ok' : 'FAIL', what); if (!ok) bad++; };
+const at = (min: number) => Date.UTC(2026, 11, 20, 12, 0) + min * 60000;
+const flat = (mmol: number, from: number, to: number) => Array.from({length: (to - from) / 5 + 1}, (_, i) => ({t: at(from + i * 5), mmol}));
+check(foodKey('Rice (white)') === foodKey('white rice') && foodKey('Pistachio gelato (2 scoops)') === 'gelato pistachio', 'food names group together');
+const rise = (r: number) => ({start: 5, peak: 5 + r, rise: r, minutesToPeak: 50, minutesToReturn: 120, area2h: 100, readings: 36});
+const ranked = rankFoods([
+  {id: 'a', eaten_at: '', items: [{name: 'White rice'}, {name: 'Dhal'}], response: rise(3), overlapped: false},
+  {id: 'b', eaten_at: '', items: [{name: 'rice (white)'}], response: rise(4), overlapped: false},
+  {id: 'c', eaten_at: '', items: [{name: 'Dhal'}], response: rise(1), overlapped: false},
+  {id: 'd', eaten_at: '', items: [{name: 'Dhal'}], response: rise(9), overlapped: true},
+  {id: 'e', eaten_at: '', items: [{name: 'Roti'}], response: null, overlapped: false},
+]);
+check(ranked.length === 2 && ranked[0].name === 'White rice' && ranked[0].medianRise === 3.5 && ranked[1].medianRise === 2, 'foods ranked by median rise, overlapping and incomplete meals left out');
+check(overlaps('2026-12-20T12:00:00Z', [{eaten_at: '2026-12-20T13:30:00Z'}]) && !overlaps('2026-12-20T12:00:00Z', [{eaten_at: '2026-12-20T14:30:00Z'}]), 'overlap means another meal within 2 hours');
+const walk = [...flat(7, -15, 0), ...flat(6, 5, 30), ...flat(5.5, 35, 95)];
+const ex = exerciseResponse(walk, at(0), at(30));
+check(!!ex && ex.start === 7 && ex.lowest === 6 && ex.atEnd === 6 && ex.hourAfter === 5.5 && ex.change === -1, 'walk: before, lowest, at end, an hour after');
+const day = [...flat(5, 0, 600), ...flat(11, 605, 700), ...flat(3.5, 705, 720)];
+const sm = summarise(day)!;
+check(sm.readings === day.length && sm.above10 > 0 && sm.below39 > 0 && sm.in39to10 + sm.above10 + sm.below39 >= 99, 'summary shares add up');
+const two = oneSource([{measured_at: '2026-12-20T12:00:00Z', mmol: 5, source: 'health_connect'}, {measured_at: '2026-12-20T12:00:00Z', mmol: 5.1, source: 'dexcom_api'},
+  {measured_at: '2026-12-20T12:05:00Z', mmol: 5.2, source: 'dexcom_api'}, {measured_at: '2026-12-20T12:07:00Z', mmol: 9, source: 'fingerprick'}]);
+check(two.length === 2 && two[0].mmol === 5.1, 'one route kept when readings arrive twice');
+process.exitCode = bad ? 1 : 0;

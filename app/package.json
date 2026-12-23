@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:metrics": "node ../tools/sync_shared.mjs --check && npx -y tsx@4.19.2 tests/metrics.test.mts"
   },
   "dependencies": {
     "@astryxdesign/cli": "^0.7.33",

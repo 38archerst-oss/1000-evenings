@@ -1,0 +1,125 @@
+// COPIED by tools/sync_shared.mjs from app/src/lib/glucoseMetrics.ts. Edit that file, then run the script.
+/**
+ * Glucose response maths for Insights and the weekly report. Pure functions, no imports, so the same file runs in
+ * the app and in the server's weekly-report function (copied there by tools/sync_shared.mjs, checked by its test).
+ *
+ * Meal response: the same method as tools/cgm/analyse_meals.py and tools/cgm/coach_knowledge.md, so a person's
+ * numbers can be read against the open-data findings:
+ *   start   median of the 30 min before eating
+ *   rise    peak in the 3 h after, minus start
+ *   time to peak, time back to within 0.5 mmol/L of start (after the peak), area above start over 2 h
+ * A meal needs 3 readings before and most of the 3 hours after (70%), or it gets no numbers.
+ */
+export type Point = {t: number; mmol: number}; // t = epoch ms
+export type Reading = {measured_at: string; mmol: number; source: string};
+
+export type MealResponse = {
+  start: number; peak: number; rise: number; minutesToPeak: number; minutesToReturn: number | null; area2h: number; readings: number;
+};
+export type ExerciseResponse = {start: number; lowest: number; atEnd: number; hourAfter: number | null; change: number};
+export type Summary = {readings: number; mean: number; sd: number; cv: number; in39to10: number; in39to78: number; below39: number; above10: number};
+
+const MIN = 60_000;
+const round = (x: number, d = 1) => Math.round(x * 10 ** d) / 10 ** d;
+
+export function median(xs: number[]): number {
+  if (!xs.length) return NaN;
+  const s = [...xs].sort((a, b) => a - b), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** When readings come from several routes, keep the route with the most readings so curves aren't doubled. */
+export function oneSource(rows: Reading[], order = ['dexcom_api', 'health_connect', 'clarity_csv', 'fingerprick']): Point[] {
+  const counts = new Map<string, number>();
+  rows.forEach(r => counts.set(r.source, (counts.get(r.source) ?? 0) + 1));
+  const best = [...counts.entries()].filter(([s]) => s !== 'fingerprick' || counts.size === 1)
+    .sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]))[0]?.[0];
+  return rows.filter(r => r.source === best).map(r => ({t: Date.parse(r.measured_at), mmol: Number(r.mmol)})).sort((a, b) => a.t - b.t);
+}
+
+/** Typical minutes between readings (5 for Dexcom, 1 for Libre, 15 for some others). */
+export function stepMinutes(series: Point[]): number {
+  if (series.length < 3) return 5;
+  const gaps: number[] = [];
+  for (let i = 1; i < series.length; i++) gaps.push((series[i].t - series[i - 1].t) / MIN);
+  return Math.max(1, Math.round(median(gaps.filter(g => g > 0 && g < 60))) || 5);
+}
+
+export function mealResponse(series: Point[], t0: number, step = stepMinutes(series)): MealResponse | null {
+  const before = series.filter(p => p.t >= t0 - 30 * MIN && p.t <= t0).map(p => p.mmol);
+  const after = series.filter(p => p.t > t0 && p.t <= t0 + 180 * MIN);
+  if (before.length < Math.min(3, Math.ceil(30 / step)) || after.length < 0.7 * 180 / step) return null;
+  const start = median(before);
+  const top = after.reduce((a, b) => (b.mmol > a.mmol ? b : a));
+  // "Within 0.5" includes exactly 0.5 (the small allowance stops floating-point rounding deciding it).
+  const back = after.find(p => p.t > top.t && p.mmol <= start + 0.5 + 1e-9);
+  let area = 0, prev = {t: t0, mmol: start};
+  for (const p of after.filter(p => p.t <= t0 + 120 * MIN)) {
+    area += ((p.t - prev.t) / MIN) * (Math.max(0, p.mmol - start) + Math.max(0, prev.mmol - start)) / 2;
+    prev = p;
+  }
+  return {start: round(start, 2), peak: round(top.mmol, 2), rise: round(top.mmol - start, 2), minutesToPeak: Math.round((top.t - t0) / MIN),
+    minutesToReturn: back ? Math.round((back.t - t0) / MIN) : null, area2h: round(area, 1), readings: after.length};
+}
+
+/** Glucose around a walk or workout: level before, lowest during, at the end, and an hour later. */
+export function exerciseResponse(series: Point[], startAt: number, endAt: number): ExerciseResponse | null {
+  const before = series.filter(p => p.t >= startAt - 15 * MIN && p.t <= startAt).map(p => p.mmol);
+  const during = series.filter(p => p.t >= startAt && p.t <= endAt);
+  if (!before.length || during.length < 2) return null;
+  const nearest = (t: number, within = 10 * MIN) => {
+    let best: Point | null = null;
+    for (const p of series) if (Math.abs(p.t - t) <= within && (!best || Math.abs(p.t - t) < Math.abs(best.t - t))) best = p;
+    return best?.mmol ?? null;
+  };
+  const start = median(before);
+  const atEnd = nearest(endAt) ?? during[during.length - 1].mmol;
+  return {start: round(start), lowest: round(Math.min(...during.map(p => p.mmol))), atEnd: round(atEnd),
+    hourAfter: nearest(endAt + 60 * MIN) != null ? round(nearest(endAt + 60 * MIN)!) : null, change: round(atEnd - start)};
+}
+
+/** Whole-period numbers. Time shares are by reading count, which is fair when readings are evenly spaced. */
+export function summarise(series: Point[]): Summary | null {
+  const v = series.map(p => p.mmol);
+  if (v.length < 12) return null;
+  const mean = v.reduce((a, b) => a + b, 0) / v.length;
+  const sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length);
+  const share = (f: (x: number) => boolean) => round((v.filter(f).length / v.length) * 100, 0);
+  return {readings: v.length, mean: round(mean), sd: round(sd), cv: round((sd / mean) * 100, 0),
+    in39to10: share(x => x >= 3.9 && x <= 10), in39to78: share(x => x >= 3.9 && x <= 7.8), below39: share(x => x < 3.9), above10: share(x => x > 10)};
+}
+
+/** "Rice (white)", "white rice" and "Rice, white" group together; portion notes with a number, like "(2 scoops)", are dropped. */
+const PORTION = /\([^)]*\d[^)]*\)/g;
+export function foodKey(name: string): string {
+  return name.toLowerCase().replace(PORTION, ' ').replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
+}
+
+export type MealForRanking = {id: string; eaten_at: string; items: {name: string}[]; response: MealResponse | null; overlapped: boolean};
+export type RankedFood = {key: string; name: string; meals: number; medianRise: number; minRise: number; maxRise: number};
+
+/** Foods ordered by median rise, only from clean meals (full data, no other meal within 2 h), at least `minMeals` each. */
+export function rankFoods(meals: MealForRanking[], minMeals = 2): RankedFood[] {
+  const by = new Map<string, {name: string; rises: number[]}>();
+  for (const m of meals) {
+    if (!m.response || m.overlapped) continue;
+    const seen = new Set<string>();
+    for (const it of m.items ?? []) {
+      const k = foodKey(it.name);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      const e = by.get(k) ?? {name: it.name.replace(PORTION, '').replace(/\s+/g, ' ').trim(), rises: []};
+      e.rises.push(m.response.rise);
+      by.set(k, e);
+    }
+  }
+  return [...by.entries()].filter(([, e]) => e.rises.length >= minMeals)
+    .map(([key, e]) => ({key, name: e.name, meals: e.rises.length, medianRise: round(median(e.rises)), minRise: round(Math.min(...e.rises)), maxRise: round(Math.max(...e.rises))}))
+    .sort((a, b) => b.medianRise - a.medianRise);
+}
+
+/** True when another meal started within 2 hours after this one (its curve is mixed with the next meal's). */
+export function overlaps(eatenAt: string, all: {eaten_at: string}[]): boolean {
+  const t = Date.parse(eatenAt);
+  return all.some(o => { const u = Date.parse(o.eaten_at); return u > t && u - t < 120 * MIN; });
+}

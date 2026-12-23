@@ -11,6 +11,7 @@ import {Today} from './screens/Today';
 import {Me} from './screens/Me';
 import {Placeholder} from './screens/Placeholder';
 import {Log} from './screens/Log';
+import {Insights} from './screens/Insights';
 import {supabase} from './lib/supabase';
 import * as hc from './lib/healthSync';
 
@@ -63,7 +64,7 @@ export function Shell({session}: {session: Session}) {
             {tab === 'today' && <Today name={name || 'there'} uid={session.user.id} refreshKey={refreshKey} />}
             {tab === 'log' && <Log uid={session.user.id} onSaved={bump} />}
             {tab === 'coach' && <Placeholder title="Coach" description="Ask about your meals and glucose. Arrives in phase 5." />}
-            {tab === 'insights' && <Placeholder title="Insights" description="What each meal and walk did to your glucose, and your weekly report. Arrives in phase 4." />}
+            {tab === 'insights' && <Insights uid={session.user.id} refreshKey={refreshKey} />}
             {tab === 'me' && <Me session={session} onProfileChange={loadName} onDataChange={bump} />}
           </LayoutContent>
         }
