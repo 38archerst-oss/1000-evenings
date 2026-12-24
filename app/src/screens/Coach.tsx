@@ -1,7 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
-import {HStack} from '@astryxdesign/core/HStack';
-import {Heading} from '@astryxdesign/core/Heading';
+import {PageTitle} from '../components/PageTitle';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {List, ListItem} from '@astryxdesign/core/List';
@@ -57,10 +56,7 @@ export function Coach({uid}: {uid: string}) {
 
   return (
     <VStack gap={4}>
-      <HStack justify="between" align="center">
-        <Heading level={1}>Coach</Heading>
-        {messages.length > 0 && <Button variant="ghost" size="sm" label="Clear chat" clickAction={clear} />}
-      </HStack>
+      <PageTitle title="Coach" action={messages.length > 0 && <Button variant="ghost" size="sm" label="Clear chat" clickAction={clear} />} />
       {messages.length === 0 && !busy ? (
         <VStack gap={3}>
           <Text color="secondary">Ask about your meals, walks, sleep and glucose. The coach answers from your own numbers in the app.</Text>

@@ -1,11 +1,10 @@
 import {useCallback, useEffect, useState} from 'react';
 import {AppShell} from '@astryxdesign/core/AppShell';
-import {Layout, LayoutContent, LayoutFooter, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {HomeIcon, CameraIcon, ChatBubbleLeftRightIcon, ChartBarIcon, UserCircleIcon} from '@heroicons/react/24/outline';
 import {HomeIcon as HomeSolid, CameraIcon as CameraSolid, ChatBubbleLeftRightIcon as ChatSolid, ChartBarIcon as ChartSolid,
   UserCircleIcon as UserSolid} from '@heroicons/react/24/solid';
 import type {Session} from '@supabase/supabase-js';
-import {Brand} from './components/Brand';
 import {BottomNav, type NavItem} from './components/BottomNav';
 import {Today} from './screens/Today';
 import {Me} from './screens/Me';
@@ -95,7 +94,6 @@ export function Shell({session}: {session: Session}) {
     <AppShell mobileNav={false}>
       <Layout
         contentWidth={640}
-        header={<LayoutHeader padding={3}><Brand /></LayoutHeader>}
         content={
           <LayoutContent padding={4}>
             {switcher}

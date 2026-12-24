@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Heading} from '@astryxdesign/core/Heading';
+import {PageTitle} from '../components/PageTitle';
 import {Text} from '@astryxdesign/core/Text';
 import {Card} from '@astryxdesign/core/Card';
 import {List, ListItem} from '@astryxdesign/core/List';
@@ -59,10 +60,8 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
 
   return (
     <VStack gap={6}>
-      <VStack gap={1}>
-        <Heading level={1}>{viewingOther ? `${name}'s day` : new Date().toLocaleDateString('en-AU', {weekday: 'long'})}</Heading>
-        <Text color="secondary">{viewingOther ? 'Read only' : new Date().toLocaleDateString('en-AU', {day: 'numeric', month: 'long'})}</Text>
-      </VStack>
+      <PageTitle title={viewingOther ? `${name}'s day` : new Date().toLocaleDateString('en-AU', {weekday: 'long'})}
+        subtitle={viewingOther ? 'Read only' : new Date().toLocaleDateString('en-AU', {day: 'numeric', month: 'long'})} />
 
       <GlucoseDial readings={readings} series={series} meals={meals} responses={responses} />
 

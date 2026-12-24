@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Heading} from '@astryxdesign/core/Heading';
+import {PageTitle} from '../components/PageTitle';
 import {Text} from '@astryxdesign/core/Text';
 import {Card} from '@astryxdesign/core/Card';
 import {Button} from '@astryxdesign/core/Button';
@@ -44,8 +45,8 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
   }, [uid, viewingOther]);
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  if (error) return <VStack gap={4}><Heading level={1}>Insights</Heading><Text color="secondary">Insights could not load: {error}</Text></VStack>;
-  if (!data) return <VStack gap={4}><Heading level={1}>Insights</Heading><Text color="secondary">Working out your numbers…</Text></VStack>;
+  if (error) return <VStack gap={4}><PageTitle title="Insights" /><Text color="secondary">Insights could not load: {error}</Text></VStack>;
+  if (!data) return <VStack gap={4}><PageTitle title="Insights" /><Text color="secondary">Working out your numbers…</Text></VStack>;
 
   const meals = showAll ? data.meals : data.meals.slice(0, 8);
   const sel = data.meals.find(m => m.id === selected) ?? null;
@@ -53,7 +54,7 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
 
   return (
     <VStack gap={6}>
-      <Heading level={1}>{viewingOther ? `${name}'s insights` : 'Insights'}</Heading>
+      <PageTitle title={viewingOther ? `${name}'s insights` : 'Insights'} />
 
       {report && !viewingOther && (
         <Card>

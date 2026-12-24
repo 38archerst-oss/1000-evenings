@@ -4,6 +4,7 @@
  */
 import {createContext, useContext, useEffect, useMemo, useState, type ReactNode} from 'react';
 import {Theme, resolveThemeTokens} from '@astryxdesign/core/theme';
+import {Capacitor, SystemBars, SystemBarsStyle} from '@capacitor/core';
 import {themes, defaultThemeSlug} from '../astryx-themes';
 
 export type Colour = 'turquoise' | 'blue';
@@ -45,6 +46,8 @@ export function AppearanceProvider({children}: {children: ReactNode}) {
     let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
     if (body) meta.content = body;
+    // Phone status bar icons: light on dark pages, dark on light pages.
+    if (Capacitor.isNativePlatform()) SystemBars.setStyle({style: mode === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light}).catch(() => {});
   }, [theme, mode]);
 
   const value = useMemo<Appearance>(() => ({

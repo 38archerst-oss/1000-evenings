@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Heading} from '@astryxdesign/core/Heading';
+import {PageTitle} from '../components/PageTitle';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -107,7 +108,7 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
 
   return (
     <VStack gap={6}>
-      <Heading level={1}>Log</Heading>
+      <PageTitle title="Log" />
       {notice && <Banner status={notice.status} title={notice.text} />}
 
       <VStack gap={4}>

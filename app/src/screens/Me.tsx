@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Heading} from '@astryxdesign/core/Heading';
+import {PageTitle} from '../components/PageTitle';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {Button} from '@astryxdesign/core/Button';
@@ -80,7 +81,7 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
 
   return (
     <VStack gap={6}>
-      <Heading level={1}>Me</Heading>
+      <PageTitle title="Me" />
       {note && <Banner status={note.status} title={note.text} />}
 
       <VStack>

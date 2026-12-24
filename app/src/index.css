@@ -11,6 +11,9 @@ html {
   overscroll-behavior: none;
 }
 html, body, #root { height: 100%; }
+/* Edge to edge on Android: the page paints behind the status bar. AppShell keeps the bottom clear of the
+   gesture bar itself, but with no header region it leaves the top to us (astryx component AppShell). */
+.astryx-app-shell { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); }
 body { background: var(--color-background-body); color: var(--color-text-primary); }
 button, a, [role="button"], [role="tab"] { touch-action: manipulation; }
 button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: none; }
