@@ -21,6 +21,7 @@ type Conn = {provider: 'health_connect' | 'dexcom'; status: string; last_sync_at
 type Note = {status: 'error' | 'success' | 'info'; text: string};
 
 export function Connections({uid, onDataChange}: {uid: string; onDataChange?: () => void}) {
+  const [showImports, setShowImports] = useState(false);
   const [conns, setConns] = useState<Record<string, Conn>>({});
   const [hcAvail, setHcAvail] = useState<hc.Availability | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -110,7 +111,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
 
       <VStack gap={2}>
         <Text weight="semibold">Health Connect</Text>
-        <Text color="secondary">Steps, sleep, heart rate and workouts from your Galaxy Watch, Samsung Health and Google Fit. For glucose, open the Dexcom app and turn on Settings → Connections → Health Connect. Readings arrive about 3 hours behind your sensor.</Text>
+        <Text type="supporting">Steps, sleep, heart rate and workouts, and your Dexcom glucose. In the Dexcom app, turn on Settings → Connections → Health Connect too. Glucose arrives about 3 hours late.</Text>
         {hcAvail && !hcAvail.available ? (
           <Text color="secondary">{hcAvail.reason}</Text>
         ) : (
@@ -128,7 +129,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
             </HStack>
             {offerHistory && (
               <VStack gap={2}>
-                <Text color="secondary">Android only lets the app see 30 days before you connected. Allow past data to bring in up to a year of what Health Connect holds.</Text>
+                <Text type="supporting">Bring in up to a year of past data (Android shows only 30 days until you allow it).</Text>
                 <HStack><Button label="Allow past data" isLoading={busy === 'hc-history'} clickAction={allowHistory} /></HStack>
               </VStack>
             )}
@@ -136,15 +137,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
         )}
       </VStack>
 
-      <VStack gap={2}>
-        <Text weight="semibold">Google Fit history</Text>
-        <Text color="secondary">For steps from before Health Connect. At takeout.google.com, choose only Fit and export. Then add the zip here, or just the “Daily activity metrics” file from inside it.</Text>
-        <FileInput label="Google Takeout file" isLabelHidden accept=".zip,.csv,application/zip,text/csv" value={fitFile}
-          onChange={f => setFitFile(Array.isArray(f) ? f[0] ?? null : f)} placeholder="Choose the Takeout zip" />
-        <HStack><Button label="Import steps" isDisabled={!fitFile} isLoading={busy === 'fit'} clickAction={importFit} /></HStack>
-      </VStack>
-
-      <VStack gap={2}>
+      {(DEXCOM_DIRECT || dexConnected) && <VStack gap={2}>
         <Text weight="semibold">Dexcom</Text>
         <Text color="secondary">{DEXCOM_DIRECT ? 'Sign in to your Dexcom account once. Readings then arrive every 30 minutes, a few hours behind your sensor. Keep using the Dexcom app for alarms.'
           : 'Signing in to Dexcom directly is waiting for Dexcom’s approval. For now your Dexcom readings come through Health Connect, above.'}</Text>
@@ -169,14 +162,29 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
             })} />
           )}
         </HStack>
-      </VStack>
+      </VStack>}
 
       <VStack gap={2}>
-        <Text weight="semibold">Dexcom Clarity file</Text>
-        <Text color="secondary">The fallback that always works. In Clarity, choose Export, download the CSV, then add it here.</Text>
-        <FileInput label="Clarity CSV" isLabelHidden accept=".csv,text/csv" value={file}
-          onChange={f => setFile(Array.isArray(f) ? f[0] ?? null : f)} placeholder="Choose the CSV file" />
-        <HStack><Button label="Import readings" isDisabled={!file} isLoading={busy === 'csv'} clickAction={importCsv} /></HStack>
+        <HStack><Button variant="ghost" label={showImports ? 'Hide file imports' : 'Import from a file'} clickAction={() => setShowImports(v => !v)} /></HStack>
+        {showImports && (
+          <VStack gap={4}>
+            <VStack gap={2}>
+              <Text weight="semibold">Google Fit history</Text>
+              <Text type="supporting">Steps from before Health Connect: export only Fit at takeout.google.com and add the zip.</Text>
+              <FileInput label="Google Takeout file" isLabelHidden accept=".zip,.csv,application/zip,text/csv" value={fitFile}
+                onChange={f => setFitFile(Array.isArray(f) ? f[0] ?? null : f)} placeholder="Choose the Takeout zip" />
+              <HStack><Button label="Import steps" isDisabled={!fitFile} isLoading={busy === 'fit'} clickAction={importFit} /></HStack>
+            </VStack>
+
+            <VStack gap={2}>
+              <Text weight="semibold">Dexcom Clarity file</Text>
+              <Text type="supporting">In Dexcom Clarity, choose Export and add the CSV here.</Text>
+              <FileInput label="Clarity CSV" isLabelHidden accept=".csv,text/csv" value={file}
+                onChange={f => setFile(Array.isArray(f) ? f[0] ?? null : f)} placeholder="Choose the CSV file" />
+              <HStack><Button label="Import readings" isDisabled={!file} isLoading={busy === 'csv'} clickAction={importCsv} /></HStack>
+            </VStack>
+          </VStack>
+        )}
       </VStack>
     </VStack>
   );

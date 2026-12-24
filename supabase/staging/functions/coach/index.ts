@@ -10,6 +10,7 @@ import {admin, cors, json, userFrom} from '../_shared/http.ts';
 import {COACH_KNOWLEDGE} from '../_shared/coach_knowledge.ts';
 import {APP_HELP} from '../_shared/app_help.ts';
 import {TZ, weekNumbers} from '../_shared/week_numbers.ts';
+import {inUnit, unitOf} from '../_shared/units.ts';
 
 const MODEL = 'claude-haiku-5-5';
 const DAILY_LIMIT = 40;
@@ -20,7 +21,7 @@ You help one person understand what their own meals, walks, sleep and glucose di
 
 How you answer:
 - Warm, plain Australian English. Short: 2 to 5 sentences unless they ask for more. No headings. No emojis, no exclamation marks.
-- Ground every claim about them in "Their numbers" below. Quote numbers as given (mmol/L). If the numbers don't cover the question, say so and suggest what to log or wear to find out.
+- Ground every claim about them in "Their numbers" below. Quote numbers as given, in their unit (glucose_unit in their numbers: mmol/L or mg/dL); never convert them. If the numbers don't cover the question, say so and suggest what to log or wear to find out.
 - Compare them only with their own earlier meals and weeks, never with other people.
 - Suggest changes that keep their cuisine: vegetables or dhal before the rice, a smaller rice portion with more curry, red or parboiled rice, a 10 to 15 minute walk after eating, swaps they already eat on other days.
 - Finger-pricks (finger_pricks in their numbers) are separate from the sensor. When they ask why the two differ, use their own compared readings and usual gap, and explain simply that a sensor reads the fluid under the skin and runs 5 to 15 minutes behind blood, more when glucose is moving fast, so some gap is normal. If they ask which to believe, say Dexcom's own advice is to use the meter when the two disagree a lot or when how they feel doesn't match the sensor. Never suggest calibrating, or acting on a difference.
@@ -35,7 +36,7 @@ Help with the app:
 Safety lines you never cross (from the reference below):
 - No diagnosis: never say or suggest they have, or are at risk of, diabetes or pre-diabetes.
 - No advice on medicine or insulin: no doses, timing, starting, stopping or adjusting. If asked, say that belongs with their doctor or diabetes educator.
-- You are not an alarm. If they describe feeling unwell, or a reading below 3.9 or above 15 mmol/L, say once, plainly: "If you feel unwell, check with a finger-prick and follow the plan from your doctor; in an emergency call 000." Then continue.
+- You are not an alarm. If they describe feeling unwell, or a reading below 3.9 or above 15 mmol/L (70 or 270 mg/dL), say once, plainly: "If you feel unwell, check with a finger-prick and follow the plan from your doctor; in an emergency call 000." Then continue.
 - If they use insulin, are pregnant, or are under 18, point them to their own care team for glucose questions, kindly, and keep to general food and activity habits.
 - Don't set or judge clinical targets.
 
@@ -100,7 +101,7 @@ Deno.serve(async req => {
 
   const [{data: history}, numbers, {data: profile}, status] = await Promise.all([
     db.from('coach_messages').select('role, content').eq('user_id', uid).order('created_at', {ascending: false}).limit(HISTORY),
-    weekNumbers(db, uid, now),
+    Promise.all([weekNumbers(db, uid, now), unitOf(db, uid)]).then(([n, u]) => inUnit(n, u)),
     db.from('profiles').select('display_name').eq('id', uid).maybeSingle(),
     appStatus(db, uid, app),
   ]);
@@ -157,7 +158,7 @@ Deno.serve(async req => {
     console.error(e);
     return json({error: 'The coach could not answer right now. Try again soon.'}, 502);
   } finally {
-    await db.from('ai_calls').insert({user_id: uid, kind: 'coach', model: MODEL, prompt_version: 'coach-v3', ok,
+    await db.from('ai_calls').insert({user_id: uid, kind: 'coach', model: MODEL, prompt_version: 'coach-v4', ok,
       input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null, cache_read_tokens: usage.cache_read_input_tokens ?? null});
   }
 });

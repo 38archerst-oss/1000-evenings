@@ -8,7 +8,7 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {Button} from '@astryxdesign/core/Button';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Banner} from '@astryxdesign/core/Banner';
-import {Divider} from '@astryxdesign/core/Divider';
+import {Card} from '@astryxdesign/core/Card';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import type {Session} from '@supabase/supabase-js';
 import {supabase} from '../lib/supabase';
@@ -17,6 +17,8 @@ import {deleteMyAccount, exportMyData} from '../lib/myData';
 import {track} from '../lib/analytics';
 import {Feedback} from '../components/Feedback';
 import {MealReminders} from '../components/MealReminders';
+import {useUnits} from '../lib/units';
+import type {Unit} from '../lib/meter';
 import {COLOURS, LOOKS, useAppearance, type Colour, type Look} from '../lib/appearance';
 
 type Link = {
@@ -82,104 +84,92 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
   const theirs = links.filter(l => l.viewer_id === uid);
 
   return (
-    <VStack gap={6}>
-      <PageTitle title="Me" />
+    <VStack gap={5}>
+      <PageTitle title="Me" subtitle={session.user.email ?? undefined} />
       {note && <Banner status={note.status} title={note.text} />}
 
-      <VStack>
+      <Card padding={4}>
         <VStack gap={3}>
-          <Heading level={2}>Profile</Heading>
-          <Text color="secondary">{session.user.email}</Text>
-          <TextInput label="Display name" value={name} onChange={setName} autoCapitalize="words" />
-          <HStack><Button label="Save name" clickAction={saveName} /></HStack>
+          <Heading level={2}>Your name</Heading>
+          <TextInput label="Display name" isLabelHidden value={name} onChange={setName} autoCapitalize="words" placeholder="Your first name" />
+          <HStack><Button label="Save" clickAction={saveName} /></HStack>
         </VStack>
-      </VStack>
+      </Card>
 
-      <Divider />
+      <Card padding={4}><AppearanceSettings /></Card>
+      <Card padding={4}><MealReminders uid={uid} /></Card>
+      <Card padding={4}><Connections uid={uid} onDataChange={onDataChange} /></Card>
 
-      <AppearanceSettings />
-
-      <Divider />
-
-      <MealReminders uid={uid} />
-
-      <Divider />
-
-      <Feedback uid={uid} />
-
-      <Divider />
-
-      <Connections uid={uid} onDataChange={onDataChange} />
-
-      <Divider />
-
-      <VStack>
+      <Card padding={4}>
         <VStack gap={4}>
-          <Heading level={2}>Family</Heading>
-          <Text color="secondary">Share your day with a family member. You choose what they see and can stop at any time.</Text>
+          <VStack gap={1}>
+            <Heading level={2}>Family</Heading>
+            <Text type="supporting">You choose what they see, and can stop at any time.</Text>
+          </VStack>
 
           {mine.map(l => (
             <VStack key={l.id} gap={2}>
               {l.status === 'pending' ? (
-                <Text>Invite code <Text weight="semibold" hasTabularNumbers>{l.invite_code}</Text>: waiting for them to enter it.</Text>
+                <Text>Code <Text type="code" weight="semibold">{l.invite_code}</Text>, waiting for them to enter it</Text>
               ) : (
                 <Text weight="semibold">Sharing with {people[l.viewer_id ?? ''] ?? 'family member'}</Text>
               )}
               <Switch label="Glucose" value={l.share_glucose} onChange={v => setShare(l, 'share_glucose', v)} labelSpacing="spread" />
               <Switch label="Meals and photos" value={l.share_meals} onChange={v => setShare(l, 'share_meals', v)} labelSpacing="spread" />
               <Switch label="Activity and sleep" value={l.share_activity} onChange={v => setShare(l, 'share_activity', v)} labelSpacing="spread" />
-              <HStack><Button variant="ghost" label={l.status === 'pending' ? 'Cancel invite' : 'Stop sharing'} clickAction={() => revoke(l)} /></HStack>
+              <HStack><Button variant="ghost" size="sm" label={l.status === 'pending' ? 'Cancel invite' : 'Stop sharing'} clickAction={() => revoke(l)} /></HStack>
             </VStack>
           ))}
           <HStack><Button label="Create an invite code" clickAction={createInvite} /></HStack>
 
           {theirs.map(l => (
-            <Text key={l.id}>{people[l.owner_id] ?? 'A family member'} shares with you: {[
-              l.share_glucose && 'glucose', l.share_meals && 'meals', l.share_activity && 'activity'].filter(Boolean).join(', ') || 'nothing right now'}.</Text>
+            <Text key={l.id} color="secondary">{people[l.owner_id] ?? 'A family member'} shares {[
+              l.share_glucose && 'glucose', l.share_meals && 'meals', l.share_activity && 'activity'].filter(Boolean).join(', ') || 'nothing right now'} with you.</Text>
           ))}
           <TextInput label="Have a code from family?" value={code} onChange={setCode} autoCapitalize="characters"
             placeholder="8 letters and numbers" onEnter={accept} />
           <HStack><Button label="Accept code" isDisabled={code.trim().length < 8} clickAction={accept} /></HStack>
         </VStack>
-      </VStack>
+      </Card>
 
-      <Divider />
+      <Card padding={4}><Feedback uid={uid} /></Card>
 
-      <VStack gap={3}>
-        <Heading level={2}>Your data</Heading>
-        <Text color="secondary">Everything the app keeps about you is stored in Sydney, Australia. You can take a copy or delete it at any time.</Text>
-        <HStack><Button label="Send me my data" isLoading={busy === 'export'} clickAction={async () => {
-          setBusy('export'); setNote(null);
-          try {
-            const r = await exportMyData();
-            setNote({status: 'success', text: `Your data is ready: ${r.readings.toLocaleString('en-AU')} glucose readings and links to ${r.photos} photos (the links work for 7 days).`});
-          } catch (e) { setNote({status: 'error', text: e instanceof Error ? e.message : String(e)}); }
-          setBusy(null);
-        }} /></HStack>
-        {!showDelete ? (
-          <HStack><Button variant="ghost" label="Delete my account and data" clickAction={() => setShowDelete(true)} /></HStack>
-        ) : (
-          <VStack gap={2}>
-            <Text>This permanently deletes your account, every reading, meal, photo, report and coach message, and your family links. It can't be undone. Take a copy first if you want one.</Text>
-            <TextInput label="Type DELETE to confirm" value={confirmText} onChange={setConfirmText} autoCapitalize="characters" />
-            <HStack gap={2}>
-              <Button variant="destructive" label="Delete everything" isDisabled={confirmText.trim() !== 'DELETE'} isLoading={busy === 'delete'} clickAction={async () => {
-                setBusy('delete'); setNote(null);
-                try { await deleteMyAccount(); } catch (e) { setNote({status: 'error', text: e instanceof Error ? e.message : String(e)}); setBusy(null); }
-              }} />
-              <Button variant="ghost" label="Cancel" clickAction={() => { setShowDelete(false); setConfirmText(''); }} />
-            </HStack>
+      <Card padding={4}>
+        <VStack gap={3}>
+          <VStack gap={1}>
+            <Heading level={2}>Your data</Heading>
+            <Text type="supporting">Stored in Sydney, Australia. Take a copy or delete it at any time.</Text>
           </VStack>
-        )}
-      </VStack>
-
-      <Divider />
-
-      <VStack>
-        <VStack gap={2}>
-          <Text color="secondary">1000 Evenings gives wellness information only. It does not replace your Dexcom alarms or advice from your doctor or diabetes educator.</Text>
-          <HStack><Button variant="destructive" label="Sign out" clickAction={async () => { await supabase.auth.signOut(); }} /></HStack>
+          <HStack gap={2} wrap="wrap">
+            <Button label="Send me my data" isLoading={busy === 'export'} clickAction={async () => {
+              setBusy('export'); setNote(null);
+              try {
+                const r = await exportMyData();
+                setNote({status: 'success', text: `Your data is ready: ${r.readings.toLocaleString('en-AU')} glucose readings and links to ${r.photos} photos (the links work for 7 days).`});
+              } catch (e) { setNote({status: 'error', text: e instanceof Error ? e.message : String(e)}); }
+              setBusy(null);
+            }} />
+            {!showDelete && <Button variant="ghost" label="Delete my account and data" clickAction={() => setShowDelete(true)} />}
+          </HStack>
+          {showDelete && (
+            <VStack gap={2}>
+              <Text>This deletes your account and everything in it: readings, meals, photos, reports, coach messages and family links. It can't be undone.</Text>
+              <TextInput label="Type DELETE to confirm" value={confirmText} onChange={setConfirmText} autoCapitalize="characters" />
+              <HStack gap={2}>
+                <Button variant="destructive" label="Delete everything" isDisabled={confirmText.trim() !== 'DELETE'} isLoading={busy === 'delete'} clickAction={async () => {
+                  setBusy('delete'); setNote(null);
+                  try { await deleteMyAccount(); } catch (e) { setNote({status: 'error', text: e instanceof Error ? e.message : String(e)}); setBusy(null); }
+                }} />
+                <Button variant="ghost" label="Cancel" clickAction={() => { setShowDelete(false); setConfirmText(''); }} />
+              </HStack>
+            </VStack>
+          )}
         </VStack>
+      </Card>
+
+      <VStack gap={2}>
+        <Text type="supporting">Wellness information only. Your Dexcom alarms and your doctor stay in charge.</Text>
+        <HStack><Button variant="ghost" label="Sign out" clickAction={async () => { await supabase.auth.signOut(); }} /></HStack>
       </VStack>
     </VStack>
   );
@@ -187,9 +177,14 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
 
 function AppearanceSettings() {
   const {colour, look, setColour, setLook} = useAppearance();
+  const {unit, setUnit} = useUnits();
   return (
     <VStack gap={3}>
-      <Heading level={2}>Appearance</Heading>
+      <Heading level={2}>Display</Heading>
+      <SegmentedControl label="Glucose unit" value={unit} layout="fill" onChange={v => { setUnit(v as Unit); track('appearance_changed', {source: 'unit_' + v}); }}>
+        <SegmentedControlItem value="mmol/L" label="mmol/L" />
+        <SegmentedControlItem value="mg/dL" label="mg/dL" />
+      </SegmentedControl>
       <SegmentedControl label="Colour" value={colour} layout="fill"
         onChange={v => { setColour(v as Colour); track('appearance_changed', {source: 'colour_' + v}); }}>
         {COLOURS.map(c => <SegmentedControlItem key={c.value} value={c.value} label={c.label} />)}

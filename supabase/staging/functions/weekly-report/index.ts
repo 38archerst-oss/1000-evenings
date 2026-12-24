@@ -8,6 +8,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
 import type {SupabaseClient} from 'npm:@supabase/supabase-js@2.121.0';
 import {admin, cors, json, userFrom} from '../_shared/http.ts';
 import {sydneyDay, weekNumbers} from '../_shared/week_numbers.ts';
+import {inUnit, unitOf} from '../_shared/units.ts';
 
 const MODEL = 'claude-sonnet-5-5';
 const DAY = 864e5;
@@ -17,11 +18,11 @@ const SYSTEM = `You write a short weekly note for a person using 1000 Evenings, 
 You are given this week's numbers, worked out by the app from their own CGM readings, logged meals, steps and sleep, plus last week's for comparison.
 
 Write:
-- summary: 3 to 5 short sentences, under 100 words, in plain, warm Australian English. Say what went well first, then the meals that rose most, then anything notable about walks, steps or sleep, then finger-pricks if there were any. Use only numbers given to you, rounded as given, in mmol/L. Write thousands with a comma (4,596 steps).
+- summary: 3 to 5 short sentences, under 100 words, in plain, warm Australian English. Say what went well first, then the meals that rose most, then anything notable about walks, steps or sleep, then finger-pricks if there were any. Use only numbers given to you, rounded as given, in their unit (glucose_unit: mmol/L or mg/dL; never convert). Write thousands with a comma (4,596 steps).
 - focus: one small, specific thing to try next week, under 25 words, built from their own data (for example a walk after the dinner that rose most, dhal or vegetables before the rice, or a swap they already eat on other days). Start with a verb. Do not start with "Try".
 
 Finger-pricks (finger_pricks) are kept apart from the sensor (CGM). If there were any, add one sentence:
-- With at least 3 compared with the sensor: how many, the usual gap (usual_gap_mmol) and whether the sensor read higher or lower on average (sensor_minus_finger_average_mmol; under 0.3 either way is "about the same"). Say once that a sensor reads the fluid under the skin and runs 5 to 15 minutes behind blood, so some gap is normal.
+- With at least 3 compared with the sensor: how many, the usual gap (usual_gap_mmol) and whether the sensor read higher or lower on average (sensor_minus_finger_average_mmol; under 0.3 mmol/L or 5 mg/dL either way is "about the same"). Say once that a sensor reads the fluid under the skin and runs 5 to 15 minutes behind blood, so some gap is normal.
 - With fewer: just how many and their range.
 - If there is no sensor data this week (glucose_this_week is null), describe the finger-pricks instead (how many, lowest and highest, and the "marked" meal times when given), and don't describe curves, rises or time in range.
 - Never tell them to calibrate, to trust one over the other, or to act on a difference.
@@ -30,8 +31,8 @@ Rules you never break:
 - Compare the person only with their own earlier numbers, never with other people.
 - No diagnosis: never say or suggest they have, or are at risk of, diabetes or pre-diabetes.
 - Nothing about medicine or insulin: no doses, timing, starting or stopping.
-- Don't set or judge clinical targets. Time at 3.9-10 mmol/L is a description, not a score.
-- If the numbers show readings below 3.9 or above 15 mmol/L, add once, plainly: "If you feel unwell, check with a finger-prick and follow the plan from your doctor; in an emergency call 000."
+- Don't set or judge clinical targets. Time at 3.9-10 mmol/L (70-180 mg/dL; in39to10) is a description, not a score.
+- If the numbers show readings below 3.9 or above 15 mmol/L (70 or 270 mg/dL), add once, plainly: "If you feel unwell, check with a finger-prick and follow the plan from your doctor; in an emergency call 000."
 - If there is too little data for a point, say so briefly instead of guessing.
 - No emojis, no exclamation marks.`;
 
@@ -52,7 +53,7 @@ async function reportFor(db: SupabaseClient, client: Anthropic, uid: string, end
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
       system: [{type: 'text', text: SYSTEM, cache_control: {type: 'ephemeral'}}],
       output_config: {effort: 'low', format: {type: 'json_schema', schema: SCHEMA}},
-      messages: [{role: 'user', content: `This week's numbers (JSON):\n${JSON.stringify(numbers)}`}],
+      messages: [{role: 'user', content: `This week's numbers (JSON):\n${JSON.stringify(inUnit(numbers, await unitOf(db, uid)))}`}],
     });
     usage = response.usage ?? {};
     if (response.stop_reason !== 'end_turn') throw new Error(`stopped: ${response.stop_reason}`);
@@ -64,7 +65,7 @@ async function reportFor(db: SupabaseClient, client: Anthropic, uid: string, end
     ok = true;
     return {week: numbers.week, summary: out.summary};
   } finally {
-    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v2', ok,
+    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v3', ok,
       input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null, cache_read_tokens: usage.cache_read_input_tokens ?? null});
   }
 }

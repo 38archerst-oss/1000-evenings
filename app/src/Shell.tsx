@@ -15,6 +15,7 @@ import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/Segment
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {track} from './lib/analytics';
+import {UnitProvider} from './lib/units';
 import {supabase} from './lib/supabase';
 import * as hc from './lib/healthSync';
 import {onReminderTapped, planReminders} from './lib/reminders';
@@ -105,6 +106,7 @@ export function Shell({session}: {session: Session}) {
   );
 
   return (
+    <UnitProvider uid={session.user.id}>
     <AppShell mobileNav={false}>
       <Layout
         contentWidth={640}
@@ -127,6 +129,7 @@ export function Shell({session}: {session: Session}) {
         }
       />
     </AppShell>
+    </UnitProvider>
   );
 }
 

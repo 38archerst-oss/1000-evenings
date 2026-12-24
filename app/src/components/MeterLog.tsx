@@ -14,6 +14,7 @@ import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {Thumbnail} from '@astryxdesign/core/Thumbnail';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {supabase} from '../lib/supabase';
+import {useUnits} from '../lib/units';
 import {capturePhoto, type Photo} from '../lib/photos';
 import {MARKERS, fromMmol, readMeterPhotos, saveMeterAverages, saveMeterReadings, toMmol, uploadMeterPhoto,
   type Draft, type MeterRead, type Unit} from '../lib/meter';
@@ -32,11 +33,11 @@ const blank = (unit: Unit): Draft => ({include: true, value: null, unit, hiLo: '
 
 export function MeterLog({uid, onSaved}: {uid: string; onSaved?: () => void}) {
   const [notice, onNotice] = useState<Note | null>(null);
-  const [unit, setUnit] = useState<Unit>('mmol/L');
+  const {unit, setUnit: savePreference} = useUnits(); // the same unit setting as the rest of the app
   const [batch, setBatch] = useState(() => crypto.randomUUID());
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [paths, setPaths] = useState<string[]>([]);
-  const [drafts, setDrafts] = useState<Draft[]>(() => [blank('mmol/L')]);
+  const [drafts, setDrafts] = useState<Draft[]>(() => [blank(unit)]);
   const [read, setRead] = useState<MeterRead | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -47,19 +48,11 @@ export function MeterLog({uid, onSaved}: {uid: string; onSaved?: () => void}) {
       .eq('user_id', uid).order('measured_at', {ascending: false}).limit(8);
     setRecent((data as Saved[]) ?? []);
   }, [uid]);
-  useEffect(() => {
-    loadRecent();
-    supabase.from('profiles').select('glucose_unit').eq('id', uid).maybeSingle().then(({data}) => {
-      const u = (data?.glucose_unit as Unit) ?? 'mmol/L';
-      setUnit(u); setDrafts(d => d.map(x => (x.value == null ? {...x, unit: u} : x)));
-    });
-  }, [uid, loadRecent]);
+  useEffect(() => { loadRecent(); }, [loadRecent]);
+  // Empty readings follow the unit setting (it can load a moment after this opens).
+  useEffect(() => { setDrafts(d => d.map(x => (x.value == null ? {...x, unit} : x))); }, [unit]);
 
-  const chooseUnit = async (u: Unit) => {
-    setUnit(u);
-    setDrafts(d => d.map(x => (x.value == null ? {...x, unit: u} : x)));
-    await supabase.from('profiles').update({glucose_unit: u}).eq('id', uid);
-  };
+  const chooseUnit = (u: Unit) => savePreference(u);
 
   const run = async (key: string, fn: () => Promise<Note | void>) => {
     setBusy(key); onNotice(null);

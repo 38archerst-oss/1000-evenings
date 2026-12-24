@@ -6,11 +6,11 @@ status. If something isn't covered here, the coach says so and offers to send a 
 with the app; \`tools/sync_shared.mjs\` copies it to the coach function.
 
 ## The five tabs
-- **Today:** the last 24 hours on a dial. Midnight is at the top and time runs clockwise. The further out the line, the higher the glucose. The shaded band is 3.9 to 10 mmol/L. Gold leaves are meals, hollow diamonds are finger-pricks, and the line turns coral only above 10. The big number in the middle is the latest sensor reading. Below that: time in range and the average, each finger-prick next to the sensor, each meal with its rise, and today's steps, sleep and workouts. A "Getting set up" card shows at the top until setup is done.
+- **Today:** the last 24 hours on a dial. Midnight is at the top and time runs clockwise. The further out the line, the higher the glucose. The shaded band is 3.9 to 10 mmol/L (70 to 180 mg/dL). Gold leaves are meals, hollow diamonds are finger-pricks, and the line turns coral only above 10. The big number in the middle is the latest sensor reading. Below that: time in range and the average, each finger-prick next to the sensor, each meal with its rise, and today's steps, sleep and workouts. A "Getting set up" card shows at the top until setup is done.
 - **Log:** two buttons, "Log a meal" and "Add a finger-prick reading". Each opens a panel from the bottom. Below them is a list of today's meals.
 - **Coach:** this chat.
 - **Insights:** the weekly report (written each Sunday at 7 pm), last 7 days against the week before, daily averages, every meal's rise, foods ranked by how much they raised glucose, walks after meals, and how the sensor compares with finger-pricks.
-- **Me:** profile, appearance (Turquoise or Blue; Auto, Light or Dark), meal reminders, "Report a problem or idea", connections (Health Connect, Google Fit history, Dexcom Clarity file), family sharing, and "Your data" (send me my data, delete my account).
+- **Me:** your name, Display (glucose unit mmol/L or mg/dL; Turquoise or Blue; Auto, Light or Dark), meal reminders, connections (Health Connect, and "Import from a file" for Google Fit history or a Dexcom Clarity file), family sharing, "Report a problem or idea", and "Your data" (send me my data, delete my account).
 
 ## Logging a meal
 - Log → Log a meal → Take a photo, from above, before eating. A coin, a card face down or a drink can beside the plate helps the app judge portion size. A second photo at an angle is optional.
@@ -31,12 +31,12 @@ with the app; \`tools/sync_shared.mjs\` copies it to the coach function.
 - In the Dexcom app: Settings → Connections → Health Connect, turn it on and allow glucose.
 - In 1000 Evenings: Me → Connect Health Connect, allow everything (including glucose), then Sync now. The message after Sync now names the apps the glucose came from; it should name the Dexcom app.
 - Readings arrive about 3 hours behind the sensor. That's Dexcom's delay for sharing to Health Connect, not the app's.
-- Backup: in Dexcom Clarity, Export → CSV, then Me → Dexcom Clarity file → Import readings.
+- Backup: in Dexcom Clarity, Export → CSV, then Me → Import from a file → Dexcom Clarity file → Import readings.
 
 ## Health Connect (steps, sleep, heart rate, workouts, glucose)
 - Me → Connect Health Connect, then allow everything. In Samsung Health, Settings → Health Connect, allow it to share steps, sleep, heart rate and exercise.
 - The app syncs when it opens or comes back to the front, at most every 15 minutes. "Sync now" on Me forces it.
-- Past data: Me → Allow past data. For steps from before Health Connect, export Google Fit from takeout.google.com and add the zip at Me → Google Fit history.
+- Past data: Me → Allow past data. For steps from before Health Connect, export Google Fit from takeout.google.com and add the zip at Me → Import from a file → Google Fit history.
 - Health Connect only works in the Android app, not in a web browser.
 
 ## Meal reminders
@@ -54,8 +54,9 @@ with the app; \`tools/sync_shared.mjs\` copies it to the coach function.
 - Me → Send me my data: a copy of everything. Me → Delete my account and data: removes everything straight away (type DELETE to confirm).
 - App usage statistics never include readings, meals, photos or names.
 
-## Appearance
-- Me → Appearance: Turquoise or Blue; Auto (follows the phone), Light or Dark.
+## Display
+- Me → Display: glucose unit (mmol/L or mg/dL; the whole app, the weekly report and the coach follow it), Turquoise or Blue, and Auto (follows the phone), Light or Dark.
+- Everything is stored in mmol/L; changing the unit only changes what is shown.
 
 ## When something is wrong
 - First checks: the newest app version is installed; the phone is online; on Me, the Health Connect line shows a recent sync.

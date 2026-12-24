@@ -50,7 +50,7 @@ export function sampleWeeks(days = 21) {
     for (const [i, slot] of [[0, 8], [1, 13], [2, 19.5]] as const) {
       const dish = {...pick(i)}; const at = new Date(day); at.setHours(Math.floor(slot), (slot % 1) * 60);
       const walk = slot === 19.5 && d % 3 === 0;
-      meals.push({id: `m${d}-${i}`, eaten_at: at.toISOString(), meal_type: dish.type, items: dish.items, carbs_g: Math.round(40 + dish.rise * 15), photo_paths: [],
+      meals.push({id: `m${d}-${i}`, eaten_at: at.toISOString(), meal_type: (['breakfast', 'lunch', 'dinner'] as const)[i], items: dish.items, carbs_g: Math.round(40 + dish.rise * 15), photo_paths: [],
         rise: dish.rise * (walk ? 0.6 : 1) * (0.85 + ((d * 7 + i) % 5) * 0.08), walk});
       if (walk) workouts.push({start_at: new Date(at.getTime() + 20 * 60e3).toISOString(), end_at: new Date(at.getTime() + 45 * 60e3).toISOString(), workout_type: 'walking', avg_hr: 102});
     }

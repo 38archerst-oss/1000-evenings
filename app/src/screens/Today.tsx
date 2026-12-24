@@ -11,6 +11,7 @@ import {DayDial, FingerMark, Petal, RANGE} from '../components/DayDial';
 import {SetupChecklist} from '../components/SetupChecklist';
 import {compareFingerpricks, fingerpricks, mealResponse, oneSource, type FingerCheck, type MealResponse, type Point} from '../lib/glucoseMetrics';
 import {supabase} from '../lib/supabase';
+import {useUnits} from '../lib/units';
 import {localDay} from '../lib/healthSync';
 import {PREVIEW, sampleDay, sampleMeals, sampleReadings, sampleWorkouts} from '../lib/previewData';
 
@@ -20,6 +21,7 @@ type Meal = {id: string; eaten_at: string; meal_type: string | null; items: {nam
 type Workout = {start_at: string; end_at: string; workout_type: string; avg_hr: number | null; active_kcal: number | null};
 
 export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {name: string; uid: string; refreshKey?: number; viewingOther?: boolean; onGo?: (tab: 'log' | 'me', panel?: 'meal' | 'reading') => void}) {
+  const u = useUnits();
   const [readings, setReadings] = useState<Reading[] | null>(null);
   const [today, setToday] = useState<Day | null>(null);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -88,7 +90,7 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {
                   </VStack>
                   {r ? (
                     <VStack gap={0} hAlign="end">
-                      <Text type="code" size="lg" color={high ? undefined : 'primary'} style={high ? {color: 'var(--color-text-error)'} : undefined}>+{r.rise.toFixed(1)}</Text>
+                      <Text type="code" size="lg" color={high ? undefined : 'primary'} style={high ? {color: 'var(--color-text-error)'} : undefined}>{u.d(r.rise)}</Text>
                       <Text type="supporting">rise</Text>
                     </VStack>
                   ) : m.carbs_g != null && <Text color="secondary" hasTabularNumbers>{Math.round(m.carbs_g)} g carbs</Text>}
@@ -96,7 +98,7 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {
               </Card>
             );
           })}
-          <Text type="supporting">Rise is mmol/L from before the meal to its peak, over the next 3 hours.</Text>
+          <Text type="supporting">Rise is {u.unit} from before the meal to its peak, over the next 3 hours.</Text>
         </VStack>
       )}
 
@@ -122,6 +124,7 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {
 }
 
 function GlucoseDial({readings, series, fingers, meals, responses}: {readings: Reading[] | null; series: Point[]; fingers: Point[]; meals: Meal[]; responses: Map<string, MealResponse | null>}) {
+  const u = useUnits();
   if (readings === null) return <Card><Text color="secondary">Loading glucose…</Text></Card>;
   if (!series.length && !fingers.length) {
     return (
@@ -142,21 +145,21 @@ function GlucoseDial({readings, series, fingers, meals, responses}: {readings: R
   const ageH = (Date.now() - last.t) / 3600e3;
   const note = (sensor ? '' : 'finger-prick, ') + (ageH >= 1 ? `${Math.round(ageH)} h ago` : `at ${time(new Date(last.t).toISOString())}`);
   const dialMeals = meals.map(m => ({t: Date.parse(m.eaten_at), high: (responses.get(m.id)?.peak ?? 0) > RANGE.high}));
-  const label = `Glucose for the last 24 hours on a clock face. Latest ${last.mmol.toFixed(1)} mmol/L, ${note}. ` +
-    (sensor ? `${Math.round(inRange * 100)}% of the time at ${RANGE.low} to ${RANGE.high}. ` : '') + `${meals.length} meals and ${fingers.length} finger-pricks marked.`;
+  const label = `Glucose for the last 24 hours on a clock face. Latest ${u.g(last.mmol)} ${u.unit}, ${note}. ` +
+    (sensor ? `${Math.round(inRange * 100)}% of the time at ${u.band} ${u.unit}. ` : '') + `${meals.length} meals and ${fingers.length} finger-pricks marked.`;
 
   return (
     <VStack gap={4}>
       <VStack gap={2}>
         <DayDial series={series} meals={dialMeals} fingers={fingers} vMax={vMax} label={label}
-          centre={{value: last.mmol.toFixed(1), unit: 'mmol/L', note}} />
+          centre={{value: u.g(last.mmol), unit: u.unit, note}} />
         <HStack gap={4} justify="center" wrap="wrap">
           <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-text-primary)" strokeWidth="3" strokeLinecap="round" /></svg>} text="Sensor" />
           <Legend swatch={<Petal size={18} />} text="Meal" />
           {fingers.length > 0 && <Legend swatch={<FingerMark />} text="Finger-prick" />}
-          <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-error)" strokeWidth="3" strokeLinecap="round" /></svg>} text={`Above ${RANGE.high}`} />
+          <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-error)" strokeWidth="3" strokeLinecap="round" /></svg>} text={`Above ${u.g(RANGE.high).replace('.0', '')}`} />
         </HStack>
-        <Text type="supporting" justify="center">Midnight at the top. Further out means higher; the band is {RANGE.low}–{RANGE.high} mmol/L.</Text>
+        <Text type="supporting" justify="center">Midnight at the top. Further out means higher; the band is {u.band} {u.unit}.</Text>
       </VStack>
       {sensor && <Grid columns={2} gap={3}>
         <Card padding={3}>
@@ -169,8 +172,8 @@ function GlucoseDial({readings, series, fingers, meals, responses}: {readings: R
         <Card padding={3}>
           <VStack gap={0.5}>
             <Text type="supporting">Average</Text>
-            <Text type="code" size="2xl">{avg.toFixed(1)}</Text>
-            <Text type="supporting">mmol/L</Text>
+            <Text type="code" size="2xl">{u.g(avg)}</Text>
+            <Text type="supporting">{u.unit}</Text>
           </VStack>
         </Card>
       </Grid>}
@@ -181,8 +184,9 @@ function GlucoseDial({readings, series, fingers, meals, responses}: {readings: R
 
 /** Each finger-prick next to what the sensor read at that moment, so the difference between the two is easy to see. */
 function FingerChecks({fingers, checks, hasSensor}: {fingers: Point[]; checks: FingerCheck[]; hasSensor: boolean}) {
+  const u = useUnits();
   const byT = new Map(checks.map(c => [c.t, c]));
-  const gap = (c: FingerCheck) => Math.abs(c.diff) < 0.3 ? 'about the same' : `${Math.abs(c.diff).toFixed(1)} ${c.diff > 0 ? 'higher' : 'lower'}`;
+  const gap = (c: FingerCheck) => Math.abs(c.diff) < 0.3 ? 'about the same' : `${u.d(c.diff).slice(1)} ${c.diff > 0 ? 'higher' : 'lower'}`;
   const when = (t: number) => (new Date(t).toDateString() === new Date().toDateString() ? '' : 'Yesterday, ') + time(new Date(t).toISOString());
   return (
     <VStack gap={2}>
@@ -192,8 +196,8 @@ function FingerChecks({fingers, checks, hasSensor}: {fingers: Point[]; checks: F
           const c = byT.get(p.t);
           return (
             <ListItem key={p.t} startContent={<FingerMark size={20} />} label={when(p.t)}
-              description={c ? `Sensor ${c.sensor.toFixed(1)}, ${gap(c)}` : hasSensor ? 'No sensor reading close by' : 'No sensor worn'}
-              endContent={<Text type="code" size="lg">{p.mmol.toFixed(1)}</Text>} />
+              description={c ? `Sensor ${u.g(c.sensor)}, ${gap(c)}` : hasSensor ? 'No sensor reading close by' : 'No sensor worn'}
+              endContent={<Text type="code" size="lg">{u.g(p.mmol)}</Text>} />
           );
         })}
       </List>
