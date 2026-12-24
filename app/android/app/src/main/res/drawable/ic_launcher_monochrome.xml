@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1000 Evenings symbol (Sunset lines) for the adaptive launcher icon, in Deep Lagoon colours. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M36.64,50.28A17.36,17.36 0 0 1 71.36,50.28Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M31.68,54.0H76.32A2.48,2.48 0 0 1 76.32,58.96H31.68A2.48,2.48 0 0 1 31.68,54.0ZM39.12,62.06H68.88A2.48,2.48 0 0 1 68.88,67.02H39.12A2.48,2.48 0 0 1 39.12,62.06ZM47.8,70.12H60.2A2.48,2.48 0 0 1 60.2,75.08H47.8A2.48,2.48 0 0 1 47.8,70.12Z"/>
+</vector>

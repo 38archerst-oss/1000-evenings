@@ -1,7 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -128,7 +127,6 @@ export function MeterLog({uid, onSaved}: {uid: string; onSaved?: () => void}) {
 
   return (
     <VStack gap={4}>
-      <Heading level={2}>Finger-prick reading</Heading>
       {notice && <Banner status={notice.status} title={notice.text} />}
       <SegmentedControl label="Unit" value={unit} onChange={v => chooseUnit(v as Unit)} size="sm">
         <SegmentedControlItem value="mmol/L" label="mmol/L" />
@@ -136,7 +134,7 @@ export function MeterLog({uid, onSaved}: {uid: string; onSaved?: () => void}) {
       </SegmentedControl>
 
       <VStack gap={2}>
-        <Text color="secondary">Photograph the meter screen: a result, or a memory screen with several readings. Add up to {MAX_PHOTOS} photos and the app reads them all.</Text>
+        <Text color="secondary" size="sm">Photograph the meter screen, or type the number in below. Up to {MAX_PHOTOS} photos, including memory screens.</Text>
         {photos.length > 0 && (
           <HStack gap={2} wrap="wrap">
             {photos.map((p, i) => (

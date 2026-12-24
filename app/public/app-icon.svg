@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="1000 Evenings app icon">
-  <rect width="1024" height="1024" fill="#142A36"/>
+  <rect width="1024" height="1024" fill="#0A2426"/>
   <g transform="translate(212 182) scale(6)">
-    <path d="M22 50 A28 28 0 0 1 78 50 Z" fill="#EFA84F"/>
-    <rect x="10" y="56" width="80" height="8" rx="4" fill="#FAF6F0"/>
-    <rect x="22" y="69" width="56" height="8" rx="4" fill="#FAF6F0"/>
-    <rect x="36" y="82" width="28" height="8" rx="4" fill="#FAF6F0"/>
+    <path d="M22 50 A28 28 0 0 1 78 50 Z" fill="#5EE0D3"/>
+    <rect x="10" y="56" width="80" height="8" rx="4" fill="#EAF6F5"/>
+    <rect x="22" y="69" width="56" height="8" rx="4" fill="#EAF6F5"/>
+    <rect x="36" y="82" width="28" height="8" rx="4" fill="#EAF6F5"/>
   </g>
 </svg>
