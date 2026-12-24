@@ -40,6 +40,9 @@ List the applied migrations with the Supabase MCP `list_migrations` tool (projec
   of `docs/app-help.md` made by `tools/sync_shared.mjs`) and the person's App status (connections, when data last arrived,
   reminders on or off as sent by the phone). With the person's yes it files a problem report (`file_problem_report` tool → the
   `feedback` table, marked "sent by the coach").
+- Compare (25 Dec 2026, coach-v5): the coach has a `compare` tool (`_shared/compare.ts`) that runs the same comparisons as
+  Insights → Compare two things on the person's last 8 weeks (two periods, typical day, two foods, with and without a walk,
+  weekdays and weekends), converted to their unit, so it quotes worked-out numbers instead of estimating.
 - `coach`: answers a person's question from their own week (`_shared/week_numbers.ts`, shared with the weekly report) and the
   CGM facts in `_shared/coach_knowledge.ts` (a copy of `tools/cgm/coach_knowledge.md` made by `tools/sync_shared.mjs`), inside the
   coach's safety lines. Claude Haiku 5.5 at low effort; at most 40 messages a day; the last 20 messages are sent as history.
