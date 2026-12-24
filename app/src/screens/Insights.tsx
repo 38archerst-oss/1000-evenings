@@ -11,7 +11,8 @@ import {useTheme} from '@astryxdesign/core/theme';
 import {ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, XAxis, YAxis} from 'recharts';
 import {supabase} from '../lib/supabase';
 import {build, loadInsights, type Insights as Data, type MealInsight, type Period} from '../lib/insightsData';
-import {oneSource} from '../lib/glucoseMetrics';
+import {fingerpricks, oneSource, type FingerCheck, type FingerSummary} from '../lib/glucoseMetrics';
+import {Grid} from '@astryxdesign/core/Grid';
 import {PREVIEW, sampleWeeks} from '../lib/previewData';
 import {track} from '../lib/analytics';
 
@@ -29,7 +30,7 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
     try {
       if (PREVIEW && !viewingOther) {
         const s = sampleWeeks();
-        setData(build(oneSource(s.readings), s.meals, s.workouts, s.activity));
+        setData(build(oneSource(s.readings.filter(r => r.source !== 'fingerprick')), s.meals, s.workouts, s.activity, fingerpricks(s.readings)));
         setReport({week_start: '', created_at: new Date().toISOString(), focus: 'Try a 15-minute walk after two dinners this week, and see whether those evenings rise less.',
           summary: 'Your average glucose was 6.1 mmol/L, a little lower than the week before. Lunches with white rice rose most, about 3.4 mmol/L. On the three evenings you walked after dinner, the rise was about a third smaller.'});
         return;
@@ -71,7 +72,7 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
       )}
 
       {noGlucose && (
-        <Text color="secondary">Most of Insights needs glucose readings. Connect Dexcom or import a Clarity file on the Me tab, and meals will start showing what they did.</Text>
+        <Text color="secondary">Most of Insights needs sensor glucose. Connect Health Connect (with Dexcom sharing on) or import a Clarity file on the Me tab, and meals will start showing what they did.</Text>
       )}
 
       <WeekCompare thisWeek={data.thisWeek} lastWeek={data.lastWeek} />
@@ -111,6 +112,8 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
 
       <WalkCompare meals={data.meals} />
 
+      {data.fingerChecks.length > 0 && <SensorVsFinger checks={data.fingerChecks} gap={data.fingerGap} />}
+
       {data.workouts.length > 0 && (
         <VStack gap={2}>
           <Heading level={2}>Walks and workouts</Heading>
@@ -125,6 +128,42 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
       )}
 
       <Text size="sm" color="secondary">These are patterns in your own numbers, for your own understanding. They are not a diagnosis, and they don't replace advice from your doctor or diabetes educator.</Text>
+    </VStack>
+  );
+}
+
+/** How the sensor compares with finger-pricks taken at the same time, over these 4 weeks. */
+function SensorVsFinger({checks, gap}: {checks: FingerCheck[]; gap: FingerSummary | null}) {
+  if (!gap) return null;
+  const lean = Math.abs(gap.meanDiff) < 0.3 ? 'reads about the same as your finger-pricks on average'
+    : `reads on average ${Math.abs(gap.meanDiff).toFixed(1)} mmol/L ${gap.meanDiff > 0 ? 'higher' : 'lower'} than your finger-pricks`;
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>Sensor and finger-prick</Heading>
+      <Grid columns={2} gap={3}>
+        <Card padding={3}>
+          <VStack gap={0.5}>
+            <Text type="supporting">Usual gap</Text>
+            <Text type="code" size="2xl">{gap.meanAbsDiff.toFixed(1)}</Text>
+            <Text type="supporting">mmol/L, about {gap.meanAbsPct}%</Text>
+          </VStack>
+        </Card>
+        <Card padding={3}>
+          <VStack gap={0.5}>
+            <Text type="supporting">Compared</Text>
+            <Text type="code" size="2xl">{gap.count}</Text>
+            <Text type="supporting">finger-prick{gap.count === 1 ? '' : 's'}</Text>
+          </VStack>
+        </Card>
+      </Grid>
+      <Text color="secondary">Your sensor {lean}.</Text>
+      <List edge="outset">
+        {checks.slice(0, 6).map(c => (
+          <ListItem key={c.t} label={dayTime(new Date(c.t).toISOString())} description={`Finger-prick ${c.finger.toFixed(1)}, sensor ${c.sensor.toFixed(1)}`}
+            endContent={<Text type="code">{c.diff > 0 ? '+' : ''}{c.diff.toFixed(1)}</Text>} />
+        ))}
+      </List>
+      <Text size="sm" color="secondary">The number is the sensor minus the finger-prick. Sensors follow your blood by 5 to 15 minutes, so some gap is normal and it is biggest when glucose is moving fast.</Text>
     </VStack>
   );
 }

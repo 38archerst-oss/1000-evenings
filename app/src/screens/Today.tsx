@@ -7,8 +7,8 @@ import {Card} from '@astryxdesign/core/Card';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Grid} from '@astryxdesign/core/Grid';
-import {DayDial, Petal, RANGE} from '../components/DayDial';
-import {mealResponse, type MealResponse, type Point} from '../lib/glucoseMetrics';
+import {DayDial, FingerMark, Petal, RANGE} from '../components/DayDial';
+import {compareFingerpricks, fingerpricks, mealResponse, oneSource, type FingerCheck, type MealResponse, type Point} from '../lib/glucoseMetrics';
 import {supabase} from '../lib/supabase';
 import {localDay} from '../lib/healthSync';
 import {PREVIEW, sampleDay, sampleMeals, sampleReadings, sampleWorkouts} from '../lib/previewData';
@@ -17,8 +17,6 @@ type Reading = {measured_at: string; mmol: number; source: string};
 type Day = {day: string; steps: number | null; active_kcal: number | null; resting_hr: number | null; sleep_minutes: number | null};
 type Meal = {id: string; eaten_at: string; meal_type: string | null; items: {name: string}[]; carbs_g: number | null};
 type Workout = {start_at: string; end_at: string; workout_type: string; avg_hr: number | null; active_kcal: number | null};
-
-const SOURCE_ORDER = ['dexcom_api', 'health_connect', 'clarity_csv'];
 
 export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: string; uid: string; refreshKey?: number; viewingOther?: boolean}) {
   const [readings, setReadings] = useState<Reading[] | null>(null);
@@ -36,7 +34,7 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
       const {data} = await supabase.from('glucose_readings').select('measured_at, mmol, source').eq('user_id', uid)
         .gte('measured_at', new Date(end.getTime() - 24 * 3600e3).toISOString()).lte('measured_at', end.toISOString())
         .order('measured_at').limit(2000);
-      setReadings(oneSource((data as Reading[]) ?? []));
+      setReadings((data as Reading[]) ?? []);
     } else setReadings([]);
     // Meals for the chart window (or today when there is no glucose yet).
     const windowEnd = last ? new Date(last.measured_at) : new Date();
@@ -55,15 +53,21 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
   }, [uid, viewingOther]);
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  const series: Point[] = (readings ?? []).map(r => ({t: Date.parse(r.measured_at), mmol: Number(r.mmol)}));
-  const responses = new Map(meals.map(m => [m.id, series.length ? mealResponse(series, Date.parse(m.eaten_at)) : null]));
+  // The sensor (CGM) makes the curve; finger-pricks stay separate so the two can be compared.
+  const series: Point[] = oneSource(readings ?? []);
+  const cgm = (readings ?? []).some(r => r.source !== 'fingerprick') ? series : []; // oneSource falls back to finger-pricks when they are all there is
+  const fingers = fingerpricks(readings ?? []);
+  const checks = compareFingerpricks(cgm, fingers);
+  const responses = new Map(meals.map(m => [m.id, cgm.length ? mealResponse(cgm, Date.parse(m.eaten_at)) : null]));
 
   return (
     <VStack gap={6}>
       <PageTitle title={viewingOther ? `${name}'s day` : new Date().toLocaleDateString('en-AU', {weekday: 'long'})}
         subtitle={viewingOther ? 'Read only' : new Date().toLocaleDateString('en-AU', {day: 'numeric', month: 'long'})} />
 
-      <GlucoseDial readings={readings} series={series} meals={meals} responses={responses} />
+      <GlucoseDial readings={readings} series={cgm} fingers={fingers} meals={meals} responses={responses} />
+
+      {fingers.length > 0 && <FingerChecks fingers={fingers} checks={checks} hasSensor={cgm.length > 0} />}
 
       {meals.length > 0 && (
         <VStack gap={3}>
@@ -114,41 +118,44 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
   );
 }
 
-function GlucoseDial({readings, series, meals, responses}: {readings: Reading[] | null; series: Point[]; meals: Meal[]; responses: Map<string, MealResponse | null>}) {
+function GlucoseDial({readings, series, fingers, meals, responses}: {readings: Reading[] | null; series: Point[]; fingers: Point[]; meals: Meal[]; responses: Map<string, MealResponse | null>}) {
   if (readings === null) return <Card><Text color="secondary">Loading glucose…</Text></Card>;
-  if (!series.length) {
+  if (!series.length && !fingers.length) {
     return (
       <Card>
         <VStack gap={1}>
           <Heading level={2}>Glucose</Heading>
-          <Text color="secondary">No readings yet. Connect Dexcom or Health Connect on the Me tab, or import a Clarity file.</Text>
+          <Text color="secondary">No readings yet. Connect Health Connect on the Me tab, add a finger-prick on Log, or import a Clarity file.</Text>
         </VStack>
       </Card>
     );
   }
-  const last = series[series.length - 1];
-  const avg = series.reduce((a, p) => a + p.mmol, 0) / series.length;
-  const inRange = series.filter(p => p.mmol >= RANGE.low && p.mmol <= RANGE.high).length / series.length;
-  const vMax = Math.max(14, Math.ceil(Math.max(...series.map(p => p.mmol)) + 1));
+  // With no sensor, the dial shows the finger-pricks alone and the centre shows the latest one.
+  const sensor = series.length > 0;
+  const last = sensor ? series[series.length - 1] : fingers[fingers.length - 1];
+  const avg = sensor ? series.reduce((a, p) => a + p.mmol, 0) / series.length : 0;
+  const inRange = sensor ? series.filter(p => p.mmol >= RANGE.low && p.mmol <= RANGE.high).length / series.length : 0;
+  const vMax = Math.max(14, Math.ceil(Math.max(...series.map(p => p.mmol), ...fingers.map(p => p.mmol)) + 1));
   const ageH = (Date.now() - last.t) / 3600e3;
-  const note = ageH >= 1 ? `${Math.round(ageH)} h ago` : `at ${time(new Date(last.t).toISOString())}`;
+  const note = (sensor ? '' : 'finger-prick, ') + (ageH >= 1 ? `${Math.round(ageH)} h ago` : `at ${time(new Date(last.t).toISOString())}`);
   const dialMeals = meals.map(m => ({t: Date.parse(m.eaten_at), high: (responses.get(m.id)?.peak ?? 0) > RANGE.high}));
   const label = `Glucose for the last 24 hours on a clock face. Latest ${last.mmol.toFixed(1)} mmol/L, ${note}. ` +
-    `${Math.round(inRange * 100)}% of the time at ${RANGE.low} to ${RANGE.high}. ${meals.length} meals marked.`;
+    (sensor ? `${Math.round(inRange * 100)}% of the time at ${RANGE.low} to ${RANGE.high}. ` : '') + `${meals.length} meals and ${fingers.length} finger-pricks marked.`;
 
   return (
     <VStack gap={4}>
       <VStack gap={2}>
-        <DayDial series={series} meals={dialMeals} vMax={vMax} label={label}
+        <DayDial series={series} meals={dialMeals} fingers={fingers} vMax={vMax} label={label}
           centre={{value: last.mmol.toFixed(1), unit: 'mmol/L', note}} />
         <HStack gap={4} justify="center" wrap="wrap">
-          <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-text-primary)" strokeWidth="3" strokeLinecap="round" /></svg>} text="Glucose" />
+          <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-text-primary)" strokeWidth="3" strokeLinecap="round" /></svg>} text="Sensor" />
           <Legend swatch={<Petal size={18} />} text="Meal" />
+          {fingers.length > 0 && <Legend swatch={<FingerMark />} text="Finger-prick" />}
           <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-error)" strokeWidth="3" strokeLinecap="round" /></svg>} text={`Above ${RANGE.high}`} />
         </HStack>
         <Text type="supporting" justify="center">Midnight at the top. Further out means higher; the band is {RANGE.low}–{RANGE.high} mmol/L.</Text>
       </VStack>
-      <Grid columns={2} gap={3}>
+      {sensor && <Grid columns={2} gap={3}>
         <Card padding={3}>
           <VStack gap={0.5}>
             <Text type="supporting">In range</Text>
@@ -163,8 +170,37 @@ function GlucoseDial({readings, series, meals, responses}: {readings: Reading[] 
             <Text type="supporting">mmol/L</Text>
           </VStack>
         </Card>
-      </Grid>
+      </Grid>}
       <Text type="supporting">Dexcom data arrives a few hours late. Your Dexcom app stays in charge of alarms.</Text>
+    </VStack>
+  );
+}
+
+/** Each finger-prick next to what the sensor read at that moment, so the difference between the two is easy to see. */
+function FingerChecks({fingers, checks, hasSensor}: {fingers: Point[]; checks: FingerCheck[]; hasSensor: boolean}) {
+  const byT = new Map(checks.map(c => [c.t, c]));
+  const gap = (c: FingerCheck) => Math.abs(c.diff) < 0.3 ? 'about the same' : `${Math.abs(c.diff).toFixed(1)} ${c.diff > 0 ? 'higher' : 'lower'}`;
+  const when = (t: number) => (new Date(t).toDateString() === new Date().toDateString() ? '' : 'Yesterday, ') + time(new Date(t).toISOString());
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>Finger-pricks</Heading>
+      <List edge="outset">
+        {[...fingers].reverse().map(p => {
+          const c = byT.get(p.t);
+          return (
+            <ListItem key={p.t} startContent={<FingerMark size={20} />} label={when(p.t)}
+              description={c ? `Sensor ${c.sensor.toFixed(1)}, ${gap(c)}` : hasSensor ? 'No sensor reading close by' : 'No sensor worn'}
+              endContent={<Text type="code" size="lg">{p.mmol.toFixed(1)}</Text>} />
+          );
+        })}
+      </List>
+      {checks.length > 0 && (
+        <Text type="supporting">
+          A sensor reads the fluid under your skin, which follows your blood by about 5 to 15 minutes, so the two rarely match
+          exactly. The gap is biggest when glucose is rising or falling fast, such as after a meal. If they disagree a lot, or
+          how you feel doesn't match the sensor, Dexcom's advice is to use your meter.
+        </Text>
+      )}
     </VStack>
   );
 }
@@ -181,13 +217,6 @@ function mergeDay(rows: (Day & {source: string})[]): Day | null {
     resting_hr: pick('resting_hr') as number | null, sleep_minutes: pick('sleep_minutes') as number | null};
 }
 
-/** When readings come from more than one route, show the most complete one so the curve isn't doubled. */
-function oneSource(rows: Reading[]): Reading[] {
-  const counts = new Map<string, number>();
-  rows.forEach(r => counts.set(r.source, (counts.get(r.source) ?? 0) + 1));
-  const best = [...counts.entries()].sort((a, b) => b[1] - a[1] || SOURCE_ORDER.indexOf(a[0]) - SOURCE_ORDER.indexOf(b[0]))[0]?.[0];
-  return rows.filter(r => r.source === best);
-}
 const fmt = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('en-AU'));
 const hoursMins = (m: number) => `${Math.floor(m / 60)} h ${m % 60} min`;
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-AU', {hour: 'numeric', minute: '2-digit'});

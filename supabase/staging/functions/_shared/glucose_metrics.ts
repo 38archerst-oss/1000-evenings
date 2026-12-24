@@ -37,6 +37,49 @@ export function oneSource(rows: Reading[], order = ['dexcom_api', 'health_connec
   return rows.filter(r => r.source === best).map(r => ({t: Date.parse(r.measured_at), mmol: Number(r.mmol)})).sort((a, b) => a.t - b.t);
 }
 
+/**
+ * Finger-prick readings, kept apart from the sensor curve. The same reading entered twice (typed into the app and also
+ * sent by a meter's own app through Health Connect) counts once: within 3 minutes and 0.2 mmol/L of each other.
+ */
+export function fingerpricks(rows: Reading[]): Point[] {
+  const pts = rows.filter(r => r.source === 'fingerprick').map(r => ({t: Date.parse(r.measured_at), mmol: Number(r.mmol)})).sort((a, b) => a.t - b.t);
+  const out: Point[] = [];
+  for (const p of pts) {
+    if (out.some(q => Math.abs(p.t - q.t) <= 3 * MIN && Math.abs(p.mmol - q.mmol) < 0.2)) continue;
+    out.push(p);
+  }
+  return out;
+}
+
+/** One finger-prick next to what the sensor read at the same moment. diff = sensor − finger (positive: sensor higher). */
+export type FingerCheck = {t: number; finger: number; sensor: number; diff: number};
+export type FingerSummary = {count: number; meanDiff: number; meanAbsDiff: number; meanAbsPct: number};
+
+/**
+ * The sensor's value at each finger-prick, read off the curve between the readings either side (both within 15 min).
+ * Finger-pricks with no sensor reading close by are left out.
+ */
+export function compareFingerpricks(cgm: Point[], fingers: Point[]): FingerCheck[] {
+  const out: FingerCheck[] = [];
+  for (const f of fingers) {
+    const j = cgm.findIndex(p => p.t >= f.t);
+    if (j < 0) continue;
+    const b = cgm[j], a = cgm[j - 1] ?? b;
+    if (b.t - f.t > 15 * MIN || f.t - a.t > 15 * MIN) continue;
+    const sensor = b.t === a.t ? b.mmol : a.mmol + ((b.mmol - a.mmol) * (f.t - a.t)) / (b.t - a.t);
+    out.push({t: f.t, finger: round(f.mmol), sensor: round(sensor), diff: round(sensor - f.mmol)});
+  }
+  return out;
+}
+
+/** How far apart sensor and finger-prick usually are. meanAbsPct is the average gap as a share of the finger-prick. */
+export function fingerSummary(checks: FingerCheck[]): FingerSummary | null {
+  if (!checks.length) return null;
+  const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
+  return {count: checks.length, meanDiff: round(mean(checks.map(c => c.diff))), meanAbsDiff: round(mean(checks.map(c => Math.abs(c.diff)))),
+    meanAbsPct: Math.round(mean(checks.map(c => (100 * Math.abs(c.diff)) / c.finger)))};
+}
+
 /** Typical minutes between readings (5 for Dexcom, 1 for Libre, 15 for some others). */
 export function stepMinutes(series: Point[]): number {
   if (series.length < 3) return 5;

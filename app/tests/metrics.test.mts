@@ -5,7 +5,7 @@ import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {exerciseResponse, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
+import {compareFingerpricks, exerciseResponse, fingerSummary, fingerpricks, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
 const file = join(mkdtempSync(join(tmpdir(), 'metrics-')), 'cases.json');
 execFileSync('python3', [fileURLToPath(new URL('./make_metric_cases.py', import.meta.url)), file]);
 const cases = JSON.parse(readFileSync(file, 'utf8'));
@@ -47,4 +47,12 @@ check(sm.readings === day.length && sm.above10 > 0 && sm.below39 > 0 && sm.in39t
 const two = oneSource([{measured_at: '2026-12-20T12:00:00Z', mmol: 5, source: 'health_connect'}, {measured_at: '2026-12-20T12:00:00Z', mmol: 5.1, source: 'dexcom_api'},
   {measured_at: '2026-12-20T12:05:00Z', mmol: 5.2, source: 'dexcom_api'}, {measured_at: '2026-12-20T12:07:00Z', mmol: 9, source: 'fingerprick'}]);
 check(two.length === 2 && two[0].mmol === 5.1, 'one route kept when readings arrive twice');
+const fp = fingerpricks([{measured_at: '2026-12-20T12:07:00Z', mmol: 6.5, source: 'fingerprick'}, {measured_at: '2026-12-20T12:08:00Z', mmol: 6.5, source: 'fingerprick'},
+  {measured_at: '2026-12-20T15:00:00Z', mmol: 8, source: 'fingerprick'}, {measured_at: '2026-12-20T12:05:00Z', mmol: 6, source: 'dexcom_api'}]);
+check(fp.length === 2 && fp[0].mmol === 6.5, 'finger-pricks kept apart, the same reading entered twice counted once');
+const cgm = [{t: at(0), mmol: 6}, {t: at(5), mmol: 7}, {t: at(10), mmol: 8}, {t: at(60), mmol: 5}];
+const fc = compareFingerpricks(cgm, [{t: at(7), mmol: 7}, {t: at(35), mmol: 6}, {t: at(120), mmol: 5}]);
+check(fc.length === 1 && fc[0].sensor === 7.4 && fc[0].diff === 0.4, 'sensor read off the curve at the finger-prick; none when no reading within 15 min');
+const fs = fingerSummary([{t: 0, finger: 5, sensor: 6, diff: 1}, {t: 1, finger: 10, sensor: 9, diff: -1}])!;
+check(fs.count === 2 && fs.meanDiff === 0 && fs.meanAbsDiff === 1 && fs.meanAbsPct === 15, 'average gap, average size of gap, and as a share');
 process.exitCode = bad ? 1 : 0;

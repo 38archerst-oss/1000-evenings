@@ -51,7 +51,7 @@ export async function allowedTypes(): Promise<HealthDataType[]> {
   }
 }
 
-export type SyncResult = {days: number; glucose: number; workouts: number; from: string; errors: string[]};
+export type SyncResult = {days: number; glucose: number; workouts: number; from: string; errors: string[]; glucoseApps: Record<string, number>};
 
 /** Reads from Health Connect since the last sync (minus an overlap) and saves to Supabase. */
 export async function sync(uid: string): Promise<SyncResult> {
@@ -139,12 +139,21 @@ export async function sync(uid: string): Promise<SyncResult> {
 
   // Glucose written by the Dexcom app (some hours late). Saved in mmol/L.
   let glucoseCount = 0;
+  let glucoseOrigins: Record<string, number> = {};
   if (allowed.has('bloodGlucose')) {
     const r = await attempt('glucose', () => Health.readSamples({dataType: 'bloodGlucose', ...range, limit: 0, ascending: true}), {samples: []});
+    // Which app wrote each reading: CGM apps (Dexcom and others) make the curve; anything else, such as a meter's app
+    // or a number typed into Samsung Health, is kept as a finger-prick so it doesn't break the curve.
+    const origins: Record<string, number> = {};
     const rows = r.samples
-      .map(s => ({user_id: uid, measured_at: s.startDate, mmol: round1(s.unit === 'mg/dL' ? s.value / MGDL_PER_MMOL : s.value),
-        source: 'health_connect', is_delayed: true}))
+      .map(s => {
+        const origin = s.sourceId || s.sourceName || 'unknown';
+        origins[origin] = (origins[origin] ?? 0) + 1;
+        return {user_id: uid, measured_at: s.startDate, mmol: round1(s.unit === 'mg/dL' ? s.value / MGDL_PER_MMOL : s.value),
+          source: isCgmApp(origin) ? 'health_connect' : 'fingerprick', is_delayed: isCgmApp(origin)};
+      })
       .filter(x => x.mmol > 0 && x.mmol < 40);
+    glucoseOrigins = origins;
     for (let i = 0; i < rows.length; i += 500) {
       const {error} = await supabase.from('glucose_readings').upsert(rows.slice(i, i + 500), {onConflict: 'user_id,source,measured_at', ignoreDuplicates: true});
       if (error) { errors.push(`saving glucose: ${error.message}`); break; }
@@ -155,11 +164,11 @@ export async function sync(uid: string): Promise<SyncResult> {
   await supabase.from('connections').upsert({
     user_id: uid, provider: 'health_connect', status: errors.length && !dailyRows.length ? 'error' : 'connected',
     last_sync_at: errors.length && !dailyRows.length ? conn?.last_sync_at ?? null : now.toISOString(),
-    detail: {...detail, allowed: [...allowed], last: {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, errors},
+    detail: {...detail, allowed: [...allowed], last: {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, errors, glucose_apps: glucoseOrigins},
       historyBackfilled: detail.historyBackfilled === true || (backfill && !errors.length)},
     updated_at: now.toISOString(),
   });
-  return {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, from: range.startDate, errors};
+  return {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, from: range.startDate, errors, glucoseApps: glucoseOrigins};
 }
 
 function asleepMinutes(s: HealthSample): number {
@@ -176,3 +185,7 @@ export function localDay(iso: string | Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 function startOfLocalDay(d: Date) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+
+/** Apps whose glucose in Health Connect comes from a continuous sensor (package names, e.g. com.dexcom.one.plus). */
+const CGM_APPS = /dexcom|freestyle|libre|abbott|sibionics|medtronic|simplera|ottai|syai|linx/i;
+export const isCgmApp = (origin: string) => CGM_APPS.test(origin);

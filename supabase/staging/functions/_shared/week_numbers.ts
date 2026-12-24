@@ -1,7 +1,7 @@
 // "This week in numbers" for one person, worked out from the database. Used by the weekly report and the coach,
 // so both describe the same numbers. Every number comes from here, never from the model.
 import type {SupabaseClient} from 'npm:@supabase/supabase-js@2.121.0';
-import {exerciseResponse, mealResponse, oneSource, overlaps, rankFoods, summarise, type Reading} from './glucose_metrics.ts';
+import {compareFingerpricks, exerciseResponse, fingerSummary, fingerpricks, mealResponse, oneSource, overlaps, rankFoods, summarise, type Reading} from './glucose_metrics.ts';
 
 const DAY = 864e5;
 export const TZ = 'Australia/Sydney';
@@ -9,13 +9,14 @@ export const TZ = 'Australia/Sydney';
 export const sydneyDay = (t: number) => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(t);
 const sydneyLabel = (iso: string) => new Intl.DateTimeFormat('en-AU', {timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit'}).format(Date.parse(iso));
 
-async function readings(db: SupabaseClient, uid: string, from: number): Promise<Reading[]> {
-  const out: Reading[] = [];
+type Row = Reading & {meter_reading_id: string | null};
+async function readings(db: SupabaseClient, uid: string, from: number): Promise<Row[]> {
+  const out: Row[] = [];
   for (let page = 0; page < 20; page++) {
-    const {data, error} = await db.from('glucose_readings').select('measured_at, mmol, source').eq('user_id', uid)
+    const {data, error} = await db.from('glucose_readings').select('measured_at, mmol, source, meter_reading_id').eq('user_id', uid)
       .gte('measured_at', new Date(from).toISOString()).order('measured_at').range(page * 1000, page * 1000 + 999);
     if (error) throw error;
-    out.push(...((data as Reading[]) ?? []));
+    out.push(...((data as Row[]) ?? []));
     if (!data || data.length < 1000) break;
   }
   return out;
@@ -24,7 +25,17 @@ async function readings(db: SupabaseClient, uid: string, from: number): Promise<
 /** Everything the report says, as numbers. Also stored with the report. */
 export async function weekNumbers(db: SupabaseClient, uid: string, end: number) {
   const start = end - 7 * DAY, prevStart = end - 14 * DAY;
-  const series = oneSource(await readings(db, uid, prevStart));
+  const rows = await readings(db, uid, prevStart);
+  // The sensor makes the curve; finger-pricks are kept apart and compared with it.
+  const series = oneSource(rows.filter(r => r.source !== 'fingerprick'));
+  const fingers = fingerpricks(rows).filter(p => p.t >= start && p.t < end);
+  const checks = compareFingerpricks(series, fingers);
+  // Before/after a meal, fasting or bedtime, when the person marked it while logging the reading in the app.
+  const meterIds = rows.filter(r => r.source === 'fingerprick' && r.meter_reading_id).map(r => r.meter_reading_id!);
+  const {data: marks} = meterIds.length
+    ? await db.from('meter_readings').select('measured_at, meal_marker').in('id', meterIds.slice(-200))
+    : {data: [] as {measured_at: string; meal_marker: string | null}[]};
+  const markAt = new Map(((marks ?? []) as {measured_at: string; meal_marker: string | null}[]).map(m => [Date.parse(m.measured_at), m.meal_marker]));
   const [{data: meals}, {data: workouts}, {data: activity}] = await Promise.all([
     db.from('meals').select('id, eaten_at, meal_type, items, carbs_g').eq('user_id', uid).gte('eaten_at', new Date(prevStart).toISOString()).order('eaten_at'),
     db.from('workouts').select('start_at, end_at, workout_type').eq('user_id', uid).gte('start_at', new Date(prevStart).toISOString()),
@@ -66,6 +77,19 @@ export async function weekNumbers(db: SupabaseClient, uid: string, end: number) 
       glucose_change_mmol: exerciseResponse(series, Date.parse(w.start_at), Date.parse(w.end_at))?.change ?? null})),
     steps_a_day: perDay(start, end, 'steps'), steps_a_day_last_week: perDay(prevStart, start, 'steps'),
     sleep_minutes_a_night: perDay(start, end, 'sleep_minutes'),
+    // Finger-pricks this week, apart from the sensor. diff_mmol = sensor minus finger-prick (positive: sensor higher).
+    finger_pricks: fingers.length ? {
+      count: fingers.length,
+      lowest_mmol: Math.min(...fingers.map(p => p.mmol)), highest_mmol: Math.max(...fingers.map(p => p.mmol)),
+      compared_with_sensor: checks.length,
+      usual_gap_mmol: fingerSummary(checks)?.meanAbsDiff ?? null, usual_gap_percent: fingerSummary(checks)?.meanAbsPct ?? null,
+      sensor_minus_finger_average_mmol: fingerSummary(checks)?.meanDiff ?? null,
+      readings: [...fingers].reverse().slice(0, 10).map(p => {
+        const c = checks.find(x => x.t === p.t);
+        return {when: sydneyLabel(new Date(p.t).toISOString()), finger_mmol: p.mmol, marked: markAt.get(p.t) ?? null,
+          sensor_mmol: c?.sensor ?? null, diff_mmol: c?.diff ?? null};
+      }),
+    } : null,
     recent_meals: [...ms].reverse().slice(0, 12).map(m => ({when: sydneyLabel(m.eaten_at), meal: m.meal_type, foods: (m.items ?? []).map(i => i.name),
       carbs_g: m.carbs_g, rise_mmol: m.response && !m.overlapped ? m.response.rise : null,
       note: !m.response ? 'not enough glucose data' : m.overlapped ? 'another meal within 2 h' : undefined, walked_after: m.walkedAfter})),

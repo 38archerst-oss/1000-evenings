@@ -3,12 +3,17 @@ export const PREVIEW = import.meta.env.DEV && new URLSearchParams(location.searc
 
 export function sampleReadings() {
   const end = Date.now() - 3 * 3600e3;
-  const out = [];
+  const out: {measured_at: string; source: string; mmol: number}[] = [];
   for (let t = end - 24 * 3600e3; t <= end; t += 5 * 60e3) {
     const h = new Date(t).getHours() + new Date(t).getMinutes() / 60;
     const meal = (at: number, rise: number) => (h > at && h < at + 3 ? rise * Math.sin(((h - at) / 3) * Math.PI) : 0);
     out.push({measured_at: new Date(t).toISOString(), source: 'dexcom_api',
       mmol: Math.round((5.4 + meal(8, 2.4) + meal(13, 3.1) + meal(19.5, 5.2) + Math.sin(t / 9e5) * 0.15) * 10) / 10});
+  }
+  // Three finger-pricks: fasting, before lunch and two hours after dinner, a little off the sensor as in real life.
+  for (const [h, off] of [[7.25, -0.3], [12.75, 0.2], [21.5, -0.9]] as const) {
+    const near = out.find(r => { const d = new Date(r.measured_at); return d.getHours() === Math.floor(h) && d.getMinutes() >= (h % 1) * 60; });
+    if (near) out.push({measured_at: new Date(Date.parse(near.measured_at) + 2 * 60e3).toISOString(), source: 'fingerprick', mmol: Math.round((near.mmol + off) * 10) / 10});
   }
   return out;
 }
@@ -61,6 +66,10 @@ export function sampleWeeks(days = 21) {
       if (dt > 0 && dt < 180) g += m.rise * Math.exp(-(((dt - 55) / 32) ** 2)) + (dt > 80 ? m.rise * 0.25 * Math.exp(-(((dt - 100) / 18) ** 2)) : 0);
     }
     readings.push({measured_at: new Date(t).toISOString(), mmol: Math.round(g * 10) / 10, source: 'dexcom_api'});
+    // A fasting finger-prick most mornings, 0.1–0.6 mmol/L below the sensor.
+    const at = new Date(t);
+    if (at.getHours() === 7 && at.getMinutes() === 0 && at.getDate() % 4 !== 0)
+      readings.push({measured_at: new Date(t + 3 * 60e3).toISOString(), mmol: Math.round((g - 0.1 - (at.getDate() % 6) * 0.1) * 10) / 10, source: 'fingerprick'});
   }
   return {readings, meals: meals.map(m => ({id: m.id, eaten_at: m.eaten_at, meal_type: m.meal_type, items: m.items, carbs_g: m.carbs_g, photo_paths: m.photo_paths})), workouts, activity};
 }

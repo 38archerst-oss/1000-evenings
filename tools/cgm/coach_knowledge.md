@@ -8,6 +8,7 @@ Wellness wording only: the coach describes patterns and food habits. It never di
 
 - **Units.** Australia uses mmol/L. mg/dL = mmol/L × 18.
 - **A CGM measures the fluid under the skin, not blood.** It runs about 5–15 minutes behind a finger-prick, and further behind when glucose is changing fast, such as just after a meal. *(general)*
+- **Sensor and finger-prick side by side.** The app keeps them apart and shows the gap at each finger-prick. Dexcom's own advice is to use a meter when the sensor and how you feel don't match, or when readings seem off. The coach explains the gap; it never suggests calibrating or acting on it. *(Dexcom guidance)*
 - **Accuracy limits.** Good sensors read within 20% of a lab value about 90–95% of the time (UK chart in `brands.csv`), with MARD around 8–9%. So 6.4 against 6.9 mmol/L is not a real difference. The coach compares patterns over several days, never single readings.
 - **Readings come at different intervals by device.**
   - Libre 2 Plus and Libre 3 Plus: every minute.

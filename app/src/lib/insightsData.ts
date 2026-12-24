@@ -1,7 +1,7 @@
 /** Loads what Insights needs for the last few weeks and works out every meal's and workout's response. */
 import {supabase} from './supabase';
-import {exerciseResponse, mealResponse, oneSource, overlaps, rankFoods, summarise,
-  type ExerciseResponse, type MealResponse, type Point, type RankedFood, type Reading, type Summary} from './glucoseMetrics';
+import {compareFingerpricks, exerciseResponse, fingerSummary, fingerpricks, mealResponse, oneSource, overlaps, rankFoods, summarise,
+  type ExerciseResponse, type FingerCheck, type FingerSummary, type MealResponse, type Point, type RankedFood, type Reading, type Summary} from './glucoseMetrics';
 import {localDay} from './healthSync';
 
 export type MealRow = {id: string; eaten_at: string; meal_type: string | null; items: {name: string; grams?: number | null}[]; carbs_g: number | null; photo_paths: string[]};
@@ -14,6 +14,8 @@ export type Period = {glucose: Summary | null; steps: number | null; sleepMinute
 export type Insights = {
   series: Point[]; meals: MealInsight[]; workouts: WorkoutInsight[]; foods: RankedFood[];
   thisWeek: Period; lastWeek: Period; daily: {day: string; mean: number | null; steps: number | null}[];
+  /** Finger-pricks next to the sensor at the same moment (newest first), and the usual gap over these weeks. */
+  fingerChecks: FingerCheck[]; fingerGap: FingerSummary | null;
 };
 
 const DAY = 864e5;
@@ -39,10 +41,11 @@ export async function loadInsights(uid: string, days = 28): Promise<Insights> {
     supabase.from('workouts').select('start_at, end_at, workout_type, avg_hr').eq('user_id', uid).gte('start_at', from.toISOString()).order('start_at'),
     supabase.from('activity_daily').select('day, source, steps, sleep_minutes').eq('user_id', uid).gte('day', localDay(from)),
   ]);
-  return build(oneSource(readings), (meals as MealRow[]) ?? [], (workouts as WorkoutRow[]) ?? [], (activity as DayRow[]) ?? []);
+  // The sensor makes the curve; finger-pricks are kept apart and compared with it.
+  return build(oneSource(readings.filter(r => r.source !== 'fingerprick')), (meals as MealRow[]) ?? [], (workouts as WorkoutRow[]) ?? [], (activity as DayRow[]) ?? [], fingerpricks(readings));
 }
 
-export function build(series: Point[], meals: MealRow[], workouts: WorkoutRow[], activity: DayRow[]): Insights {
+export function build(series: Point[], meals: MealRow[], workouts: WorkoutRow[], activity: DayRow[], fingers: Point[] = []): Insights {
   const mealInsights: MealInsight[] = meals.map(m => {
     const t = Date.parse(m.eaten_at);
     return {...m, response: mealResponse(series, t), overlapped: overlaps(m.eaten_at, meals),
@@ -71,5 +74,8 @@ export function build(series: Point[], meals: MealRow[], workouts: WorkoutRow[],
     const pts = series.filter(p => localDay(new Date(p.t)) === key);
     return {day: key, mean: pts.length >= 12 ? Math.round((pts.reduce((a, p) => a + p.mmol, 0) / pts.length) * 10) / 10 : null, steps: byDay.get(key)?.steps ?? null};
   });
-  return {series, meals: mealInsights, workouts: workoutInsights, foods: rankFoods(mealInsights), thisWeek: period(7, 0), lastWeek: period(14, 7), daily};
+  // Only finger-pricks with a sensor reading close by can be compared; a lone finger-prick curve (no sensor) has none.
+  const fingerChecks = series.length ? compareFingerpricks(series, fingers) : [];
+  return {series, meals: mealInsights, workouts: workoutInsights, foods: rankFoods(mealInsights), thisWeek: period(7, 0), lastWeek: period(14, 7), daily,
+    fingerChecks: [...fingerChecks].reverse(), fingerGap: fingerSummary(fingerChecks)};
 }

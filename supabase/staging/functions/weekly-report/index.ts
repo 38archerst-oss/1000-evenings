@@ -17,8 +17,14 @@ const SYSTEM = `You write a short weekly note for a person using 1000 Evenings, 
 You are given this week's numbers, worked out by the app from their own CGM readings, logged meals, steps and sleep, plus last week's for comparison.
 
 Write:
-- summary: 3 or 4 short sentences, under 90 words, in plain, warm Australian English. Say what went well first, then the meals that rose most, then anything notable about walks, steps or sleep. Use only numbers given to you, rounded as given, in mmol/L. Write thousands with a comma (4,596 steps).
+- summary: 3 to 5 short sentences, under 100 words, in plain, warm Australian English. Say what went well first, then the meals that rose most, then anything notable about walks, steps or sleep, then finger-pricks if there were any. Use only numbers given to you, rounded as given, in mmol/L. Write thousands with a comma (4,596 steps).
 - focus: one small, specific thing to try next week, under 25 words, built from their own data (for example a walk after the dinner that rose most, dhal or vegetables before the rice, or a swap they already eat on other days). Start with a verb. Do not start with "Try".
+
+Finger-pricks (finger_pricks) are kept apart from the sensor (CGM). If there were any, add one sentence:
+- With at least 3 compared with the sensor: how many, the usual gap (usual_gap_mmol) and whether the sensor read higher or lower on average (sensor_minus_finger_average_mmol; under 0.3 either way is "about the same"). Say once that a sensor reads the fluid under the skin and runs 5 to 15 minutes behind blood, so some gap is normal.
+- With fewer: just how many and their range.
+- If there is no sensor data this week (glucose_this_week is null), describe the finger-pricks instead (how many, lowest and highest, and the "marked" meal times when given), and don't describe curves, rises or time in range.
+- Never tell them to calibrate, to trust one over the other, or to act on a difference.
 
 Rules you never break:
 - Compare the person only with their own earlier numbers, never with other people.
@@ -38,7 +44,7 @@ const SCHEMA = {
 
 async function reportFor(db: SupabaseClient, client: Anthropic, uid: string, end: number) {
   const numbers = await weekNumbers(db, uid, end);
-  if (!numbers.glucose_this_week && !numbers.meals_logged && !numbers.steps_a_day) return {skipped: 'no data this week'};
+  if (!numbers.glucose_this_week && !numbers.finger_pricks && !numbers.meals_logged && !numbers.steps_a_day) return {skipped: 'no data this week'};
   let ok = false, usage: {input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number | null} = {};
   try {
     const response = await client.beta.messages.create({
@@ -58,7 +64,7 @@ async function reportFor(db: SupabaseClient, client: Anthropic, uid: string, end
     ok = true;
     return {week: numbers.week, summary: out.summary};
   } finally {
-    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v1', ok,
+    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v2', ok,
       input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null, cache_read_tokens: usage.cache_read_input_tokens ?? null});
   }
 }

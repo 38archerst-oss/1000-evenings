@@ -8,6 +8,10 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {FileInput} from '@astryxdesign/core/FileInput';
 import {supabase} from '../lib/supabase';
 import * as hc from '../lib/healthSync';
+
+// Direct Dexcom sign-in reads real accounts only once Dexcom approves the app (Limited Access). Until then the
+// staging functions point at Dexcom's sandbox, so the button stays hidden. Set true after approval and the host change.
+const DEXCOM_DIRECT = false;
 import {disconnectDexcom, onDexcomReturn, startDexcom, syncDexcom} from '../lib/dexcom';
 import {parseClarityCsv} from '../lib/clarityCsv';
 import {readFitTakeout} from '../lib/fitTakeout';
@@ -106,7 +110,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
 
       <VStack gap={2}>
         <Text weight="semibold">Health Connect</Text>
-        <Text color="secondary">Steps, sleep, heart rate and workouts from your Galaxy Watch, Samsung Health and Google Fit. Glucose too, if the Dexcom app shares it.</Text>
+        <Text color="secondary">Steps, sleep, heart rate and workouts from your Galaxy Watch, Samsung Health and Google Fit. For glucose, open the Dexcom app and turn on Settings → Connections → Health Connect. Readings arrive about 3 hours behind your sensor.</Text>
         {hcAvail && !hcAvail.available ? (
           <Text color="secondary">{hcAvail.reason}</Text>
         ) : (
@@ -142,7 +146,8 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
 
       <VStack gap={2}>
         <Text weight="semibold">Dexcom</Text>
-        <Text color="secondary">Sign in to your Dexcom account once. Readings then arrive every 30 minutes, a few hours behind your sensor. Keep using the Dexcom app for alarms.</Text>
+        <Text color="secondary">{DEXCOM_DIRECT ? 'Sign in to your Dexcom account once. Readings then arrive every 30 minutes, a few hours behind your sensor. Keep using the Dexcom app for alarms.'
+          : 'Signing in to Dexcom directly is waiting for Dexcom’s approval. For now your Dexcom readings come through Health Connect, above.'}</Text>
         {dexConnected && <Text color="secondary">{statusLine(dex)}</Text>}
         <HStack gap={2}>
           {dexConnected ? (
@@ -156,7 +161,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
                 return {status: 'info', text: 'Dexcom disconnected. Readings already saved stay until you delete them.'};
               })} />
             </>
-          ) : (
+          ) : DEXCOM_DIRECT && (
             <Button variant="primary" label="Connect Dexcom" isLoading={busy === 'dex-start'} clickAction={() => run('dex-start', async () => {
               track('dexcom_connect_started');
               await startDexcom();
@@ -179,6 +184,9 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
 
 function syncNote(r: hc.SyncResult, prefix = ''): Note {
   const parts = [`${r.days} days of activity`, `${r.workouts} workouts`, `${r.glucose.toLocaleString('en-AU')} glucose readings`];
+  // Say which apps the glucose came from, so it is clear whether the Dexcom app is sharing.
+  const apps = Object.keys(r.glucoseApps ?? {});
+  if (apps.length) parts.push(`glucose from ${apps.map(a => (hc.isCgmApp(a) ? 'Dexcom or another CGM' : 'a meter or typed entry') + ` (${a})`).join(', ')}`);
   if (r.errors.length) return {status: r.days || r.glucose ? 'info' : 'error', text: `${prefix}Synced ${parts.join(', ')}. Some data could not be read: ${r.errors[0]}`};
   return {status: 'success', text: `${prefix}Synced ${parts.join(', ')}.`};
 }

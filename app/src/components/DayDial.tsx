@@ -1,7 +1,8 @@
 /**
  * The Day Dial: the last 24 hours of glucose drawn around a clock face, midnight at the top, running clockwise.
  * The further from the centre, the higher the glucose. The calm band is 3.9–10 mmol/L; the line turns coral only
- * above 10. Meals are gold petals at the time they were eaten. The latest reading sits in the centre.
+ * above 10. Meals are gold petals at the time they were eaten. Finger-pricks are hollow diamonds at their own value, so
+ * the gap to the sensor line shows. The latest reading sits in the centre.
  * Colours come from the theme tokens, so it follows Clear Night and Clear Day.
  */
 import type {Point} from '../lib/glucoseMetrics';
@@ -13,6 +14,17 @@ const V_MIN = 2;
 
 /** A meal petal: the shape that marks a meal everywhere in the app. Points outward from its base at (0, 0). */
 export const PETAL = 'M0 0 C 7 -6 7 -15 0 -22 C -7 -15 -7 -6 0 0Z';
+
+/** A finger-prick: a small hollow diamond, centred on (0, 0). */
+export const DIAMOND = 'M0 -7 L7 0 L0 7 L-7 0Z';
+
+export function FingerMark({size = 18}: {size?: number}) {
+  return (
+    <svg width={size} height={size} viewBox="-9 -9 18 18" aria-hidden="true">
+      <path d={DIAMOND} fill="var(--color-background-body)" stroke="var(--color-text-primary)" strokeWidth={2.5} strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export function Petal({size = 28}: {size?: number}) {
   return (
@@ -33,8 +45,8 @@ function ring(r1: number, r2: number) {
     `M${C - r1} ${C}a${r1} ${r1} 0 1 0 ${2 * r1} 0a${r1} ${r1} 0 1 0 ${-2 * r1} 0Z`;
 }
 
-export function DayDial({series, meals, vMax, centre, label}: {
-  series: Point[]; meals: {t: number; high: boolean}[]; vMax: number; centre: {value: string; unit: string; note: string}; label: string;
+export function DayDial({series, meals, fingers = [], vMax, centre, label}: {
+  series: Point[]; meals: {t: number; high: boolean}[]; fingers?: Point[]; vMax: number; centre: {value: string; unit: string; note: string}; label: string;
 }) {
   const rad = (v: number) => R_IN + ((Math.min(Math.max(v, V_MIN), vMax) - V_MIN) / (vMax - V_MIN)) * (R_OUT - R_IN);
 
@@ -73,6 +85,10 @@ export function DayDial({series, meals, vMax, centre, label}: {
       {meals.map(m => {
         const h = hourOf(m.t), [x, y] = at(h, R_OUT + 10);
         return <path key={m.t} d={PETAL} transform={`translate(${f(x)} ${f(y)}) rotate(${f((h / 24) * 360)})`} fill="var(--color-data-categorical-orange)" />;
+      })}
+      {fingers.map(p => {
+        const [x, y] = at(hourOf(p.t), rad(p.mmol));
+        return <path key={p.t} d={DIAMOND} transform={`translate(${f(x)} ${f(y)})`} fill="var(--color-background-body)" stroke="var(--color-text-primary)" strokeWidth={2.5} strokeLinejoin="round" />;
       })}
       {now && <circle cx={now[0]} cy={now[1]} r={6} fill="var(--color-background-body)" stroke="var(--color-accent)" strokeWidth={3} />}
       <text x={C} y={C + 8} textAnchor="middle" fontSize={44} fontWeight={500} fill="var(--color-text-primary)" fontFamily="var(--font-family-code)">{centre.value}</text>
