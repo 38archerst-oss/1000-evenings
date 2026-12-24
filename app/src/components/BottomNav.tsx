@@ -15,11 +15,11 @@ export function BottomNav({items, value, onChange}: {items: NavItem[]; value: st
       {items.map(item => {
         const selected = item.value === value;
         return (
-          <Button key={item.value} variant="ghost" label={item.label} width="20%" aria-current={selected ? 'page' : undefined}
+          <Button key={item.value} variant="ghost" size="lg" label={item.label} width="20%" style={{height: 56}} aria-current={selected ? 'page' : undefined}
             onClick={() => onChange(item.value)}>
             <VStack gap={0.5} hAlign="center">
               <Icon icon={selected ? item.selectedIcon : item.icon} size="lg" color={selected ? 'accent' : 'secondary'} />
-              <Text type="supporting" size="2xs" weight={selected ? 'semibold' : 'normal'} color={selected ? 'accent' : 'secondary'}>
+              <Text type="supporting" size="xsm" weight={selected ? 'semibold' : 'normal'} color={selected ? 'accent' : 'secondary'}>
                 {item.label}
               </Text>
             </VStack>

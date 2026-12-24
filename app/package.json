@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test:contrast": "node tests/themeContrast.test.mjs",
     "test:metrics": "node ../tools/sync_shared.mjs --check && npx -y tsx@4.19.2 tests/metrics.test.mts"
   },
   "dependencies": {

@@ -4,8 +4,10 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Card} from '@astryxdesign/core/Card';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {useTheme} from '@astryxdesign/core/theme';
-import {ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, XAxis, YAxis} from 'recharts';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Grid} from '@astryxdesign/core/Grid';
+import {DayDial, Petal, RANGE} from '../components/DayDial';
+import {mealResponse, type MealResponse, type Point} from '../lib/glucoseMetrics';
 import {supabase} from '../lib/supabase';
 import {localDay} from '../lib/healthSync';
 import {PREVIEW, sampleDay, sampleMeals, sampleReadings, sampleWorkouts} from '../lib/previewData';
@@ -15,8 +17,6 @@ type Day = {day: string; steps: number | null; active_kcal: number | null; resti
 type Meal = {id: string; eaten_at: string; meal_type: string | null; items: {name: string}[]; carbs_g: number | null};
 type Workout = {start_at: string; end_at: string; workout_type: string; avg_hr: number | null; active_kcal: number | null};
 
-// The range Dexcom shows by default. Shown as a calm band, never as a judgement.
-const RANGE = {low: 3.9, high: 10};
 const SOURCE_ORDER = ['dexcom_api', 'health_connect', 'clarity_csv'];
 
 export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: string; uid: string; refreshKey?: number; viewingOther?: boolean}) {
@@ -54,28 +54,43 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
   }, [uid, viewingOther]);
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const series: Point[] = (readings ?? []).map(r => ({t: Date.parse(r.measured_at), mmol: Number(r.mmol)}));
+  const responses = new Map(meals.map(m => [m.id, series.length ? mealResponse(series, Date.parse(m.eaten_at)) : null]));
 
   return (
     <VStack gap={6}>
       <VStack gap={1}>
-        <Heading level={1}>{viewingOther ? `${name}'s day` : `${greeting}, ${name}`}</Heading>
-        <Text color="secondary">{new Date().toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'})}</Text>
+        <Heading level={1}>{viewingOther ? `${name}'s day` : new Date().toLocaleDateString('en-AU', {weekday: 'long'})}</Heading>
+        <Text color="secondary">{viewingOther ? 'Read only' : new Date().toLocaleDateString('en-AU', {day: 'numeric', month: 'long'})}</Text>
       </VStack>
 
-      <GlucoseCard readings={readings} meals={meals} />
+      <GlucoseDial readings={readings} series={series} meals={meals} responses={responses} />
 
       {meals.length > 0 && (
-        <VStack gap={2}>
+        <VStack gap={3}>
           <Heading level={2}>Meals</Heading>
-          <List edge="outset">
-            {meals.map(m => (
-              <ListItem key={m.id} label={`${time(m.eaten_at)} ${m.meal_type ? m.meal_type.charAt(0).toUpperCase() + m.meal_type.slice(1) : 'Meal'}`}
-                description={(m.items ?? []).map(i => i.name).join(', ')}
-                endContent={<Text hasTabularNumbers>{m.carbs_g != null ? `${Math.round(m.carbs_g)} g carbs` : ''}</Text>} />
-            ))}
-          </List>
+          {meals.map(m => {
+            const r = responses.get(m.id);
+            const high = !!r && r.peak > RANGE.high;
+            return (
+              <Card key={m.id} padding={3}>
+                <HStack gap={3} vAlign="center">
+                  <Petal />
+                  <VStack gap={0.5} style={{flex: 1, minWidth: 0}}>
+                    <Text weight="semibold">{mealName(m.meal_type)}, {time(m.eaten_at)}</Text>
+                    <Text color="secondary">{(m.items ?? []).map(i => i.name).join(', ') || 'No items saved'}</Text>
+                  </VStack>
+                  {r ? (
+                    <VStack gap={0} hAlign="end">
+                      <Text type="code" size="lg" color={high ? undefined : 'primary'} style={high ? {color: 'var(--color-text-error)'} : undefined}>+{r.rise.toFixed(1)}</Text>
+                      <Text type="supporting">rise</Text>
+                    </VStack>
+                  ) : m.carbs_g != null && <Text color="secondary" hasTabularNumbers>{Math.round(m.carbs_g)} g carbs</Text>}
+                </HStack>
+              </Card>
+            );
+          })}
+          <Text type="supporting">Rise is mmol/L from before the meal to its peak, over the next 3 hours.</Text>
         </VStack>
       )}
 
@@ -83,10 +98,10 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
         <Heading level={2}>Today's activity</Heading>
         {today || workouts.length ? (
           <List edge="outset">
-            <ListItem label="Steps" endContent={<Text hasTabularNumbers>{fmt(today?.steps)}</Text>} />
-            <ListItem label="Sleep last night" endContent={<Text hasTabularNumbers>{today?.sleep_minutes ? hoursMins(today.sleep_minutes) : '–'}</Text>} />
-            <ListItem label="Resting heart rate" endContent={<Text hasTabularNumbers>{today?.resting_hr ? `${today.resting_hr} bpm` : '–'}</Text>} />
-            <ListItem label="Active calories" endContent={<Text hasTabularNumbers>{today?.active_kcal != null ? `${fmt(today.active_kcal)} kcal` : '–'}</Text>} />
+            <ListItem label="Steps" endContent={<Text type="code">{fmt(today?.steps)}</Text>} />
+            <ListItem label="Sleep last night" endContent={<Text type="code">{today?.sleep_minutes ? hoursMins(today.sleep_minutes) : '–'}</Text>} />
+            <ListItem label="Resting heart rate" endContent={<Text type="code">{today?.resting_hr ? `${today.resting_hr} bpm` : '–'}</Text>} />
+            <ListItem label="Active calories" endContent={<Text type="code">{today?.active_kcal != null ? `${fmt(today.active_kcal)} kcal` : '–'}</Text>} />
             {workouts.map(w => (
               <ListItem key={w.start_at} label={workoutName(w.workout_type)}
                 description={`${time(w.start_at)}, ${Math.round((+new Date(w.end_at) - +new Date(w.start_at)) / 60000)} min${w.avg_hr ? `, average ${w.avg_hr} bpm` : ''}`} />
@@ -100,10 +115,9 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
   );
 }
 
-function GlucoseCard({readings, meals}: {readings: Reading[] | null; meals: Meal[]}) {
-  const {token} = useTheme();
+function GlucoseDial({readings, series, meals, responses}: {readings: Reading[] | null; series: Point[]; meals: Meal[]; responses: Map<string, MealResponse | null>}) {
   if (readings === null) return <Card><Text color="secondary">Loading glucose…</Text></Card>;
-  if (!readings.length) {
+  if (!series.length) {
     return (
       <Card>
         <VStack gap={1}>
@@ -113,45 +127,51 @@ function GlucoseCard({readings, meals}: {readings: Reading[] | null; meals: Meal
       </Card>
     );
   }
-  const last = readings[readings.length - 1];
-  const avg = readings.reduce((a, r) => a + r.mmol, 0) / readings.length;
-  const inRange = readings.filter(r => r.mmol >= RANGE.low && r.mmol <= RANGE.high).length / readings.length;
-  const data = readings.map(r => ({t: +new Date(r.measured_at), mmol: r.mmol}));
-  const yMax = Math.max(12, Math.ceil(Math.max(...readings.map(r => r.mmol)) + 1));
-  const ageH = (Date.now() - data[data.length - 1].t) / 3600e3;
-  const muted = token('--color-text-secondary');
+  const last = series[series.length - 1];
+  const avg = series.reduce((a, p) => a + p.mmol, 0) / series.length;
+  const inRange = series.filter(p => p.mmol >= RANGE.low && p.mmol <= RANGE.high).length / series.length;
+  const vMax = Math.max(14, Math.ceil(Math.max(...series.map(p => p.mmol)) + 1));
+  const ageH = (Date.now() - last.t) / 3600e3;
+  const note = ageH >= 1 ? `${Math.round(ageH)} h ago` : `at ${time(new Date(last.t).toISOString())}`;
+  const dialMeals = meals.map(m => ({t: Date.parse(m.eaten_at), high: (responses.get(m.id)?.peak ?? 0) > RANGE.high}));
+  const label = `Glucose for the last 24 hours on a clock face. Latest ${last.mmol.toFixed(1)} mmol/L, ${note}. ` +
+    `${Math.round(inRange * 100)}% of the time at ${RANGE.low} to ${RANGE.high}. ${meals.length} meals marked.`;
 
   return (
-    <Card>
-      <VStack gap={3}>
-        <VStack gap={0.5}>
-          <Heading level={2}>Glucose</Heading>
-          <Text color="secondary">
-            Latest {last.mmol.toFixed(1)} mmol/L at {time(last.measured_at)}{ageH >= 1 ? ` (${Math.round(ageH)} h ago)` : ''}
-          </Text>
-        </VStack>
-        <ResponsiveContainer width="100%" height={180}>
-          <ComposedChart data={data} margin={{top: 4, right: 4, bottom: 0, left: -24}}>
-            <ReferenceArea y1={RANGE.low} y2={RANGE.high} fill={token('--color-accent-muted')} fillOpacity={0.6} stroke="none" ifOverflow="hidden" />
-            {meals.map(m => (
-              <ReferenceLine key={m.id} x={+new Date(m.eaten_at)} stroke={token('--color-warning')} strokeDasharray="3 3" ifOverflow="hidden"
-                label={{value: '●', position: 'top', fill: token('--color-warning'), fontSize: 10}} />
-            ))}
-            <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickCount={5}
-              tickFormatter={t => new Date(t).toLocaleTimeString('en-AU', {hour: 'numeric'})}
-              stroke={muted} tick={{fill: muted, fontSize: 12}} tickLine={false} axisLine={false} />
-            <YAxis domain={[2, yMax]} ticks={[4, 7, 10, yMax]} stroke={muted} tick={{fill: muted, fontSize: 12}} tickLine={false} axisLine={false} />
-            <Line dataKey="mmol" dot={false} stroke={token('--color-text-primary')} strokeWidth={2} isAnimationActive={false} />
-          </ComposedChart>
-        </ResponsiveContainer>
-        <List edge="outset">
-          <ListItem label="Average, these 24 hours" endContent={<Text hasTabularNumbers>{avg.toFixed(1)} mmol/L</Text>} />
-          <ListItem label={`Time at ${RANGE.low}–${RANGE.high} mmol/L`} endContent={<Text hasTabularNumbers>{Math.round(inRange * 100)}%</Text>} />
-        </List>
-        <Text size="sm" color="secondary">Dexcom data arrives a few hours late. Your Dexcom app stays in charge of alarms.</Text>
+    <VStack gap={4}>
+      <VStack gap={2}>
+        <DayDial series={series} meals={dialMeals} vMax={vMax} label={label}
+          centre={{value: last.mmol.toFixed(1), unit: 'mmol/L', note}} />
+        <HStack gap={4} justify="center" wrap="wrap">
+          <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-text-primary)" strokeWidth="3" strokeLinecap="round" /></svg>} text="Glucose" />
+          <Legend swatch={<Petal size={18} />} text="Meal" />
+          <Legend swatch={<svg width="18" height="6" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" stroke="var(--color-error)" strokeWidth="3" strokeLinecap="round" /></svg>} text={`Above ${RANGE.high}`} />
+        </HStack>
+        <Text type="supporting" justify="center">Midnight at the top. Further out means higher; the band is {RANGE.low}–{RANGE.high} mmol/L.</Text>
       </VStack>
-    </Card>
+      <Grid columns={2} gap={3}>
+        <Card padding={3}>
+          <VStack gap={0.5}>
+            <Text type="supporting">In range</Text>
+            <Text type="code" size="2xl" color="accent">{Math.round(inRange * 100)}%</Text>
+            <Text type="supporting">of these 24 hours</Text>
+          </VStack>
+        </Card>
+        <Card padding={3}>
+          <VStack gap={0.5}>
+            <Text type="supporting">Average</Text>
+            <Text type="code" size="2xl">{avg.toFixed(1)}</Text>
+            <Text type="supporting">mmol/L</Text>
+          </VStack>
+        </Card>
+      </Grid>
+      <Text type="supporting">Dexcom data arrives a few hours late. Your Dexcom app stays in charge of alarms.</Text>
+    </VStack>
   );
+}
+
+function Legend({swatch, text}: {swatch: React.ReactNode; text: string}) {
+  return <HStack gap={1.5} vAlign="center">{swatch}<Text type="supporting">{text}</Text></HStack>;
 }
 
 function mergeDay(rows: (Day & {source: string})[]): Day | null {
@@ -172,4 +192,5 @@ function oneSource(rows: Reading[]): Reading[] {
 const fmt = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('en-AU'));
 const hoursMins = (m: number) => `${Math.floor(m / 60)} h ${m % 60} min`;
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-AU', {hour: 'numeric', minute: '2-digit'});
+const mealName = (t: string | null) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Meal');
 const workoutName = (t: string) => t.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).toLowerCase().replace(/^./, c => c.toUpperCase());

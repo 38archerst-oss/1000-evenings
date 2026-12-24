@@ -8,11 +8,13 @@ import {Button} from '@astryxdesign/core/Button';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Divider} from '@astryxdesign/core/Divider';
+import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import type {Session} from '@supabase/supabase-js';
 import {supabase} from '../lib/supabase';
 import {Connections} from '../components/Connections';
 import {deleteMyAccount, exportMyData} from '../lib/myData';
 import {track} from '../lib/analytics';
+import {COLOURS, LOOKS, useAppearance, type Colour, type Look} from '../lib/appearance';
 
 type Link = {
   id: string; owner_id: string; viewer_id: string | null; invite_code: string; status: string;
@@ -92,6 +94,10 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
 
       <Divider />
 
+      <AppearanceSettings />
+
+      <Divider />
+
       <Connections uid={uid} onDataChange={onDataChange} />
 
       <Divider />
@@ -164,6 +170,24 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
           <HStack><Button variant="destructive" label="Sign out" clickAction={async () => { await supabase.auth.signOut(); }} /></HStack>
         </VStack>
       </VStack>
+    </VStack>
+  );
+}
+
+function AppearanceSettings() {
+  const {colour, look, setColour, setLook} = useAppearance();
+  return (
+    <VStack gap={3}>
+      <Heading level={2}>Appearance</Heading>
+      <SegmentedControl label="Colour" value={colour} layout="fill"
+        onChange={v => { setColour(v as Colour); track('appearance_changed', {source: 'colour_' + v}); }}>
+        {COLOURS.map(c => <SegmentedControlItem key={c.value} value={c.value} label={c.label} />)}
+      </SegmentedControl>
+      <SegmentedControl label="Look" value={look} layout="fill"
+        onChange={v => { setLook(v as Look); track('appearance_changed', {source: 'look_' + v}); }}>
+        {LOOKS.map(l => <SegmentedControlItem key={l.value} value={l.value} label={l.label} />)}
+      </SegmentedControl>
+      <Text size="sm" color="secondary">Auto follows your phone's light or dark setting.</Text>
     </VStack>
   );
 }

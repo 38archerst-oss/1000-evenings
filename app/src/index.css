@@ -1,6 +1,9 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 
+/* Light or dark comes from the Me tab (lib/appearance.tsx), which sets color-scheme on <html>. */
+:where(html) { color-scheme: light dark; }
+
 /* Phone-feel basics (no colours or spacing here: those live in the theme). */
 html {
   -webkit-tap-highlight-color: transparent;
@@ -9,3 +12,6 @@ html {
 }
 html, body, #root { height: 100%; }
 body { background: var(--color-background-body); color: var(--color-text-primary); }
+button, a, [role="button"], [role="tab"] { touch-action: manipulation; }
+button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: none; }
+input, textarea, select { font-size: max(16px, 1em); }

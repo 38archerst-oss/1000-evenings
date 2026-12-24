@@ -95,7 +95,7 @@ export function Shell({session}: {session: Session}) {
     <AppShell mobileNav={false}>
       <Layout
         contentWidth={640}
-        header={<LayoutHeader padding={3} hasDivider><Brand /></LayoutHeader>}
+        header={<LayoutHeader padding={3}><Brand /></LayoutHeader>}
         content={
           <LayoutContent padding={4}>
             {switcher}
