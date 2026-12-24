@@ -16,6 +16,8 @@ export type Insights = {
   thisWeek: Period; lastWeek: Period; daily: {day: string; mean: number | null; steps: number | null}[];
   /** Finger-pricks next to the sensor at the same moment (newest first), and the usual gap over these weeks. */
   fingerChecks: FingerCheck[]; fingerGap: FingerSummary | null;
+  /** Steps and sleep per local day (Health Connect first, imports fill gaps). */
+  activityDays: {day: string; steps: number | null; sleep: number | null}[];
 };
 
 const DAY = 864e5;
@@ -33,7 +35,8 @@ async function allReadings(uid: string, from: Date): Promise<Reading[]> {
   return out;
 }
 
-export async function loadInsights(uid: string, days = 28): Promise<Insights> {
+/** Eight weeks, so the longest period (28 days) can be compared with the 28 days before it. */
+export async function loadInsights(uid: string, days = 56): Promise<Insights> {
   const from = new Date(Date.now() - days * DAY);
   const [readings, {data: meals}, {data: workouts}, {data: activity}] = await Promise.all([
     allReadings(uid, from),
@@ -77,5 +80,6 @@ export function build(series: Point[], meals: MealRow[], workouts: WorkoutRow[],
   // Only finger-pricks with a sensor reading close by can be compared; a lone finger-prick curve (no sensor) has none.
   const fingerChecks = series.length ? compareFingerpricks(series, fingers) : [];
   return {series, meals: mealInsights, workouts: workoutInsights, foods: rankFoods(mealInsights), thisWeek: period(7, 0), lastWeek: period(14, 7), daily,
-    fingerChecks: [...fingerChecks].reverse(), fingerGap: fingerSummary(fingerChecks)};
+    fingerChecks: [...fingerChecks].reverse(), fingerGap: fingerSummary(fingerChecks),
+    activityDays: [...byDay.entries()].map(([day, v]) => ({day, ...v})).sort((a, b) => a.day.localeCompare(b.day))};
 }

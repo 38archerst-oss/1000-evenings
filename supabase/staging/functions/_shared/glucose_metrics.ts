@@ -166,3 +166,64 @@ export function overlaps(eatenAt: string, all: {eaten_at: string}[]): boolean {
   const t = Date.parse(eatenAt);
   return all.some(o => { const u = Date.parse(o.eaten_at); return u > t && u - t < 120 * MIN; });
 }
+
+// ---- Trends and comparisons (Insights charts, the Compare panel, and later the coach) ----
+
+/** The value below which a share q (0–1) of xs fall, interpolated. */
+export function quantile(xs: number[], q: number): number {
+  if (!xs.length) return NaN;
+  const s = [...xs].sort((a, b) => a - b), pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+
+export type DayBin = {hour: number; median: number; p25: number; p75: number; p10: number; p90: number; n: number};
+
+/**
+ * "Your typical day": every reading placed by its time of day (hourOf gives 0–24 in the person's time zone), in bins of
+ * binMinutes, with the median and the middle half (p25–p75) and most (p10–p90) of the readings in each bin.
+ * Bins with fewer than minPerBin readings are left out.
+ */
+export function typicalDay(series: Point[], hourOf: (t: number) => number, binMinutes = 30, minPerBin = 3): DayBin[] {
+  const bins = new Map<number, number[]>();
+  for (const p of series) {
+    const b = Math.floor((hourOf(p.t) * 60) / binMinutes);
+    (bins.get(b) ?? bins.set(b, []).get(b)!).push(p.mmol);
+  }
+  return [...bins.entries()].filter(([, v]) => v.length >= minPerBin).sort((a, b) => a[0] - b[0]).map(([b, v]) => ({
+    hour: round((b * binMinutes + binMinutes / 2) / 60, 2), median: round(quantile(v, 0.5)), p25: round(quantile(v, 0.25)), p75: round(quantile(v, 0.75)),
+    p10: round(quantile(v, 0.1)), p90: round(quantile(v, 0.9)), n: v.length,
+  }));
+}
+
+export type DayStat = {day: string; mean: number; inRange: number; readings: number};
+
+/** One row per day (dayOf gives the person's local date) with the average and the share at 3.9–10. Days under minReadings are left out. */
+export function dailyStats(series: Point[], dayOf: (t: number) => string, minReadings = 36): DayStat[] {
+  const days = new Map<string, number[]>();
+  for (const p of series) { const d = dayOf(p.t); (days.get(d) ?? days.set(d, []).get(d)!).push(p.mmol); }
+  return [...days.entries()].filter(([, v]) => v.length >= minReadings).sort((a, b) => a[0].localeCompare(b[0])).map(([day, v]) => ({
+    day, mean: round(v.reduce((a, b) => a + b, 0) / v.length), inRange: Math.round((100 * v.filter(x => x >= 3.9 && x <= 10).length) / v.length), readings: v.length,
+  }));
+}
+
+export type RiseGroup = {n: number; median: number | null};
+export type RiseComparison = {a: RiseGroup; b: RiseGroup; enough: boolean; difference: number | null; needA: number; needB: number};
+
+/** Two groups of meal rises side by side. "enough" needs minEach in each group; needA/needB say how many more are needed. */
+export function compareRises(a: number[], b: number[], minEach = 3): RiseComparison {
+  const g = (xs: number[]): RiseGroup => ({n: xs.length, median: xs.length ? round(median(xs)) : null});
+  const A = g(a), B = g(b), enough = a.length >= minEach && b.length >= minEach;
+  return {a: A, b: B, enough, difference: enough ? round(A.median! - B.median!) : null,
+    needA: Math.max(0, minEach - a.length), needB: Math.max(0, minEach - b.length)};
+}
+
+export type SleepBucket = {label: string; nights: number; nextDayMean: number | null};
+
+/** Nights grouped by how long the person slept, each with the average glucose of the day after. */
+export function sleepVsNextDay(nights: {sleepMinutes: number; nextDayMean: number}[]): SleepBucket[] {
+  const groups: [string, (m: number) => boolean][] = [['Under 6 h', m => m < 360], ['6 to 7 h', m => m >= 360 && m < 420], ['7 h or more', m => m >= 420]];
+  return groups.map(([label, f]) => {
+    const xs = nights.filter(n => f(n.sleepMinutes)).map(n => n.nextDayMean);
+    return {label, nights: xs.length, nextDayMean: xs.length ? round(xs.reduce((s, x) => s + x, 0) / xs.length) : null};
+  });
+}

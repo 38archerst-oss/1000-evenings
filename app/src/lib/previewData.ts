@@ -31,7 +31,7 @@ export function sampleMeals(readings: {measured_at: string}[]) {
 }
 
 /** Three weeks of made-up data for the Insights preview: meals with different rises, some walks after dinner. */
-export function sampleWeeks(days = 21) {
+export function sampleWeeks(days = 56) {
   const dishes = [
     {items: [{name: 'Idli'}, {name: 'Sambar'}], rise: 2.2, type: 'breakfast', h: 8},
     {items: [{name: 'White rice'}, {name: 'Dhal'}, {name: 'Beans curry'}], rise: 3.4, type: 'lunch', h: 13},

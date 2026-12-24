@@ -5,7 +5,7 @@ import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {compareFingerpricks, exerciseResponse, fingerSummary, fingerpricks, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
+import {compareFingerpricks, compareRises, dailyStats, quantile, sleepVsNextDay, typicalDay, exerciseResponse, fingerSummary, fingerpricks, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
 const file = join(mkdtempSync(join(tmpdir(), 'metrics-')), 'cases.json');
 execFileSync('python3', [fileURLToPath(new URL('./make_metric_cases.py', import.meta.url)), file]);
 const cases = JSON.parse(readFileSync(file, 'utf8'));
@@ -55,4 +55,15 @@ const fc = compareFingerpricks(cgm, [{t: at(7), mmol: 7}, {t: at(35), mmol: 6}, 
 check(fc.length === 1 && fc[0].sensor === 7.4 && fc[0].diff === 0.4, 'sensor read off the curve at the finger-prick; none when no reading within 15 min');
 const fs = fingerSummary([{t: 0, finger: 5, sensor: 6, diff: 1}, {t: 1, finger: 10, sensor: 9, diff: -1}])!;
 check(fs.count === 2 && fs.meanDiff === 0 && fs.meanAbsDiff === 1 && fs.meanAbsPct === 15, 'average gap, average size of gap, and as a share');
+check(quantile([1, 2, 3, 4, 5], 0.5) === 3 && quantile([1, 2, 3, 4], 0.25) === 1.75, 'quantiles');
+const hourOfUtc = (t: number) => new Date(t).getUTCHours() + new Date(t).getUTCMinutes() / 60;
+const twoDays = [...flat(5, 0, 55), ...flat(9, 1440, 1495)]; // 12:00–12:55 on two days, 5 then 9
+const td = typicalDay(twoDays, hourOfUtc);
+check(td.length === 2 && td[0].hour === 12.25 && td[0].median === 7 && td[0].p25 === 5 && td[0].p75 === 9, 'typical day: each half hour across days, median and middle half');
+const ds = dailyStats(twoDays, t => new Date(t).toISOString().slice(0, 10), 5);
+check(ds.length === 2 && ds[0].mean === 5 && ds[0].inRange === 100 && ds[1].mean === 9, 'daily average and time in range');
+const cr = compareRises([1, 2, 3], [3, 4]);
+check(!cr.enough && cr.needB === 1 && cr.a.median === 2 && compareRises([1, 2, 3], [3, 4, 5]).difference === -2, 'compare rises: needs 3 each, says how many more');
+const sb = sleepVsNextDay([{sleepMinutes: 300, nextDayMean: 7}, {sleepMinutes: 450, nextDayMean: 6}, {sleepMinutes: 480, nextDayMean: 5}]);
+check(sb[0].nights === 1 && sb[0].nextDayMean === 7 && sb[1].nights === 0 && sb[2].nextDayMean === 5.5, 'sleep grouped with the next day');
 process.exitCode = bad ? 1 : 0;
