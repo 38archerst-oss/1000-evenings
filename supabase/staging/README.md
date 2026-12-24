@@ -36,6 +36,10 @@ List the applied migrations with the Supabase MCP `list_migrations` tool (projec
 - Finger-pricks (24 Dec 2026, weekly-v2 / coach-v2): `_shared/week_numbers.ts` keeps the sensor curve CGM-only and adds a
   `finger_pricks` block (count, range, each one beside the sensor at that moment, the usual gap, and the meal marker when
   logged in the app). The report adds one sentence about it; the coach uses it when asked why the two differ.
+- App help (24 Dec 2026, coach-v3): the coach also answers questions about using the app from `_shared/app_help.ts` (a copy
+  of `docs/app-help.md` made by `tools/sync_shared.mjs`) and the person's App status (connections, when data last arrived,
+  reminders on or off as sent by the phone). With the person's yes it files a problem report (`file_problem_report` tool → the
+  `feedback` table, marked "sent by the coach").
 - `coach`: answers a person's question from their own week (`_shared/week_numbers.ts`, shared with the weekly report) and the
   CGM facts in `_shared/coach_knowledge.ts` (a copy of `tools/cgm/coach_knowledge.md` made by `tools/sync_shared.mjs`), inside the
   coach's safety lines. Claude Haiku 5.5 at low effort; at most 40 messages a day; the last 20 messages are sent as history.

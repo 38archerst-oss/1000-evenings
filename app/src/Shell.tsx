@@ -74,18 +74,20 @@ export function Shell({session}: {session: Session}) {
   const other = sharers.find(s => s.id === viewing) ?? null;
 
   // Meal reminders: re-plan when the app opens, comes back, or a meal is saved; a tap opens the meal panel.
-  const [mealPanel, setMealPanel] = useState(false);
-  const mealOpened = useCallback(() => setMealPanel(false), []);
+  // A panel on Log to open once (from a reminder or the setup checklist), then cleared.
+  const [logPanel, setLogPanel] = useState<'meal' | 'reading' | null>(null);
+  const panelOpened = useCallback(() => setLogPanel(null), []);
   useEffect(() => { planReminders(session.user.id); }, [session.user.id, refreshKey]);
   useEffect(() => {
     const again = () => { if (document.visibilityState === 'visible') planReminders(session.user.id); };
     document.addEventListener('visibilitychange', again);
-    const off = onReminderTapped(() => { setTab('log'); localStorageSet('tab', 'log'); setMealPanel(true); track('reminder_opened'); });
+    const off = onReminderTapped(() => { setTab('log'); localStorageSet('tab', 'log'); setLogPanel('meal'); track('reminder_opened'); });
     return () => { document.removeEventListener('visibilitychange', again); off(); };
   }, [session.user.id]);
 
   useEffect(() => { track('screen_viewed', {tab}); }, [tab]);
   const choose = (v: string) => { setTab(v as TabKey); localStorageSet('tab', v); };
+  const go = (v: 'log' | 'me', panel?: 'meal' | 'reading') => { choose(v); if (panel) setLogPanel(panel); };
 
   const switcher = sharers.length > 0 && (tab === 'today' || tab === 'insights') && (
     <VStack gap={1}>
@@ -111,8 +113,8 @@ export function Shell({session}: {session: Session}) {
             {switcher}
             {tab === 'today' && (other
               ? <Today key={other.id} name={other.name} uid={other.id} viewingOther refreshKey={refreshKey} />
-              : <Today name={name || 'there'} uid={session.user.id} refreshKey={refreshKey} />)}
-            {tab === 'log' && <Log uid={session.user.id} onSaved={bump} openMeal={mealPanel} onMealOpened={mealOpened} />}
+              : <Today name={name || 'there'} uid={session.user.id} refreshKey={refreshKey} onGo={go} />)}
+            {tab === 'log' && <Log uid={session.user.id} onSaved={bump} openPanel={logPanel} onPanelOpened={panelOpened} />}
             {tab === 'coach' && <Coach uid={session.user.id} />}
             {tab === 'insights' && <Insights key={viewing} uid={viewing} viewingOther={!!other} name={other?.name} refreshKey={refreshKey} />}
             {tab === 'me' && <Me session={session} onProfileChange={loadName} onDataChange={bump} />}

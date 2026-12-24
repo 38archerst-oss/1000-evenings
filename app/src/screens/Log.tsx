@@ -31,7 +31,7 @@ const MEAL_TYPES: {value: MealType; label: string}[] = [
   {value: 'breakfast', label: 'Breakfast'}, {value: 'lunch', label: 'Lunch'}, {value: 'dinner', label: 'Dinner'}, {value: 'snack', label: 'Snack'},
 ];
 
-export function Log({uid, onSaved, openMeal = false, onMealOpened}: {uid: string; onSaved?: () => void; openMeal?: boolean; onMealOpened?: () => void}) {
+export function Log({uid, onSaved, openPanel = null, onPanelOpened}: {uid: string; onSaved?: () => void; openPanel?: 'meal' | 'reading' | null; onPanelOpened?: () => void}) {
   const [mealId, setMealId] = useState(() => crypto.randomUUID());
   const [photos, setPhotos] = useState<Partial<Record<Slot, Photo>>>({});
   const [eatenAt, setEatenAt] = useState(() => toLocalInput(new Date()));
@@ -55,8 +55,8 @@ export function Log({uid, onSaved, openMeal = false, onMealOpened}: {uid: string
     setToday((data as SavedMeal[]) ?? []);
   }, [uid]);
   useEffect(() => { loadToday(); }, [loadToday]);
-  // A tapped meal reminder opens the meal panel.
-  useEffect(() => { if (openMeal) { setPageNotice(null); setSheet('meal'); onMealOpened?.(); } }, [openMeal, onMealOpened]);
+  // A tapped meal reminder, or a setup step, opens its panel.
+  useEffect(() => { if (openPanel) { setPageNotice(null); setSheet(openPanel); onPanelOpened?.(); } }, [openPanel, onPanelOpened]);
 
   const run = async (key: string, fn: () => Promise<Note | void>) => {
     setBusy(key); setNotice(null);

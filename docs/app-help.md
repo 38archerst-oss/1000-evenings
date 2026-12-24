@@ -1,0 +1,70 @@
+# How 1000 Evenings works: help for the coach
+
+The coach answers "how do I…" and "why isn't…" questions from this guide, together with the person's own connection
+status. If something isn't covered here, the coach says so and offers to send a problem report. Keep this file in step
+with the app; `tools/sync_shared.mjs` copies it to the coach function.
+
+## The five tabs
+- **Today:** the last 24 hours on a dial. Midnight is at the top and time runs clockwise. The further out the line, the higher the glucose. The shaded band is 3.9 to 10 mmol/L. Gold leaves are meals, hollow diamonds are finger-pricks, and the line turns coral only above 10. The big number in the middle is the latest sensor reading. Below that: time in range and the average, each finger-prick next to the sensor, each meal with its rise, and today's steps, sleep and workouts. A "Getting set up" card shows at the top until setup is done.
+- **Log:** two buttons, "Log a meal" and "Add a finger-prick reading". Each opens a panel from the bottom. Below them is a list of today's meals.
+- **Coach:** this chat.
+- **Insights:** the weekly report (written each Sunday at 7 pm), last 7 days against the week before, daily averages, every meal's rise, foods ranked by how much they raised glucose, walks after meals, and how the sensor compares with finger-pricks.
+- **Me:** profile, appearance (Turquoise or Blue; Auto, Light or Dark), meal reminders, "Report a problem or idea", connections (Health Connect, Google Fit history, Dexcom Clarity file), family sharing, and "Your data" (send me my data, delete my account).
+
+## Logging a meal
+- Log → Log a meal → Take a photo, from above, before eating. A coin, a card face down or a drink can beside the plate helps the app judge portion size. A second photo at an angle is optional.
+- Tap Estimate. The app lists the foods and grams. Fix anything wrong: change grams, rename or remove a food (bin icon), or add one. Carbs update as grams change.
+- Check the time and the meal type, then Save meal. The meal appears on Today as a gold leaf.
+- No photo? "Type it in instead".
+- A meal's rise shows once there are sensor readings from 30 minutes before to 3 hours after. Dexcom readings arrive about 3 hours late, so a meal's rise often appears a few hours after eating.
+- Estimates are approximate, for understanding only.
+
+## Finger-prick readings
+- Log → Add a finger-prick reading. Choose mmol/L or mg/dL. Photograph the meter screen (a single result, or a memory screen with several readings; up to 6 photos), then "Read the photos", check and Save. Or type the number in.
+- Optional fields: meal timing (before or after a meal, fasting, bedtime), ketones if the meter measures them, and "control solution check" (a meter test, kept but not shown on the curve).
+- Finger-pricks show as hollow diamonds on Today, each beside what the sensor read at that moment. Some gap is normal: a sensor reads the fluid under the skin and runs 5 to 15 minutes behind blood.
+- Insulin doses that some meters show are never read or kept.
+
+## Getting glucose from Dexcom
+- Right now Dexcom readings come through Health Connect. Direct sign-in to Dexcom is waiting for Dexcom's approval.
+- In the Dexcom app: Settings → Connections → Health Connect, turn it on and allow glucose.
+- In 1000 Evenings: Me → Connect Health Connect, allow everything (including glucose), then Sync now. The message after Sync now names the apps the glucose came from; it should name the Dexcom app.
+- Readings arrive about 3 hours behind the sensor. That's Dexcom's delay for sharing to Health Connect, not the app's.
+- Backup: in Dexcom Clarity, Export → CSV, then Me → Dexcom Clarity file → Import readings.
+
+## Health Connect (steps, sleep, heart rate, workouts, glucose)
+- Me → Connect Health Connect, then allow everything. In Samsung Health, Settings → Health Connect, allow it to share steps, sleep, heart rate and exercise.
+- The app syncs when it opens or comes back to the front, at most every 15 minutes. "Sync now" on Me forces it.
+- Past data: Me → Allow past data. For steps from before Health Connect, export Google Fit from takeout.google.com and add the zip at Me → Google Fit history.
+- Health Connect only works in the Android app, not in a web browser.
+
+## Meal reminders
+- Me → Meal reminders → switch on, and allow notifications when Android asks. Set the breakfast, lunch and dinner times.
+- No reminder comes for a meal already logged (within 90 minutes of the reminder time). Tapping a reminder opens the meal panel.
+- Reminders not arriving: Android Settings → Apps → 1000 Evenings Staging → Notifications must be on. On Samsung phones, set the app's Battery to "Unrestricted", or Android may stop reminders after a day or two.
+
+## Family
+- Me → Family → Create an invite code, and send it to the family member. They enter it at Me → Have a code from family? → Accept code.
+- Whoever shares chooses what: glucose, meals and photos, activity and sleep. It can be changed or stopped at any time.
+- Shared people appear in a "Me / name" switch at the top of Today and Insights, read only.
+
+## Your data
+- Stored in Sydney, Australia. Only the person sees it, unless they share it with family.
+- Me → Send me my data: a copy of everything. Me → Delete my account and data: removes everything straight away (type DELETE to confirm).
+- App usage statistics never include readings, meals, photos or names.
+
+## Appearance
+- Me → Appearance: Turquoise or Blue; Auto (follows the phone), Light or Dark.
+
+## When something is wrong
+- First checks: the newest app version is installed; the phone is online; on Me, the Health Connect line shows a recent sync.
+- Dial empty: no sensor readings in the last day. Check Dexcom sharing to Health Connect (above), then Sync now. Remember the 3-hour delay.
+- Meal shows no rise: not enough sensor readings around it yet, or another meal within 2 hours.
+- Estimate failed: try again with better light, or type it in.
+- Anything else: Me → Report a problem or idea, or the coach can send a report for them.
+- The coach never fixes accounts, passwords or payments, and can't see photos.
+
+## What the app doesn't do
+- It's not an alarm: the Dexcom app stays in charge of high and low alerts.
+- No medicine or insulin advice, no diagnosis.
+- No iPhone version yet; no direct Dexcom sign-in yet.

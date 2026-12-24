@@ -8,6 +8,7 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Grid} from '@astryxdesign/core/Grid';
 import {DayDial, FingerMark, Petal, RANGE} from '../components/DayDial';
+import {SetupChecklist} from '../components/SetupChecklist';
 import {compareFingerpricks, fingerpricks, mealResponse, oneSource, type FingerCheck, type MealResponse, type Point} from '../lib/glucoseMetrics';
 import {supabase} from '../lib/supabase';
 import {localDay} from '../lib/healthSync';
@@ -18,7 +19,7 @@ type Day = {day: string; steps: number | null; active_kcal: number | null; resti
 type Meal = {id: string; eaten_at: string; meal_type: string | null; items: {name: string}[]; carbs_g: number | null};
 type Workout = {start_at: string; end_at: string; workout_type: string; avg_hr: number | null; active_kcal: number | null};
 
-export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: string; uid: string; refreshKey?: number; viewingOther?: boolean}) {
+export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {name: string; uid: string; refreshKey?: number; viewingOther?: boolean; onGo?: (tab: 'log' | 'me', panel?: 'meal' | 'reading') => void}) {
   const [readings, setReadings] = useState<Reading[] | null>(null);
   const [today, setToday] = useState<Day | null>(null);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -64,6 +65,8 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false}: {name: 
     <VStack gap={6}>
       <PageTitle title={viewingOther ? `${name}'s day` : new Date().toLocaleDateString('en-AU', {weekday: 'long'})}
         subtitle={viewingOther ? 'Read only' : new Date().toLocaleDateString('en-AU', {day: 'numeric', month: 'long'})} />
+
+      {!viewingOther && onGo && <SetupChecklist uid={uid} onGo={onGo} refreshKey={refreshKey} />}
 
       <GlucoseDial readings={readings} series={cgm} fingers={fingers} meals={meals} responses={responses} />
 

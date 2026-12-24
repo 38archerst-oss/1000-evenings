@@ -7,6 +7,8 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {ChatComposer, ChatMessage, ChatMessageBubble, ChatMessageList} from '@astryxdesign/core/Chat';
 import {supabase} from '../lib/supabase';
 import {track} from '../lib/analytics';
+import {Capacitor} from '@capacitor/core';
+import {readSettings} from '../lib/reminders';
 
 type Msg = {id: string; role: 'user' | 'assistant'; content: string};
 
@@ -14,6 +16,12 @@ const STARTERS = [
   'Which of my meals raised my glucose most this week?',
   'What could I change about my usual lunch?',
   'Did walking after dinner make a difference?',
+];
+// Help with the app itself: the coach answers from the app guide and this person's connection status.
+const HELP_STARTERS = [
+  'Why is my dial empty?',
+  'How do I get my Dexcom readings into the app?',
+  'My meal reminders aren\'t coming. What should I check?',
 ];
 
 export function Coach({uid}: {uid: string}) {
@@ -35,7 +43,9 @@ export function Coach({uid}: {uid: string}) {
     setError(null); setDraft(''); setBusy(true);
     setMessages(prev => [...prev, {id: `local-${Date.now()}`, role: 'user', content: message}]);
     track('coach_message_sent');
-    const {data, error: err} = await supabase.functions.invoke('coach', {body: {message}});
+    // What the phone knows that the server can't see, so the coach can help with the app.
+    const app = {build: __BUILD__, platform: Capacitor.getPlatform(), reminders_on: readSettings().on};
+    const {data, error: err} = await supabase.functions.invoke('coach', {body: {message, app}});
     if (err) {
       let text = err.message;
       try { text = (await (err as {context?: Response}).context?.json())?.error ?? text; } catch { /* not JSON */ }
@@ -43,7 +53,9 @@ export function Coach({uid}: {uid: string}) {
       setMessages(prev => prev.slice(0, -1));
       setDraft(message);
     } else {
-      setMessages(prev => [...prev, {id: `local-${Date.now()}-a`, role: 'assistant', content: (data as {reply: string}).reply}]);
+      const r = data as {reply: string; reported?: boolean};
+      setMessages(prev => [...prev, {id: `local-${Date.now()}-a`, role: 'assistant', content: r.reply}]);
+      if (r.reported) track('coach_report_filed');
     }
     setBusy(false);
   };
@@ -59,9 +71,13 @@ export function Coach({uid}: {uid: string}) {
       <PageTitle title="Coach" action={messages.length > 0 && <Button variant="ghost" size="sm" label="Clear chat" clickAction={clear} />} />
       {messages.length === 0 && !busy ? (
         <VStack gap={3}>
-          <Text color="secondary">Ask about your meals, walks, sleep and glucose. The coach answers from your own numbers in the app.</Text>
+          <Text color="secondary">Ask about your meals, walks, sleep and glucose, or about using the app. The coach answers from your own numbers.</Text>
           <List edge="outset">
             {STARTERS.map(s => <ListItem key={s} label={<Text>{s}</Text>} onClick={() => send(s)} />)}
+          </List>
+          <Text weight="semibold">Help with the app</Text>
+          <List edge="outset">
+            {HELP_STARTERS.map(s => <ListItem key={s} label={<Text>{s}</Text>} onClick={() => send(s)} />)}
           </List>
         </VStack>
       ) : (
