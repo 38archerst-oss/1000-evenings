@@ -15,6 +15,8 @@ import {supabase} from '../lib/supabase';
 import {Connections} from '../components/Connections';
 import {deleteMyAccount, exportMyData} from '../lib/myData';
 import {track} from '../lib/analytics';
+import {Feedback} from '../components/Feedback';
+import {MealReminders} from '../components/MealReminders';
 import {COLOURS, LOOKS, useAppearance, type Colour, type Look} from '../lib/appearance';
 
 type Link = {
@@ -96,6 +98,14 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
       <Divider />
 
       <AppearanceSettings />
+
+      <Divider />
+
+      <MealReminders uid={uid} />
+
+      <Divider />
+
+      <Feedback uid={uid} />
 
       <Divider />
 

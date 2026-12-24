@@ -17,6 +17,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {track} from './lib/analytics';
 import {supabase} from './lib/supabase';
 import * as hc from './lib/healthSync';
+import {onReminderTapped, planReminders} from './lib/reminders';
 
 type TabKey = 'today' | 'log' | 'coach' | 'insights' | 'me';
 const NAV: NavItem[] = [
@@ -72,6 +73,17 @@ export function Shell({session}: {session: Session}) {
   useEffect(() => { if (viewing !== session.user.id && !sharers.some(s => s.id === viewing)) setViewing(session.user.id); }, [sharers, viewing, session.user.id]);
   const other = sharers.find(s => s.id === viewing) ?? null;
 
+  // Meal reminders: re-plan when the app opens, comes back, or a meal is saved; a tap opens the meal panel.
+  const [mealPanel, setMealPanel] = useState(false);
+  const mealOpened = useCallback(() => setMealPanel(false), []);
+  useEffect(() => { planReminders(session.user.id); }, [session.user.id, refreshKey]);
+  useEffect(() => {
+    const again = () => { if (document.visibilityState === 'visible') planReminders(session.user.id); };
+    document.addEventListener('visibilitychange', again);
+    const off = onReminderTapped(() => { setTab('log'); localStorageSet('tab', 'log'); setMealPanel(true); track('reminder_opened'); });
+    return () => { document.removeEventListener('visibilitychange', again); off(); };
+  }, [session.user.id]);
+
   useEffect(() => { track('screen_viewed', {tab}); }, [tab]);
   const choose = (v: string) => { setTab(v as TabKey); localStorageSet('tab', v); };
 
@@ -100,7 +112,7 @@ export function Shell({session}: {session: Session}) {
             {tab === 'today' && (other
               ? <Today key={other.id} name={other.name} uid={other.id} viewingOther refreshKey={refreshKey} />
               : <Today name={name || 'there'} uid={session.user.id} refreshKey={refreshKey} />)}
-            {tab === 'log' && <Log uid={session.user.id} onSaved={bump} />}
+            {tab === 'log' && <Log uid={session.user.id} onSaved={bump} openMeal={mealPanel} onMealOpened={mealOpened} />}
             {tab === 'coach' && <Coach uid={session.user.id} />}
             {tab === 'insights' && <Insights key={viewing} uid={viewing} viewingOther={!!other} name={other?.name} refreshKey={refreshKey} />}
             {tab === 'me' && <Me session={session} onProfileChange={loadName} onDataChange={bump} />}

@@ -15,7 +15,7 @@ import {oneSource} from '../lib/glucoseMetrics';
 import {PREVIEW, sampleWeeks} from '../lib/previewData';
 import {track} from '../lib/analytics';
 
-type Report = {week_start: string; summary: string; focus: string | null; created_at: string};
+type Report = {id?: number; week_start: string; summary: string; focus: string | null; created_at: string};
 
 export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid: string; refreshKey?: number; viewingOther?: boolean; name?: string}) {
   const [data, setData] = useState<Data | null>(null);
@@ -36,9 +36,12 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
       }
       const [d, {data: r}] = await Promise.all([
         loadInsights(uid),
-        viewingOther ? Promise.resolve({data: null}) : supabase.from('weekly_reports').select('week_start, summary, focus, created_at').eq('user_id', uid).order('week_start', {ascending: false}).limit(1).maybeSingle(),
+        viewingOther ? Promise.resolve({data: null}) : supabase.from('weekly_reports').select('id, week_start, summary, focus, created_at, read_at').eq('user_id', uid).order('week_start', {ascending: false}).limit(1).maybeSingle(),
       ]);
       setData(d); setReport(r as Report | null);
+      // The trial scoreboard counts reports that were opened. Only the first opening is kept.
+      const rep = r as (Report & {read_at: string | null}) | null;
+      if (rep?.id && !rep.read_at) supabase.rpc('mark_report_read', {report_id: rep.id}).then(() => {}, () => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }

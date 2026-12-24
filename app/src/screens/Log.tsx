@@ -31,7 +31,7 @@ const MEAL_TYPES: {value: MealType; label: string}[] = [
   {value: 'breakfast', label: 'Breakfast'}, {value: 'lunch', label: 'Lunch'}, {value: 'dinner', label: 'Dinner'}, {value: 'snack', label: 'Snack'},
 ];
 
-export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
+export function Log({uid, onSaved, openMeal = false, onMealOpened}: {uid: string; onSaved?: () => void; openMeal?: boolean; onMealOpened?: () => void}) {
   const [mealId, setMealId] = useState(() => crypto.randomUUID());
   const [photos, setPhotos] = useState<Partial<Record<Slot, Photo>>>({});
   const [eatenAt, setEatenAt] = useState(() => toLocalInput(new Date()));
@@ -55,6 +55,8 @@ export function Log({uid, onSaved}: {uid: string; onSaved?: () => void}) {
     setToday((data as SavedMeal[]) ?? []);
   }, [uid]);
   useEffect(() => { loadToday(); }, [loadToday]);
+  // A tapped meal reminder opens the meal panel.
+  useEffect(() => { if (openMeal) { setPageNotice(null); setSheet('meal'); onMealOpened?.(); } }, [openMeal, onMealOpened]);
 
   const run = async (key: string, fn: () => Promise<Note | void>) => {
     setBusy(key); setNotice(null);

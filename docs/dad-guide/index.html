@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started with 1000 Evenings</title>
+<!-- A one-page guide for the family test run. Open in Chrome, then Print → Save as PDF to send it on WhatsApp. -->
+<style>
+  :root { --ink: #0B3533; --muted: #466764; --teal: #0D7A71; --tint: #E7F6F3; --line: #CBE4DF; --gold: #E7A332; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  header svg { width: 52px; height: 52px; flex: none; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0; }
+  .lead { color: var(--muted); margin: 4px 0 24px; }
+  h2 { font-size: 22px; margin: 32px 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  h2 .n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 17px; flex: none; }
+  ol, ul { padding-left: 24px; margin: 6px 0; } li { margin: 6px 0; }
+  b.btn { background: var(--tint); border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; font-weight: 600; white-space: nowrap; }
+  .row { display: grid; grid-template-columns: 1fr 230px; gap: 24px; align-items: start; }
+  .row img { width: 100%; border: 1px solid var(--line); border-radius: 20px; }
+  .safety { margin-top: 32px; border: 2px solid var(--teal); border-radius: 16px; padding: 16px 20px; background: var(--tint); }
+  .safety h2 { margin-top: 0; }
+  .help { margin-top: 24px; color: var(--muted); }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } .row img { max-width: 260px; } }
+  @media print { main { padding: 0; } h2 { break-after: avoid; } .row, .safety { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 -6)">
+      <path d="M22 50 A28 28 0 0 1 78 50 Z" fill="#22B3A6"/>
+      <rect x="10" y="56" width="80" height="8" rx="4" fill="#0B3533"/><rect x="22" y="69" width="56" height="8" rx="4" fill="#0B3533"/><rect x="36" y="82" width="28" height="8" rx="4" fill="#0B3533"/></g></svg>
+    <h1>Getting started with 1000 Evenings</h1>
+  </header>
+  <p class="lead">For the family test run. The app shows what each meal and walk does to your glucose. It takes a few seconds a meal.</p>
+
+  <h2><span class="n">1</span>Set it up (once, with Dilshan)</h2>
+  <ol>
+    <li>Open the app file Dilshan sends you. If Android asks, allow installing from that app. Then tap <b class="btn">Open</b>.</li>
+    <li>Create your account with your email and a password.</li>
+    <li>Go to <b class="btn">Me</b> at the bottom right. Under Connections tap <b class="btn">Connect Dexcom</b> and sign in with your Dexcom login.</li>
+    <li>Tap <b class="btn">Connect Health Connect</b> and allow everything. This brings in steps, sleep and heart rate from your watch.</li>
+    <li>Under Family tap <b class="btn">Have a code from family?</b>, type the code Dilshan gives you, and tap <b class="btn">Accept code</b>.</li>
+    <li>Under Meal reminders, switch on <b class="btn">Remind me to photograph meals</b> and allow notifications. Change the times to when you usually eat.</li>
+  </ol>
+
+  <h2><span class="n">2</span>Every meal: take one photo</h2>
+  <div class="row">
+    <ol>
+      <li>Before you eat, tap <b class="btn">Log</b>, then <b class="btn">Log a meal</b>. Or just tap the reminder when it comes.</li>
+      <li>Put a coin or a card beside the plate. Tap <b class="btn">Take a photo</b>.</li>
+      <li>Tap <b class="btn">Estimate</b>. The app lists the foods and grams. Fix anything that looks wrong.</li>
+      <li>Tap <b class="btn">Save meal</b>. Done.</li>
+    </ol>
+    <img src="log-meal.jpg" alt="The Log a meal panel with the Take a photo button">
+  </div>
+  <p>Finger-prick test? Tap <b class="btn">Log</b>, then <b class="btn">Add a finger-prick reading</b>, and photograph the meter screen.</p>
+
+  <h2><span class="n">3</span>See your day</h2>
+  <div class="row">
+    <ul>
+      <li><b>Today</b> shows the last 24 hours on a clock face. Midnight is at the top.</li>
+      <li>The line is your glucose. Further out means higher. The shaded band is 3.9 to 10.</li>
+      <li>Gold leaves are your meals. The line turns red only above 10.</li>
+      <li>The big number in the middle is your latest reading. Dexcom readings arrive a few hours late.</li>
+    </ul>
+    <img src="today.jpg" alt="The Today screen with the day dial">
+  </div>
+
+  <h2><span class="n">4</span>Every Sunday</h2>
+  <p>Open <b class="btn">Insights</b> on Sunday evening. There is a short report about your week and one idea to try. You can also ask <b class="btn">Coach</b> about your meals and walks.</p>
+
+  <h2><span class="n">5</span>Something wrong or confusing?</h2>
+  <div class="row">
+    <p>Go to <b class="btn">Me</b> and use <b class="btn">Report a problem or idea</b>. Write a line about what happened, as soon as you notice it. Dilshan reads every one.</p>
+    <img src="me.jpg" alt="The Me tab with Meal reminders and Report a problem or idea">
+  </div>
+
+  <section class="safety">
+    <h2>Keep in mind</h2>
+    <ul>
+      <li>Your <b>Dexcom app stays in charge of alarms</b>. This app does not warn you about highs or lows.</li>
+      <li>It gives wellness information only. It does not give advice about medicine or insulin. Keep following your doctor and care team.</li>
+      <li>If you feel unwell, do what your care team has told you. In an emergency call 000.</li>
+      <li>Your information is stored in Sydney. Only you see it, unless you choose to share it with family. You can delete it at any time on the Me tab.</li>
+    </ul>
+  </section>
+
+  <p class="help">Stuck? Ask Dilshan.</p>
+</main>
+</body>
+</html>
