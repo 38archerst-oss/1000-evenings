@@ -17,7 +17,8 @@ For each photo, find every reading on the screen. A results screen shows one; a 
 - glucose_value exactly as shown, and its unit. Australian meters show mmol/L with one decimal (6.4); mg/dL is a whole number (115). If no unit is visible, decide from the number's form and the meter.
 - hi_lo: "HI" or "LO" when the meter shows that instead of a number, otherwise "none" (glucose_value null).
 - ketone_mmol when the screen shows a blood ketone result (often marked KET), otherwise null. A ketone-only screen has glucose_value null.
-- date (YYYY-MM-DD) and time (HH:MM, 24-hour) as shown on the screen, or "" if not shown. If the screen shows no year, use the year given below.
+- date_shown and time_shown: the date and time exactly as printed on the screen, character for character (for example "12-24", "24/12", "Dec 24", "8:29 PM"), or "" if none is printed. Look carefully: on a results screen the date and time are often small, in a corner or along the top or bottom edge.
+- date (YYYY-MM-DD) and time (HH:MM, 24-hour) for that reading. Many meters print the month first ("12-24" is 24 December); others print the day first. Use the meter's own order when you know it, and the date given below to choose: a reading can't be in the future. If you can't tell which number is the day, leave date "" (but still fill date_shown). Some meters (LinkSun and others) flash the year, the date and the time in turn in the same corner, so a photo catches only one: a four-digit 20xx there is the year, not a time, and then date and time are both "". If the screen shows no year, use the current year, or last year if that date would otherwise be in the future. Give "" for anything not shown; never use today's date unless the screen shows it.
 - meal_marker: before_meal (whole apple), after_meal (bitten apple), fasting, bedtime (moon or night), other, or none.
 - is_control_solution: true when the meter marks the result as a control solution check (C, a bottle, Ctl).
 - range_indicator: the meter's own colour, arrow or bar for below, in or above its range, in a few words, or "".
@@ -40,12 +41,12 @@ const SCHEMA = {
       properties: {
         glucose_value: num, unit: {type: 'string', enum: ['mmol/L', 'mg/dL', 'unknown']},
         hi_lo: {type: 'string', enum: ['HI', 'LO', 'none']}, ketone_mmol: num,
-        date: {type: 'string'}, time: {type: 'string'},
+        date_shown: {type: 'string'}, time_shown: {type: 'string'}, date: {type: 'string'}, time: {type: 'string'},
         meal_marker: {type: 'string', enum: ['before_meal', 'after_meal', 'fasting', 'bedtime', 'other', 'none']},
         is_control_solution: {type: 'boolean'}, range_indicator: {type: 'string'}, tags: {type: 'array', items: {type: 'string'}},
         photo: {type: 'integer'},
       },
-      required: ['glucose_value', 'unit', 'hi_lo', 'ketone_mmol', 'date', 'time', 'meal_marker', 'is_control_solution', 'range_indicator', 'tags', 'photo'],
+      required: ['glucose_value', 'unit', 'hi_lo', 'ketone_mmol', 'date_shown', 'time_shown', 'date', 'time', 'meal_marker', 'is_control_solution', 'range_indicator', 'tags', 'photo'],
       additionalProperties: false,
     }},
     averages: {type: 'array', items: {
@@ -94,8 +95,8 @@ Deno.serve(async req => {
     content.push({type: 'text', text: `Photo ${i + 1}:`});
     content.push({type: 'image', source: {type: 'base64', media_type: data.type === 'image/png' ? 'image/png' : 'image/jpeg', data: toBase64(new Uint8Array(await data.arrayBuffer()))}});
   }
-  const year = new Intl.DateTimeFormat('en-AU', {timeZone: 'Australia/Sydney', year: 'numeric'}).format(Date.now());
-  content.push({type: 'text', text: `Read these meter photos. The current year is ${year}. Set "photo" on each reading to the photo number it came from.`});
+  const today = new Intl.DateTimeFormat('en-AU', {timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit'}).format(Date.now());
+  content.push({type: 'text', text: `Read these meter photos. It is now ${today} in Sydney; no reading can be later than that. Set "photo" on each reading to the photo number it came from.`});
 
   const client = new Anthropic({apiKey});
   let ok = false, usage: {input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number | null} = {};
@@ -118,7 +119,7 @@ Deno.serve(async req => {
     console.error(e);
     return json({error: 'The photos could not be read right now. Try again soon.'}, 502);
   } finally {
-    await db.from('ai_calls').insert({user_id: uid, kind: 'read_meter', model: MODEL, prompt_version: 'meter-v1', ok,
+    await db.from('ai_calls').insert({user_id: uid, kind: 'read_meter', model: MODEL, prompt_version: 'meter-v3', ok,
       input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null, cache_read_tokens: usage.cache_read_input_tokens ?? null});
   }
 });

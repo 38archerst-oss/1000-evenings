@@ -33,7 +33,7 @@ export function initAnalytics() {
 type Props = {tab?: string; ok?: boolean; with_photo?: boolean; edited?: boolean; source?: string; count?: number};
 
 export type Event =
-  | 'screen_viewed' | 'meal_photo_taken' | 'meal_estimated' | 'meal_saved' | 'fingerprick_saved'
+  | 'screen_viewed' | 'meal_photo_taken' | 'meal_estimated' | 'meal_saved' | 'fingerprick_saved' | 'fingerprick_edited' | 'fingerprick_deleted'
   | 'coach_message_sent' | 'coach_cleared' | 'insights_meal_opened' | 'health_connect_synced' | 'dexcom_connect_started'
   | 'clarity_imported' | 'fit_imported' | 'family_invite_created' | 'family_invite_accepted' | 'family_view_switched' | 'appearance_changed' | 'feedback_sent' | 'reminders_changed' | 'reminder_opened' | 'setup_step_skipped' | 'setup_hidden' | 'coach_report_filed' | 'insights_compare' | 'insights_compare_opened' | 'insights_food_opened';
 

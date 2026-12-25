@@ -24,6 +24,8 @@ with the app; `tools/sync_shared.mjs` copies it to the coach function.
 - Log → Add a finger-prick reading. Choose mmol/L or mg/dL. Photograph the meter screen (a single result, or a memory screen with several readings; up to 6 photos), then "Read the photos", check and Save. Or type the number in.
 - Optional fields: meal timing (before or after a meal, fasting, bedtime), ketones if the meter measures them, and "control solution check" (a meter test, kept but not shown on the curve).
 - Finger-pricks show as hollow diamonds on Today, each beside what the sensor read at that moment. Some gap is normal: a sensor reads the fluid under the skin and runs 5 to 15 minutes behind blood.
+- Many meters flash the year, the date and the time in turn, so one photo often shows only one of them. When you save a reading from a photo, the app asks "When was this reading taken?" and shows what it could read from the screen. Set the day and time from the meter, then save.
+- To fix a saved reading: in the finger-prick panel, scroll to Recent readings and tap it. You can change the time, the number and the meal tag, or delete it. The change shows everywhere straight away, and the meter photo stays with the reading. Weekly reports already written don't change; the next one uses the corrected number.
 - Insulin doses that some meters show are never read or kept.
 
 ## Getting glucose from Dexcom

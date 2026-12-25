@@ -14,7 +14,7 @@ export const MARKERS: {value: Marker; label: string}[] = [
 ];
 
 export type MeterRead = {
-  readings: {glucose_value: number | null; unit: Unit | 'unknown'; hi_lo: 'HI' | 'LO' | 'none'; ketone_mmol: number | null; date: string; time: string;
+  readings: {glucose_value: number | null; unit: Unit | 'unknown'; hi_lo: 'HI' | 'LO' | 'none'; ketone_mmol: number | null; date: string; time: string; date_shown?: string; time_shown?: string;
     meal_marker: Marker; is_control_solution: boolean; range_indicator: string; tags: string[]; photo: number}[];
   averages: {days: number; glucose_value: number; unit: Unit | 'unknown'; readings: number | null; meal_marker: 'before_meal' | 'after_meal' | 'all'}[];
   warnings: string[]; meter: {brand: string; model: string}; insulin_shown: boolean; confidence: 'low' | 'medium' | 'high';
@@ -23,6 +23,12 @@ export type MeterRead = {
 export type Draft = {
   include: boolean; value: number | null; unit: Unit; hiLo: 'HI' | 'LO' | 'none'; ketone: number | null; when: ISODateTimeString;
   marker: Marker; control: boolean; rangeIndicator: string; tags: string[]; screenTime: string; fromPhoto: number | null;
+  /** Set when the meter's date or time couldn't be read for sure: shown on the reading so the person checks it. */
+  timeNote?: string;
+  /** The person set the time themselves: reading the photos keeps it. */
+  whenSetByYou?: boolean;
+  /** What the AI read for this reading, kept with the saved reading so misreads can be counted later. */
+  aiOriginal?: Record<string, unknown>;
 };
 
 export async function uploadMeterPhoto(uid: string, batch: string, n: number, blob: Blob): Promise<string> {
@@ -55,7 +61,7 @@ export async function saveMeterReadings(uid: string, drafts: SaveDraft[], o: {ph
       is_control_solution: d.control, range_indicator: d.rangeIndicator || null, tags: d.tags,
       meter_brand: o.meter?.brand || null, meter_model: o.meter?.model || null, screen_time: d.screenTime || null,
       note: o.note.trim() || null, photo_paths: d.fromPhoto && o.photoPaths[d.fromPhoto - 1] ? [o.photoPaths[d.fromPhoto - 1]] : o.photoPaths,
-      ai_read: o.read && d.fromPhoto ? {photo: d.fromPhoto, confidence: o.read.confidence, meter: o.read.meter} : null,
+      ai_read: o.read && d.fromPhoto ? {photo: d.fromPhoto, confidence: o.read.confidence, meter: o.read.meter, reading: d.aiOriginal ?? null} : null,
     }).select('id').single();
     if (error) throw new Error(`A reading could not be saved: ${error.message}`);
     if (mmol != null && !d.control) {
@@ -75,4 +81,20 @@ export async function saveMeterAverages(uid: string, read: MeterRead, photoPaths
     readings: a.readings, meal_marker: a.meal_marker, meter_brand: read.meter.brand || null, photo_paths: photoPaths,
   }));
   if (rows.length) await supabase.from('meter_averages').insert(rows);
+}
+
+/** Corrects a saved reading: its time, number (or HI/LO) and meal tag, on the reading and on the curve together. */
+export async function editMeterReading(id: string, e: {when: Date; value: number | null; unit: Unit; hiLo: 'HI' | 'LO' | 'none'; marker: Marker}) {
+  const mmol = e.hiLo === 'none' && e.value != null ? Math.round(toMmol(e.value, e.unit) * 10) / 10 : null;
+  const {error} = await supabase.rpc('edit_meter_reading', {
+    p_id: id, p_measured_at: e.when.toISOString(), p_glucose_mmol: mmol, p_entered_value: e.hiLo === 'none' ? e.value : null,
+    p_entered_unit: e.unit, p_out_of_range: e.hiLo === 'none' ? null : e.hiLo, p_meal_marker: e.marker === 'none' ? null : e.marker,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Deletes a saved reading; its point on the curve goes with it. */
+export async function deleteMeterReading(id: string) {
+  const {error} = await supabase.from('meter_readings').delete().eq('id', id);
+  if (error) throw new Error(`The reading could not be deleted: ${error.message}`);
 }
