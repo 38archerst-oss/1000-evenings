@@ -10,7 +10,7 @@ with the app; `tools/sync_shared.mjs` copies it to the coach function.
 - **Coach:** this chat.
 - **Insights:** the weekly report (written each Sunday at 7 pm), then "Your goals" (how the last 7 days went against each goal, with "Change goals"), then "Your discoveries" (things their own meals and readings have shown, such as rice rising less with dhal, a walk after eating, their steadiest breakfast, or sleep and the next day; new ones are marked New; each needs a few meals on each side before it shows), then a period switch (7 days, 14 days, 4 weeks) and "Compare two things". Below: four number cards against the period before (in range, average, steps, sleep); "Your typical day" (each time of day across the period: the line is the usual level, the shading where most readings fall); "Day by day" averages; "Foods that raised you most" as bars (tap one to see those meals' curves laid over each other); a Finger-pricks section that works without a sensor (average, morning average, lowest and highest; every reading on a chart; morning readings day by day; averages by meal tag and by time of day; and the meter's own averages if its average screen was photographed); Habits (meal rise with and without a walk, and glucose the day after by how long they slept); sensor against finger-prick; Activity and sleep (steps and hours asleep each day); Body (weight over time and the last two DEXA scans side by side); Blood tests (each result beside the lab's own range; tap one to see it over time); and every meal (tap for its curve).
 - **Compare two things** (Insights): two periods (rolling, or any of the last 8 weeks), two foods, meals with and without a walk (all, breakfasts, lunches or dinners), or weekdays and weekends. It shows both numbers, a small chart and one sentence, or how many more meals are needed (3 each) when there isn't enough data.
-- **Me:** your name, "Your goals", "What the coach knows about you", Display (glucose unit mmol/L or mg/dL; Turquoise or Blue; Auto, Light or Dark), meal reminders, connections (Health Connect, and "Import from a file" for Google Fit history or a Dexcom Clarity file), "Body and blood tests", family sharing, "Report a problem or idea", and "Your data" (send me my data, delete my account).
+- **Me:** your name, "Your goals", "What the coach knows about you", "Bring in what another AI knows", Display (glucose unit mmol/L or mg/dL; Turquoise or Blue; Auto, Light or Dark), meal reminders, connections (Health Connect, and "Import from a file" for Google Fit history or a Dexcom Clarity file), "Body and blood tests", family sharing, "Report a problem or idea", and "Your data" (send me my data, delete my account).
 
 ## Logging a meal
 - Log → Log a meal → Take a photo, from above, before eating. A coin, a card face down or a drink can beside the plate helps the app judge portion size. A second photo at an angle is optional.
@@ -54,6 +54,14 @@ with the app; `tools/sync_shared.mjs` copies it to the coach function.
 - In the coach you can also say "remember that"; the coach asks first, and saves the note only when you say yes. Notes it saved are marked "Saved by the coach".
 - Tap a note to change or remove it. Only you and the coach see them; family sharing doesn't include them.
 - The coach uses them to shape its ideas, but its safety rules come first: no medicine advice, and fasting plans are for checking with your doctor if you take diabetes tablets or insulin.
+
+## Bring in what another AI knows
+
+- Me → Bring in what another AI knows → Bring it in. For people who've already told ChatGPT, Gemini or another AI about their health.
+- Copy the ready-made request, paste it into that other AI, then paste its answer back (or add a .txt, .md or .json file) and tap Sort it.
+- The app sorts it into goals, notes for the coach, weigh-ins and body scans, and blood test results. Tick what to keep; a reading with no date needs one added first. Nothing is saved until you tap Keep.
+- Symptoms, medicines, supplements, diagnoses and the other AI's advice are left out on purpose. Goals of a kind you already have are skipped, and notes stop at 10.
+- Everything kept can be changed afterwards in Your goals, What the coach knows about you, and Body and blood tests. Up to 10 summaries a day.
 
 ## Blood test results
 - Me → Body and blood tests → Add blood test results. Photograph each page of the pathology report, tap Read the results, check each result, unit and range, then Save. Results can also be added by hand.

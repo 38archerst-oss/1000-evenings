@@ -22,6 +22,7 @@ import {BodyLog} from '../components/BodyLog';
 import {LabLog} from '../components/LabLog';
 import {GoalsSetup} from '../components/Goals';
 import {CoachNotes} from '../components/CoachNotes';
+import {ImportStory} from '../components/ImportStory';
 import {useUnits} from '../lib/units';
 import type {Unit} from '../lib/meter';
 import {COLOURS, LOOKS, useAppearance, type Colour, type Look} from '../lib/appearance';
@@ -35,6 +36,7 @@ type Profile = {id: string; display_name: string | null};
 export function Me({session, onProfileChange, onDataChange}: {session: Session; onProfileChange: () => void; onDataChange?: () => void}) {
   const uid = session.user.id;
   const [name, setName] = useState('');
+  const [imported, setImported] = useState(0); // remounts goals, notes and body cards after an import
   const [links, setLinks] = useState<Link[]>([]);
   const [people, setPeople] = useState<Record<string, string>>({});
   const [code, setCode] = useState('');
@@ -101,14 +103,15 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
         </VStack>
       </Card>
 
-      <Card padding={4}><GoalsSetup uid={uid} onChanged={onDataChange} /></Card>
-      <Card padding={4}><CoachNotes uid={uid} /></Card>
+      <Card padding={4}><GoalsSetup key={`g${imported}`} uid={uid} onChanged={onDataChange} /></Card>
+      <Card padding={4}><CoachNotes key={`n${imported}`} uid={uid} /></Card>
+      <Card padding={4}><ImportStory uid={uid} onSaved={() => { setImported(i => i + 1); onDataChange?.(); }} /></Card>
 
       <Card padding={4}><AppearanceSettings /></Card>
       <Card padding={4}><MealReminders uid={uid} /></Card>
       <Card padding={4}><Connections uid={uid} onDataChange={onDataChange} /></Card>
 
-      <Card padding={4}><BodyAndBlood uid={uid} onDataChange={onDataChange} /></Card>
+      <Card padding={4}><BodyAndBlood key={`b${imported}`} uid={uid} onDataChange={onDataChange} /></Card>
 
       <Card padding={4}>
         <VStack gap={4}>
