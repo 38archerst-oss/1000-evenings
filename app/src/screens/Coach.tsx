@@ -58,7 +58,7 @@ export function Coach({uid}: {uid: string}) {
 
   const load = useCallback(async () => {
     const {data} = await supabase.from('coach_messages').select('id, role, content').eq('user_id', uid)
-      .order('created_at', {ascending: false}).limit(40);
+      .order('created_at', {ascending: false}).order('id', {ascending: false}).limit(40); // a question and its answer share a timestamp
     setMessages(((data as Msg[]) ?? []).reverse().map(m => ({...m, id: String(m.id)})));
   }, [uid]);
   useEffect(() => { load(); }, [load]);

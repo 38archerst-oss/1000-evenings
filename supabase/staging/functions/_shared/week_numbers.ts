@@ -46,6 +46,7 @@ export async function weekNumbers(db: SupabaseClient, uid: string, end: number) 
     : {data: [] as {measured_at: string; meal_marker: string | null}[]};
   const markAt = new Map(((marks ?? []) as {measured_at: string; meal_marker: string | null}[]).map(m => [Date.parse(m.measured_at), m.meal_marker]));
   const fingerNums = fingerStats(fingers.map(p => ({...p, marker: markAt.get(p.t) ?? null})), sydneyHour);
+  const lastWeekFingers = fingerStats(fingerpricks(rows).filter(p => p.t >= prevStart && p.t < start).map(p => ({...p, marker: markAt.get(p.t) ?? null})), sydneyHour);
   const [{data: meals}, {data: workouts}, {data: activity}] = await Promise.all([
     db.from('meals').select('id, eaten_at, meal_type, items, carbs_g').eq('user_id', uid).gte('eaten_at', new Date(prevStart).toISOString()).order('eaten_at'),
     db.from('workouts').select('start_at, end_at, workout_type').eq('user_id', uid).gte('start_at', new Date(prevStart).toISOString()),
@@ -103,6 +104,8 @@ export async function weekNumbers(db: SupabaseClient, uid: string, end: number) 
       average_mmol: fingerNums?.mean ?? null,
       // Morning: tagged fasting, or 4 to 10 am and not tagged after a meal.
       morning_average_mmol: fingerNums?.morning?.mean ?? null, morning_readings: fingerNums?.morning?.n ?? 0,
+      last_week: lastWeekFingers ? {count: lastWeekFingers.count, average_mmol: lastWeekFingers.mean,
+        morning_average_mmol: lastWeekFingers.morning?.mean ?? null, morning_readings: lastWeekFingers.morning?.n ?? 0} : null,
       by_meal_tag: fingerNums?.byMarker.map(g => ({tag: g.label, readings: g.n, average_mmol: g.mean})) ?? [],
       by_time_of_day: fingerNums?.byTime.map(g => ({part: g.label, readings: g.n, average_mmol: g.mean})) ?? [],
       compared_with_sensor: checks.length,
