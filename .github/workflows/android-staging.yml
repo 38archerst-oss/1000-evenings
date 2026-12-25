@@ -1,5 +1,7 @@
-# Builds the 1000 Evenings staging app for Android and attaches the APK to the run.
-# Download it from the run's "Artifacts" section and install it on the phone (allow installs from your browser or files app).
+# Builds the 1000 Evenings staging app for Android, attaches the APK to the run, and (once set up) sends it to testers
+# through Firebase App Distribution, so it arrives on their phones by email and the App Tester app.
+# Setup: docs/firebase-app-distribution.md. Until the two secrets exist, the Firebase step is skipped and the APK is
+# still in the run's "Artifacts" section.
 name: Android staging APK
 
 on:
@@ -11,6 +13,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
     defaults:
       run:
         working-directory: app
@@ -82,3 +86,17 @@ jobs:
           name: 1000-evenings-staging-apk
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
+      # Firebase App Distribution: testers in the "testers" group get an email and can install from the App Tester app.
+      # Skipped until FIREBASE_APP_ID and FIREBASE_SERVICE_ACCOUNT are set in the repository's Actions secrets.
+      - name: Send to testers (Firebase App Distribution)
+        if: env.FIREBASE_APP_ID != ''
+        working-directory: .
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          NOTES="Build ${GITHUB_RUN_NUMBER}: $(git log -1 --pretty=%s)"
+          npx -y firebase-tools@15.39.0 appdistribution:distribute app/android/app/build/outputs/apk/debug/app-debug.apk \
+            --app "$FIREBASE_APP_ID" --groups testers --release-notes "$NOTES"
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
