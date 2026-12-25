@@ -8,9 +8,9 @@ with the app; `tools/sync_shared.mjs` copies it to the coach function.
 - **Today:** the last 24 hours on a dial. Midnight is at the top and time runs clockwise. The further out the line, the higher the glucose. The shaded band is 3.9 to 10 mmol/L (70 to 180 mg/dL). Gold leaves are meals, hollow diamonds are finger-pricks, and the line turns coral only above 10. The big number in the middle is the latest sensor reading. Below that: time in range and the average, each finger-prick next to the sensor, each meal with its rise, and today's steps, sleep and workouts. A "Getting set up" card shows at the top until setup is done.
 - **Log:** two buttons, "Log a meal" and "Add a finger-prick reading". Each opens a panel from the bottom. Below them is a list of today's meals.
 - **Coach:** this chat.
-- **Insights:** the weekly report (written each Sunday at 7 pm), then a period switch (7 days, 14 days, 4 weeks) and "Compare two things". Below: four number cards against the period before (in range, average, steps, sleep); "Your typical day" (each time of day across the period: the line is the usual level, the shading where most readings fall); "Day by day" averages; "Foods that raised you most" as bars (tap one to see those meals' curves laid over each other); Habits (meal rise with and without a walk, and glucose the day after by how long they slept); sensor against finger-prick; and every meal (tap for its curve).
+- **Insights:** the weekly report (written each Sunday at 7 pm), then a period switch (7 days, 14 days, 4 weeks) and "Compare two things". Below: four number cards against the period before (in range, average, steps, sleep); "Your typical day" (each time of day across the period: the line is the usual level, the shading where most readings fall); "Day by day" averages; "Foods that raised you most" as bars (tap one to see those meals' curves laid over each other); a Finger-pricks section that works without a sensor (average, morning average, lowest and highest; every reading on a chart; morning readings day by day; averages by meal tag and by time of day; and the meter's own averages if its average screen was photographed); Habits (meal rise with and without a walk, and glucose the day after by how long they slept); sensor against finger-prick; Activity and sleep (steps and hours asleep each day); Body (weight over time and the last two DEXA scans side by side); Blood tests (each result beside the lab's own range; tap one to see it over time); and every meal (tap for its curve).
 - **Compare two things** (Insights): two periods (rolling, or any of the last 8 weeks), two foods, meals with and without a walk (all, breakfasts, lunches or dinners), or weekdays and weekends. It shows both numbers, a small chart and one sentence, or how many more meals are needed (3 each) when there isn't enough data.
-- **Me:** your name, Display (glucose unit mmol/L or mg/dL; Turquoise or Blue; Auto, Light or Dark), meal reminders, connections (Health Connect, and "Import from a file" for Google Fit history or a Dexcom Clarity file), family sharing, "Report a problem or idea", and "Your data" (send me my data, delete my account).
+- **Me:** your name, Display (glucose unit mmol/L or mg/dL; Turquoise or Blue; Auto, Light or Dark), meal reminders, connections (Health Connect, and "Import from a file" for Google Fit history or a Dexcom Clarity file), "Body and blood tests", family sharing, "Report a problem or idea", and "Your data" (send me my data, delete my account).
 
 ## Logging a meal
 - Log → Log a meal → Take a photo, from above, before eating. A coin, a card face down or a drink can beside the plate helps the app judge portion size. A second photo at an angle is optional.
@@ -27,6 +27,19 @@ with the app; `tools/sync_shared.mjs` copies it to the coach function.
 - Many meters flash the year, the date and the time in turn, so one photo often shows only one of them. When you save a reading from a photo, the app asks "When was this reading taken?" and shows what it could read from the screen. Set the day and time from the meter, then save.
 - To fix a saved reading: in the finger-prick panel, scroll to Recent readings and tap it. You can change the time, the number and the meal tag, or delete it. The change shows everywhere straight away, and the meter photo stays with the reading. Weekly reports already written don't change; the next one uses the corrected number.
 - Insulin doses that some meters show are never read or kept.
+
+## Body scans and weight
+- Me → Body and blood tests → Add a body scan or weight. Photograph each page of a DEXA report, tap Read the report, check every number against the report, then Save. Or type weight and body fat in.
+- DEXA gives weight, body fat %, fat mass, lean mass and visceral fat (the fat around the organs). "More from the scan" holds fat by region and bone results. Bone results are kept but not interpreted: those are for the doctor.
+- Weight from a smart scale comes in by itself through Health Connect: Me → Connections → Allow weight (Samsung Health or the scale's app must share to Health Connect).
+- They show on Insights under Body. To remove one, tap it under Saved scans and weigh-ins.
+
+## Blood test results
+- Me → Body and blood tests → Add blood test results. Photograph each page of the pathology report, tap Read the results, check each result, unit and range, then Save. Results can also be added by hand.
+- Only the results are read. Name, date of birth, Medicare number and doctor's details on the report are ignored.
+- They show on Insights under Blood tests, beside the lab's own range. To fix a result, delete the report (tap it under Saved reports) and add it again.
+- The app and the coach only place results beside the lab's range and earlier results. What a result means is for the person's doctor.
+- Body scans and blood tests are private: family sharing doesn't include them.
 
 ## Getting glucose from Dexcom
 - Right now Dexcom readings come through Health Connect. Direct sign-in to Dexcom is waiting for Dexcom's approval.

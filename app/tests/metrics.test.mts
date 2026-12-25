@@ -5,7 +5,7 @@ import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {compareFingerpricks, compareRises, dailyStats, quantile, sleepVsNextDay, typicalDay, exerciseResponse, fingerSummary, fingerpricks, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
+import {fingerStats, morningByDay, compareFingerpricks, compareRises, dailyStats, quantile, sleepVsNextDay, typicalDay, exerciseResponse, fingerSummary, fingerpricks, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
 const file = join(mkdtempSync(join(tmpdir(), 'metrics-')), 'cases.json');
 execFileSync('python3', [fileURLToPath(new URL('./make_metric_cases.py', import.meta.url)), file]);
 const cases = JSON.parse(readFileSync(file, 'utf8'));
@@ -66,4 +66,15 @@ const cr = compareRises([1, 2, 3], [3, 4]);
 check(!cr.enough && cr.needB === 1 && cr.a.median === 2 && compareRises([1, 2, 3], [3, 4, 5]).difference === -2, 'compare rises: needs 3 each, says how many more');
 const sb = sleepVsNextDay([{sleepMinutes: 300, nextDayMean: 7}, {sleepMinutes: 450, nextDayMean: 6}, {sleepMinutes: 480, nextDayMean: 5}]);
 check(sb[0].nights === 1 && sb[0].nextDayMean === 7 && sb[1].nights === 0 && sb[2].nextDayMean === 5.5, 'sleep grouped with the next day');
+const hr = (h: number, day = 20) => Date.UTC(2026, 11, day, h, 0);
+const pricks = [{t: hr(7), mmol: 6, marker: null}, {t: hr(9, 21), mmol: 5, marker: 'fasting'}, {t: hr(8, 21), mmol: 9, marker: 'after_meal'},
+  {t: hr(20, 21), mmol: 8, marker: 'after_meal'}, {t: hr(12, 22), mmol: 7, marker: 'before_meal'}];
+const fst = fingerStats(pricks, hourOfUtc)!;
+check(fst.count === 5 && fst.mean === 7 && fst.min === 5 && fst.max === 9 && fst.morning?.n === 2 && fst.morning.mean === 5.5,
+  'finger-pricks: average, range, and morning means fasting or 4–10 am unless after a meal');
+check(fst.byMarker.map(g => `${g.key}:${g.n}:${g.mean}`).join() === 'fasting:1:5,before_meal:1:7,after_meal:2:8.5' && fst.byTime.find(g => g.key === 'evening')?.n === 1,
+  'finger-pricks grouped by meal tag and time of day');
+const mbd = morningByDay(pricks, hourOfUtc, t => new Date(t).toISOString().slice(0, 10));
+check(mbd.length === 2 && mbd[0].mmol === 6 && mbd[1].mmol === 5, 'first morning reading of each day');
+check(fingerStats([], hourOfUtc) === null, 'no finger-pricks, no numbers');
 process.exitCode = bad ? 1 : 0;

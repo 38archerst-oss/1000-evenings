@@ -17,6 +17,9 @@ import {deleteMyAccount, exportMyData} from '../lib/myData';
 import {track} from '../lib/analytics';
 import {Feedback} from '../components/Feedback';
 import {MealReminders} from '../components/MealReminders';
+import {BottomSheet} from '@astryxdesign/core/BottomSheet';
+import {BodyLog} from '../components/BodyLog';
+import {LabLog} from '../components/LabLog';
 import {useUnits} from '../lib/units';
 import type {Unit} from '../lib/meter';
 import {COLOURS, LOOKS, useAppearance, type Colour, type Look} from '../lib/appearance';
@@ -99,6 +102,8 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
       <Card padding={4}><AppearanceSettings /></Card>
       <Card padding={4}><MealReminders uid={uid} /></Card>
       <Card padding={4}><Connections uid={uid} onDataChange={onDataChange} /></Card>
+
+      <Card padding={4}><BodyAndBlood uid={uid} onDataChange={onDataChange} /></Card>
 
       <Card padding={4}>
         <VStack gap={4}>
@@ -194,6 +199,35 @@ function AppearanceSettings() {
         {LOOKS.map(l => <SegmentedControlItem key={l.value} value={l.value} label={l.label} />)}
       </SegmentedControl>
       <Text size="sm" color="secondary">Auto follows your phone's light or dark setting.</Text>
+    </VStack>
+  );
+}
+
+/** Body scans and blood tests: each opens a panel to photograph a report or type results in. Private to you. */
+function BodyAndBlood({uid, onDataChange}: {uid: string; onDataChange?: () => void}) {
+  const [panel, setPanel] = useState<'body' | 'labs' | null>(null);
+  return (
+    <VStack gap={3}>
+      <VStack gap={1}>
+        <Heading level={2}>Body and blood tests</Heading>
+        <Text type="supporting">Add DEXA scans, weigh-ins and blood test results, so Insights and the coach see the whole picture. Only you can see them.</Text>
+      </VStack>
+      <HStack gap={2} wrap="wrap">
+        <Button label="Add a body scan or weight" clickAction={() => setPanel('body')} />
+        <Button label="Add blood test results" clickAction={() => setPanel('labs')} />
+      </HStack>
+      <BottomSheet isOpen={panel === 'body'} onOpenChange={o => !o && setPanel(null)} label="Body scan or weight" purpose="form" padding={4} height="tall">
+        <VStack gap={3}>
+          <HStack justify="between" vAlign="center"><Heading level={2}>Body scan or weight</Heading><Button variant="ghost" label="Close" clickAction={() => setPanel(null)} /></HStack>
+          <BodyLog uid={uid} onSaved={onDataChange} />
+        </VStack>
+      </BottomSheet>
+      <BottomSheet isOpen={panel === 'labs'} onOpenChange={o => !o && setPanel(null)} label="Blood test results" purpose="form" padding={4} height="tall">
+        <VStack gap={3}>
+          <HStack justify="between" vAlign="center"><Heading level={2}>Blood test results</Heading><Button variant="ghost" label="Close" clickAction={() => setPanel(null)} /></HStack>
+          <LabLog uid={uid} onSaved={onDataChange} />
+        </VStack>
+      </BottomSheet>
     </VStack>
   );
 }

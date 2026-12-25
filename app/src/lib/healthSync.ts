@@ -9,7 +9,7 @@ import {Capacitor} from '@capacitor/core';
 import {Health, type HealthDataType, type HealthSample} from '@capgo/capacitor-health';
 import {supabase} from './supabase';
 
-export const READ_TYPES: HealthDataType[] = ['steps', 'calories', 'restingHeartRate', 'heartRate', 'sleep', 'workouts', 'bloodGlucose'];
+export const READ_TYPES: HealthDataType[] = ['steps', 'calories', 'restingHeartRate', 'heartRate', 'sleep', 'workouts', 'bloodGlucose', 'weight', 'bodyFat'];
 const FIRST_SYNC_DAYS = 30; // Health Connect allows 30 days back without the history permission.
 const HISTORY_DAYS = 365; // With the past-data permission, the first sync after it is granted looks back a year.
 const OVERLAP_DAYS = 2; // Re-read the last 2 days each time: watches and the Dexcom app write late.
@@ -51,7 +51,7 @@ export async function allowedTypes(): Promise<HealthDataType[]> {
   }
 }
 
-export type SyncResult = {days: number; glucose: number; workouts: number; from: string; errors: string[]; glucoseApps: Record<string, number>};
+export type SyncResult = {days: number; glucose: number; workouts: number; weighIns: number; from: string; errors: string[]; glucoseApps: Record<string, number>};
 
 /** Reads from Health Connect since the last sync (minus an overlap) and saves to Supabase. */
 export async function sync(uid: string): Promise<SyncResult> {
@@ -161,14 +161,34 @@ export async function sync(uid: string): Promise<SyncResult> {
     }
   }
 
+  // Weigh-ins from a smart scale (and body fat, when the scale measures it), one row per weigh-in.
+  let weighIns = 0;
+  if (allowed.has('weight') || allowed.has('bodyFat')) {
+    const at = new Map<string, {weight_kg?: number; body_fat_pct?: number}>();
+    if (allowed.has('weight')) {
+      const r = await attempt('weight', () => Health.readSamples({dataType: 'weight', ...range, limit: 0}), {samples: []});
+      for (const s of r.samples) if (s.value > 20 && s.value < 400) at.set(s.startDate, {...at.get(s.startDate), weight_kg: round1(s.value)});
+    }
+    if (allowed.has('bodyFat')) {
+      const r = await attempt('body fat', () => Health.readSamples({dataType: 'bodyFat', ...range, limit: 0}), {samples: []});
+      for (const s of r.samples) if (s.value > 1 && s.value < 75) at.set(s.startDate, {...at.get(s.startDate), body_fat_pct: round1(s.value)});
+    }
+    const rows = [...at.entries()].map(([t, v]) => ({user_id: uid, measured_at: t, source: 'health_connect', weight_kg: v.weight_kg ?? null, body_fat_pct: v.body_fat_pct ?? null}));
+    for (let i = 0; i < rows.length; i += 500) {
+      const {error} = await supabase.from('body_measurements').upsert(rows.slice(i, i + 500), {onConflict: 'user_id,source,measured_at'});
+      if (error) { errors.push(`saving weight: ${error.message}`); break; }
+      weighIns += Math.min(500, rows.length - i);
+    }
+  }
+
   await supabase.from('connections').upsert({
     user_id: uid, provider: 'health_connect', status: errors.length && !dailyRows.length ? 'error' : 'connected',
     last_sync_at: errors.length && !dailyRows.length ? conn?.last_sync_at ?? null : now.toISOString(),
-    detail: {...detail, allowed: [...allowed], last: {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, errors, glucose_apps: glucoseOrigins},
+    detail: {...detail, allowed: [...allowed], last: {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, weigh_ins: weighIns, errors, glucose_apps: glucoseOrigins},
       historyBackfilled: detail.historyBackfilled === true || (backfill && !errors.length)},
     updated_at: now.toISOString(),
   });
-  return {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, from: range.startDate, errors, glucoseApps: glucoseOrigins};
+  return {days: dailyRows.length, glucose: glucoseCount, workouts: workoutCount, weighIns, from: range.startDate, errors, glucoseApps: glucoseOrigins};
 }
 
 function asleepMinutes(s: HealthSample): number {

@@ -58,6 +58,7 @@ export function sampleWeeks(days = 56) {
     activity.push({day: key, source: 'health_connect', steps: 5200 + ((d * 1371) % 4800), sleep_minutes: 380 + ((d * 37) % 90)});
   }
   const readings: {measured_at: string; mmol: number; source: string}[] = [];
+  const marks: {measured_at: string; meal_marker: string | null}[] = [];
   const end = Math.min(Date.now() - 3 * 3600e3, start.getTime() + days * 864e5);
   for (let t = start.getTime(); t <= end; t += 5 * 60e3) {
     let g = 5.3 + Math.sin(t / 7.2e6) * 0.2;
@@ -68,8 +69,50 @@ export function sampleWeeks(days = 56) {
     readings.push({measured_at: new Date(t).toISOString(), mmol: Math.round(g * 10) / 10, source: 'dexcom_api'});
     // A fasting finger-prick most mornings, 0.1–0.6 mmol/L below the sensor.
     const at = new Date(t);
-    if (at.getHours() === 7 && at.getMinutes() === 0 && at.getDate() % 4 !== 0)
-      readings.push({measured_at: new Date(t + 3 * 60e3).toISOString(), mmol: Math.round((g - 0.1 - (at.getDate() % 6) * 0.1) * 10) / 10, source: 'fingerprick'});
+    if (at.getHours() === 7 && at.getMinutes() === 0 && at.getDate() % 4 !== 0) {
+      const iso = new Date(t + 3 * 60e3).toISOString();
+      readings.push({measured_at: iso, mmol: Math.round((g - 0.1 - (at.getDate() % 6) * 0.1) * 10) / 10, source: 'fingerprick'});
+      if (at.getDate() % 2) marks.push({measured_at: iso, meal_marker: 'fasting'});
+    }
+    // Now and then a check two hours after dinner.
+    if (at.getHours() === 21 && at.getMinutes() === 0 && at.getDate() % 3 === 0) {
+      const iso = new Date(t + 4 * 60e3).toISOString();
+      readings.push({measured_at: iso, mmol: Math.round((g + 0.3) * 10) / 10, source: 'fingerprick'});
+      marks.push({measured_at: iso, meal_marker: 'after_meal'});
+    }
   }
-  return {readings, meals: meals.map(m => ({id: m.id, eaten_at: m.eaten_at, meal_type: m.meal_type, items: m.items, carbs_g: m.carbs_g, photo_paths: m.photo_paths})), workouts, activity};
+  const meterAverages = [{days: 7, glucose_mmol: 6.3, readings: 6, meal_marker: 'all', seen_at: new Date().toISOString()},
+    {days: 30, glucose_mmol: 6.5, readings: 24, meal_marker: 'all', seen_at: new Date().toISOString()}];
+  return {readings, meals: meals.map(m => ({id: m.id, eaten_at: m.eaten_at, meal_type: m.meal_type, items: m.items, carbs_g: m.carbs_g, photo_paths: m.photo_paths})), workouts, activity, marks, meterAverages};
+}
+
+/** Preview only: two DEXA scans and a few months of smart-scale weigh-ins. */
+export function sampleBody() {
+  const day = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
+  const scale = Array.from({length: 40}, (_, i) => ({id: `w${i}`, measured_at: day(i * 3 + 1), source: 'health_connect' as const,
+    weight_kg: Math.round((78.2 + i * 0.06 + Math.sin(i) * 0.3) * 10) / 10, body_fat_pct: null, fat_mass_kg: null, lean_mass_kg: null,
+    visceral_fat_g: null, visceral_fat_area_cm2: null, regions: {}, bone: {}, provider: null, photo_paths: []}));
+  const scan = (d: number, w: number, f: number, vat: number, android: number) => ({id: `s${d}`, measured_at: day(d), source: 'dexa' as const,
+    weight_kg: w, body_fat_pct: f, fat_mass_kg: Math.round(w * f) / 100, lean_mass_kg: Math.round(w * (96 - f)) / 100, visceral_fat_g: vat,
+    visceral_fat_area_cm2: null, regions: {android_fat_pct: android, trunk_fat_pct: android - 3}, bone: {}, provider: 'Sample clinic', photo_paths: ['x']});
+  return [...scale.slice(0, 2), scan(5, 78.0, 27.9, 1210, 36.1), ...scale.slice(2, 30), scan(95, 80.1, 30.2, 1390, 39.4), ...scale.slice(30)]
+    .sort((a, b) => b.measured_at.localeCompare(a.measured_at));
+}
+
+/** Preview only: two blood test reports, six months apart. */
+export function sampleLabs() {
+  const rows: {test_key: string | null; name: string; unit: string; ref_low: number | null; ref_high: number | null; ref_text: string; a: number; b: number; flagB?: string}[] = [
+    {test_key: 'hba1c', name: 'HbA1c', unit: '%', ref_low: null, ref_high: 6.0, ref_text: '<6.0', a: 6.1, b: 5.9},
+    {test_key: 'fasting_glucose', name: 'Glucose (fasting)', unit: 'mmol/L', ref_low: 3.0, ref_high: 5.4, ref_text: '3.0-5.4', a: 5.8, b: 5.5, flagB: 'H'},
+    {test_key: 'triglycerides', name: 'Triglycerides', unit: 'mmol/L', ref_low: null, ref_high: 2.0, ref_text: '<2.0', a: 2.3, b: 1.7},
+    {test_key: 'hdl', name: 'HDL Cholesterol', unit: 'mmol/L', ref_low: 1.0, ref_high: null, ref_text: '>1.0', a: 1.0, b: 1.1},
+    {test_key: 'ldl', name: 'LDL Cholesterol', unit: 'mmol/L', ref_low: null, ref_high: 3.0, ref_text: '<3.0', a: 3.4, b: 3.1},
+    {test_key: 'alt', name: 'ALT', unit: 'U/L', ref_low: 5, ref_high: 40, ref_text: '5-40', a: 46, b: 35},
+    {test_key: null, name: 'Vitamin D (25-OH)', unit: 'nmol/L', ref_low: 50, ref_high: null, ref_text: '>50', a: 42, b: 61},
+  ];
+  const d1 = new Date(Date.now() - 200 * 864e5).toLocaleDateString('en-CA'), d2 = new Date(Date.now() - 20 * 864e5).toLocaleDateString('en-CA');
+  return rows.flatMap((r, i) => [
+    {id: `a${i}`, report_id: 'r1', collected_on: d1, test_key: r.test_key, name: r.name, value: r.a, value_text: null, unit: r.unit, ref_low: r.ref_low, ref_high: r.ref_high, ref_text: r.ref_text, flag: null},
+    {id: `b${i}`, report_id: 'r2', collected_on: d2, test_key: r.test_key, name: r.name, value: r.b, value_text: null, unit: r.unit, ref_low: r.ref_low, ref_high: r.ref_high, ref_text: r.ref_text, flag: r.flagB ?? null},
+  ]).sort((x, y) => y.collected_on.localeCompare(x.collected_on));
 }

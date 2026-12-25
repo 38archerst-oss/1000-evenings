@@ -226,3 +226,45 @@ export function sleepVsNextDay(nights: {sleepMinutes: number; nextDayMean: numbe
     return {label, nights: xs.length, nextDayMean: xs.length ? round(xs.reduce((s, x) => s + x, 0) / xs.length) : null};
   });
 }
+
+// ---- Finger-pricks on their own (Insights, the coach), so they count even without a sensor ----
+
+/** A finger-prick with the meal tag chosen when it was saved (before_meal, after_meal, fasting, bedtime, other), if any. */
+export type FingerPoint = Point & {marker: string | null};
+export type FingerGroup = {key: string; label: string; n: number; mean: number};
+export type FingerStats = {
+  count: number; mean: number; min: number; max: number;
+  /** Tagged fasting, or taken 4 to 10 am and not tagged after a meal. */
+  morning: {n: number; mean: number} | null;
+  byMarker: FingerGroup[]; byTime: FingerGroup[];
+};
+
+const MARKER_LABELS: [string, string][] = [['fasting', 'Fasting'], ['before_meal', 'Before a meal'], ['after_meal', 'After a meal'], ['bedtime', 'Bedtime'], ['other', 'Other']];
+const TIME_LABELS: [string, string, (h: number) => boolean][] = [
+  ['morning', 'Morning (4 to 11 am)', h => h >= 4 && h < 11], ['afternoon', 'Afternoon (11 am to 5 pm)', h => h >= 11 && h < 17],
+  ['evening', 'Evening (5 to 10 pm)', h => h >= 17 && h < 22], ['night', 'Night (10 pm to 4 am)', h => h >= 22 || h < 4],
+];
+
+/** True for a morning reading: tagged fasting, or 4 to 10 am and not tagged after a meal. hourOf gives 0–24 local time. */
+export const isMorningPrick = (p: FingerPoint, hourOf: (t: number) => number) =>
+  p.marker === 'fasting' || (p.marker !== 'after_meal' && hourOf(p.t) >= 4 && hourOf(p.t) < 10);
+
+export function fingerStats(pts: FingerPoint[], hourOf: (t: number) => number): FingerStats | null {
+  if (!pts.length) return null;
+  const mean = (xs: number[]) => round(xs.reduce((s, x) => s + x, 0) / xs.length);
+  const group = (key: string, label: string, xs: FingerPoint[]): FingerGroup[] => (xs.length ? [{key, label, n: xs.length, mean: mean(xs.map(p => p.mmol))}] : []);
+  const morning = pts.filter(p => isMorningPrick(p, hourOf));
+  return {
+    count: pts.length, mean: mean(pts.map(p => p.mmol)), min: round(Math.min(...pts.map(p => p.mmol))), max: round(Math.max(...pts.map(p => p.mmol))),
+    morning: morning.length ? {n: morning.length, mean: mean(morning.map(p => p.mmol))} : null,
+    byMarker: MARKER_LABELS.flatMap(([k, l]) => group(k, l, pts.filter(p => p.marker === k))),
+    byTime: TIME_LABELS.flatMap(([k, l, f]) => group(k, l, pts.filter(p => f(hourOf(p.t))))),
+  };
+}
+
+/** The first morning reading of each day (dayOf gives the local date), oldest first: a trend of waking levels. */
+export function morningByDay(pts: FingerPoint[], hourOf: (t: number) => number, dayOf: (t: number) => string): {day: string; mmol: number}[] {
+  const by = new Map<string, number>();
+  for (const p of [...pts].sort((a, b) => a.t - b.t)) if (isMorningPrick(p, hourOf) && !by.has(dayOf(p.t))) by.set(dayOf(p.t), p.mmol);
+  return [...by.entries()].map(([day, mmol]) => ({day, mmol})).sort((a, b) => a.day.localeCompare(b.day));
+}

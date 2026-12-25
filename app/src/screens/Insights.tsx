@@ -22,6 +22,8 @@ import {toUnit, useUnits} from '../lib/units';
 import {FingerMark, Petal} from '../components/DayDial';
 import {ChartCard, MealCurves, PairBars, RiseBars, Stat, TypicalDayChart, clean, dayOfLocal, hourOfLocal, inWindow, periodPair} from '../components/insights/charts';
 import {ComparePanel} from '../components/insights/ComparePanel';
+import {ActivitySection, FingerPrickSection} from '../components/insights/FingerPricks';
+import {BodyAndBlood} from '../components/insights/BodyAndBlood';
 
 type Report = {id?: number; week_start: string; summary: string; focus: string | null; created_at: string};
 type Days = 7 | 14 | 28;
@@ -39,7 +41,9 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
     try {
       if (PREVIEW && !viewingOther) {
         const s = sampleWeeks();
-        setData(build(oneSource(s.readings.filter(r => r.source !== 'fingerprick')), s.meals, s.workouts, s.activity, fingerpricks(s.readings)));
+        // ?nosensor in the preview shows Insights as it looks before any sensor readings arrive.
+        const sensor = new URLSearchParams(location.search).has('nosensor') ? [] : s.readings.filter(r => r.source !== 'fingerprick');
+        setData(build(oneSource(sensor), s.meals, s.workouts, s.activity, fingerpricks(s.readings), s.marks, s.meterAverages));
         setReport({week_start: '', created_at: new Date().toISOString(), focus: 'Try a 15-minute walk after two dinners this week, and see whether those evenings rise less.',
           summary: 'Your average glucose was 6.1 mmol/L, a little lower than the week before. Lunches with white rice rose most, about 3.4 mmol/L. On the three evenings you walked after dinner, the rise was about a third smaller.'});
         return;
@@ -138,6 +142,8 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
         </>
       )}
 
+      <FingerPrickSection fingers={data.fingers} averages={data.meterAverages} cur={view.cur} prev={view.prev} periodName={periodName} />
+
       {view.foods.length > 0 && (
         <ChartCard title="Foods that raised you most" caption={`Typical rise in ${u.unit} of the meals each food was in. Tap a bar to see those meals.`}>
           <RiseBars rows={view.foods.map(f => ({key: f.key, label: f.name, mmol: f.medianRise, n: f.meals}))} picked={food}
@@ -170,6 +176,10 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
       )}
 
       {data.fingerChecks.length > 0 && <SensorVsFinger checks={data.fingerChecks} gap={data.fingerGap} />}
+
+      <ActivitySection days={data.activityDays} cur={view.cur} />
+
+      {!viewingOther && <BodyAndBlood uid={uid} refreshKey={refreshKey} />}
 
       {sel && <MealDetail meal={sel} series={data.series} onClose={() => setSelected(null)} />}
 

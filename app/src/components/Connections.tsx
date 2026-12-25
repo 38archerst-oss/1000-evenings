@@ -59,6 +59,8 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
   // Past data: shown until the person has allowed it, unless their Health Connect is too old to offer it.
   const hcDetail = (hcConn?.detail ?? {}) as {history?: boolean; historyAvailable?: boolean};
   const offerHistory = hcConnected && hcDetail.history !== true && hcDetail.historyAvailable !== false;
+  // Weight and body fat were added later: offer the permission to people who connected before.
+  const offerWeight = hcConnected && !((hcConn?.detail ?? {}) as {allowed?: string[]}).allowed?.includes('weight');
   const allowHistory = () => run('hc-history', async () => {
     await hc.connect(uid);
     const {data} = await supabase.from('connections').select('detail').eq('provider', 'health_connect').maybeSingle();
@@ -111,7 +113,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
 
       <VStack gap={2}>
         <Text weight="semibold">Health Connect</Text>
-        <Text type="supporting">Steps, sleep, heart rate and workouts, and your Dexcom glucose. In the Dexcom app, turn on Settings → Connections → Health Connect too. Glucose arrives about 3 hours late.</Text>
+        <Text type="supporting">Steps, sleep, heart rate, workouts and weight, and your Dexcom glucose. In the Dexcom app, turn on Settings → Connections → Health Connect too. Glucose arrives about 3 hours late.</Text>
         {hcAvail && !hcAvail.available ? (
           <Text color="secondary">{hcAvail.reason}</Text>
         ) : (
@@ -127,6 +129,12 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
                 <Button variant="primary" label="Connect Health Connect" isLoading={busy === 'hc-connect'} clickAction={connectHc} />
               )}
             </HStack>
+            {offerWeight && (
+              <VStack gap={2}>
+                <Text type="supporting">Bring in weight and body fat from a smart scale (Samsung Health or your scale's app must share to Health Connect).</Text>
+                <HStack><Button label="Allow weight" isLoading={busy === 'hc-connect'} clickAction={connectHc} /></HStack>
+              </VStack>
+            )}
             {offerHistory && (
               <VStack gap={2}>
                 <Text type="supporting">Bring in up to a year of past data (Android shows only 30 days until you allow it).</Text>
@@ -193,6 +201,7 @@ export function Connections({uid, onDataChange}: {uid: string; onDataChange?: ()
 function syncNote(r: hc.SyncResult, prefix = ''): Note {
   const parts = [`${r.days} days of activity`, `${r.workouts} workouts`, `${r.glucose.toLocaleString('en-AU')} glucose readings`];
   // Say which apps the glucose came from, so it is clear whether the Dexcom app is sharing.
+  if (r.weighIns) parts.push(`${r.weighIns} weigh-in${r.weighIns === 1 ? '' : 's'}`);
   const apps = Object.keys(r.glucoseApps ?? {});
   if (apps.length) parts.push(`glucose from ${apps.map(a => (hc.isCgmApp(a) ? 'Dexcom or another CGM' : 'a meter or typed entry') + ` (${a})`).join(', ')}`);
   if (r.errors.length) return {status: r.days || r.glucose ? 'info' : 'error', text: `${prefix}Synced ${parts.join(', ')}. Some data could not be read: ${r.errors[0]}`};

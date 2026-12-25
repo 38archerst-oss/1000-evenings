@@ -1,12 +1,14 @@
 // "This week in numbers" for one person, worked out from the database. Used by the weekly report and the coach,
 // so both describe the same numbers. Every number comes from here, never from the model.
 import type {SupabaseClient} from 'npm:@supabase/supabase-js@2.121.0';
-import {compareFingerpricks, exerciseResponse, fingerSummary, fingerpricks, mealResponse, oneSource, overlaps, rankFoods, summarise, type Reading} from './glucose_metrics.ts';
+import {compareFingerpricks, exerciseResponse, fingerStats, fingerSummary, fingerpricks, mealResponse, oneSource, overlaps, rankFoods, summarise, type Reading} from './glucose_metrics.ts';
 
 const DAY = 864e5;
 export const TZ = 'Australia/Sydney';
 
 export const sydneyDay = (t: number) => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(t);
+const hourFmt = new Intl.DateTimeFormat('en-AU', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hourCycle: 'h23'});
+const sydneyHour = (t: number) => { const p = hourFmt.formatToParts(t); return Number(p.find(x => x.type === 'hour')!.value) + Number(p.find(x => x.type === 'minute')!.value) / 60; };
 const sydneyLabel = (iso: string) => new Intl.DateTimeFormat('en-AU', {timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit'}).format(Date.parse(iso));
 
 type Row = Reading & {meter_reading_id: string | null};
@@ -36,6 +38,7 @@ export async function weekNumbers(db: SupabaseClient, uid: string, end: number) 
     ? await db.from('meter_readings').select('measured_at, meal_marker').in('id', meterIds.slice(-200))
     : {data: [] as {measured_at: string; meal_marker: string | null}[]};
   const markAt = new Map(((marks ?? []) as {measured_at: string; meal_marker: string | null}[]).map(m => [Date.parse(m.measured_at), m.meal_marker]));
+  const fingerNums = fingerStats(fingers.map(p => ({...p, marker: markAt.get(p.t) ?? null})), sydneyHour);
   const [{data: meals}, {data: workouts}, {data: activity}] = await Promise.all([
     db.from('meals').select('id, eaten_at, meal_type, items, carbs_g').eq('user_id', uid).gte('eaten_at', new Date(prevStart).toISOString()).order('eaten_at'),
     db.from('workouts').select('start_at, end_at, workout_type').eq('user_id', uid).gte('start_at', new Date(prevStart).toISOString()),
@@ -81,6 +84,11 @@ export async function weekNumbers(db: SupabaseClient, uid: string, end: number) 
     finger_pricks: fingers.length ? {
       count: fingers.length,
       lowest_mmol: Math.min(...fingers.map(p => p.mmol)), highest_mmol: Math.max(...fingers.map(p => p.mmol)),
+      average_mmol: fingerNums?.mean ?? null,
+      // Morning: tagged fasting, or 4 to 10 am and not tagged after a meal.
+      morning_average_mmol: fingerNums?.morning?.mean ?? null, morning_readings: fingerNums?.morning?.n ?? 0,
+      by_meal_tag: fingerNums?.byMarker.map(g => ({tag: g.label, readings: g.n, average_mmol: g.mean})) ?? [],
+      by_time_of_day: fingerNums?.byTime.map(g => ({part: g.label, readings: g.n, average_mmol: g.mean})) ?? [],
       compared_with_sensor: checks.length,
       usual_gap_mmol: fingerSummary(checks)?.meanAbsDiff ?? null, usual_gap_percent: fingerSummary(checks)?.meanAbsPct ?? null,
       sensor_minus_finger_average_mmol: fingerSummary(checks)?.meanDiff ?? null,
