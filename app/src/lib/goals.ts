@@ -16,38 +16,40 @@ export type GoalDef = {
   kind: GoalKind; title: string; group: 'habit' | 'number' | 'own';
   /** What the target counts, after the number: "nights a week". */
   per: string; help: string;
+  /** A few words for the suggestion tile: "5 nights a week". */
+  short: string;
   /** Starting number, only for habits. Numbers from a doctor never get one. */
   start?: number; min?: number; max?: number; step?: number;
 };
 
 export const GOAL_DEFS: GoalDef[] = [
-  {kind: 'walk_after_dinner', group: 'habit', title: 'Walk after dinner', per: 'nights a week', start: 5, min: 1, max: 7, step: 1,
+  {kind: 'walk_after_dinner', group: 'habit', short: '5 nights a week', title: 'Walk after dinner', per: 'nights a week', start: 5, min: 1, max: 7, step: 1,
     help: 'A walk logged within an hour of dinner, from Health Connect or your watch.'},
-  {kind: 'steps', group: 'habit', title: 'Steps', per: 'steps a day', start: 7000, min: 1000, max: 30000, step: 500,
+  {kind: 'steps', group: 'habit', short: '7,000 a day', title: 'Steps', per: 'steps a day', start: 7000, min: 1000, max: 30000, step: 500,
     help: 'Counted on each day your phone or watch sends steps.'},
-  {kind: 'sleep', group: 'habit', title: 'Sleep', per: 'hours a night', start: 7, min: 4, max: 11, step: 0.5,
+  {kind: 'sleep', group: 'habit', short: '7 hours a night', title: 'Sleep', per: 'hours a night', start: 7, min: 4, max: 11, step: 0.5,
     help: 'From your phone or watch through Health Connect.'},
-  {kind: 'morning_pricks', group: 'habit', title: 'Morning finger-pricks', per: 'a week', start: 3, min: 1, max: 14, step: 1,
+  {kind: 'morning_pricks', group: 'habit', short: '3 mornings a week', title: 'Morning finger-pricks', per: 'a week', start: 3, min: 1, max: 14, step: 1,
     help: 'Readings tagged fasting, or taken 4 to 10 am.'},
-  {kind: 'log_dinners', group: 'habit', title: 'Log your dinners', per: 'nights a week', start: 5, min: 1, max: 7, step: 1,
+  {kind: 'log_dinners', group: 'habit', short: '5 nights a week', title: 'Log your dinners', per: 'nights a week', start: 5, min: 1, max: 7, step: 1,
     help: 'A photo of your plate on the Log tab.'},
-  {kind: 'morning_glucose', group: 'number', title: 'Morning glucose', per: 'or under',
+  {kind: 'morning_glucose', group: 'number', short: 'Your doctor\'s number', title: 'Morning glucose', per: 'or under',
     help: 'Your first morning finger-prick each day, or your sensor from 5 to 7 am when there isn\'t one.'},
-  {kind: 'after_meal_glucose', group: 'number', title: 'Glucose after meals', per: 'or under',
+  {kind: 'after_meal_glucose', group: 'number', short: 'From finger-pricks', title: 'Glucose after meals', per: 'or under',
     help: 'Finger-pricks you tagged "after a meal".'},
-  {kind: 'hba1c', group: 'number', title: 'HbA1c', per: 'or under', help: 'Your latest blood test result, beside this target.'},
-  {kind: 'weight', group: 'number', title: 'Weight', per: 'kg', min: 30, max: 250, step: 0.1, help: 'Your latest weigh-in or scan, beside this target.'},
-  {kind: 'custom', group: 'own', title: 'Your own goal', per: '', help: 'Anything else, in your words: something your doctor said, or a goal of your own.'},
+  {kind: 'hba1c', group: 'number', short: 'From blood tests', title: 'HbA1c', per: 'or under', help: 'Your latest blood test result, beside this target.'},
+  {kind: 'weight', group: 'number', short: 'Your target', title: 'Weight', per: 'kg', min: 30, max: 250, step: 0.1, help: 'Your latest weigh-in or scan, beside this target.'},
+  {kind: 'custom', group: 'own', short: 'In your own words', title: 'Your own goal', per: '', help: 'Anything else, in your words: something your doctor said, or a goal of your own.'},
 ];
 export const defOf = (k: GoalKind) => GOAL_DEFS.find(d => d.kind === k)!;
 
 /** Short challenges: a habit goal with an end date. Only kinds that count nights or mornings. */
-export type ChallengeDef = {id: string; kind: GoalKind; target: number; days: number; title: string; help: string};
+export type ChallengeDef = {id: string; kind: GoalKind; target: number; days: number; title: string; help: string; name: string; short: string};
 export const CHALLENGES: ChallengeDef[] = [
-  {id: 'walk7', kind: 'walk_after_dinner', target: 5, days: 7, title: 'Walk after dinner on 5 of the next 7 nights', help: 'Even 10 minutes counts. Your phone or watch logs the walk.'},
-  {id: 'walk14', kind: 'walk_after_dinner', target: 10, days: 14, title: 'Walk after dinner on 10 of the next 14 nights', help: 'Two weeks is long enough to see the difference on your curves.'},
-  {id: 'dinners7', kind: 'log_dinners', target: 7, days: 7, title: 'Log every dinner for a week', help: 'A photo of your plate each night, so your rises can be compared.'},
-  {id: 'pricks7', kind: 'morning_pricks', target: 5, days: 7, title: 'A morning finger-prick on 5 of the next 7 days', help: 'Before breakfast, so your mornings can be compared.'},
+  {id: 'walk7', name: 'Walk after dinner', short: '5 of 7 nights', kind: 'walk_after_dinner', target: 5, days: 7, title: 'Walk after dinner on 5 of the next 7 nights', help: 'Even 10 minutes counts. Your phone or watch logs the walk.'},
+  {id: 'walk14', name: 'Walk after dinner', short: '10 of 14 nights', kind: 'walk_after_dinner', target: 10, days: 14, title: 'Walk after dinner on 10 of the next 14 nights', help: 'Two weeks is long enough to see the difference on your curves.'},
+  {id: 'dinners7', name: 'Log every dinner', short: '7 nights', kind: 'log_dinners', target: 7, days: 7, title: 'Log every dinner for a week', help: 'A photo of your plate each night, so your rises can be compared.'},
+  {id: 'pricks7', name: 'Morning finger-prick', short: '5 of 7 days', kind: 'morning_pricks', target: 5, days: 7, title: 'A morning finger-prick on 5 of the next 7 days', help: 'Before breakfast, so your mornings can be compared.'},
 ];
 const NOUN: Partial<Record<GoalKind, string>> = {walk_after_dinner: 'nights walked after dinner', log_dinners: 'dinners logged', morning_pricks: 'morning finger-pricks'};
 export const isChallenge = (g: Pick<Goal, 'ends_on'>) => !!g.ends_on;

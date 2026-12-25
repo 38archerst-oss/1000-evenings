@@ -18,6 +18,11 @@ import type {ISODateString} from '@astryxdesign/core/Calendar';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {List, ListItem} from '@astryxdesign/core/List';
+import {Card} from '@astryxdesign/core/Card';
+import {ClickableCard} from '@astryxdesign/core/ClickableCard';
+import {Grid} from '@astryxdesign/core/Grid';
+import {Icon} from '@astryxdesign/core/Icon';
+import {ArrowTrendingUpIcon, BeakerIcon, CameraIcon, ClockIcon, DocumentTextIcon, FlagIcon, MapIcon, MoonIcon, PencilIcon, PlusIcon, ScaleIcon, SunIcon} from '@heroicons/react/24/outline';
 import {CHALLENGES, challengeTitle, deleteGoal, defOf, GLUCOSE_LIMITS, GOAL_DEFS, HBA1C_LIMITS, loadGoals, saveGoal, setBy, targetText, type ChallengeDef, type Goal, type GoalDraft, type GoalKind} from '../lib/goals';
 import {useUnits} from '../lib/units';
 import {MGDL_PER_MMOL} from '../lib/meter';
@@ -58,7 +63,8 @@ export function GoalsSetup({uid, onChanged, compact = false}: {uid: string; onCh
       <HStack><Button label={goals?.length ? 'Add another goal' : 'Set a goal'} clickAction={() => { setNote(null); setEditing('pick'); }} /></HStack>
 
       <BottomSheet isOpen={editing != null} onOpenChange={o => !o && setEditing(null)} label="Goal" purpose="form" padding={4} height="tall">
-        {editing === 'pick' && <Picker have={have} running={running} onPick={k => setEditing(blank(k))} onChallenge={c => setEditing(challengeDraft(c))} onClose={() => setEditing(null)} />}
+        {editing === 'pick' && <Picker have={have} running={running} onPick={k => setEditing(blank(k))} onChallenge={c => setEditing(challengeDraft(c))}
+          onOwn={text => setEditing({...blank('custom'), text: text.trim().slice(0, 200)})} onClose={() => setEditing(null)} />}
         {editing && editing !== 'pick' && <GoalForm uid={uid} initial={editing} onDone={done} onClose={() => setEditing(null)} />}
       </BottomSheet>
     </VStack>
@@ -76,35 +82,71 @@ function challengeDraft(c: ChallengeDef): GoalDraft {
   return {...blank(c.kind), target: c.target, source: 'me', set_on: start.toLocaleDateString('en-CA'), ends_on: end.toLocaleDateString('en-CA'), note: null};
 }
 
-function Picker({have, running, onPick, onChallenge, onClose}: {have: Set<GoalKind>; running: Set<GoalKind>; onPick: (k: GoalKind) => void; onChallenge: (c: ChallengeDef) => void; onClose: () => void}) {
-  const group = (g: 'habit' | 'number' | 'own', title: string, sub: string) => (
-    <VStack gap={1}>
+const ICONS: Record<GoalKind, typeof MapIcon> = {
+  walk_after_dinner: MapIcon, steps: ArrowTrendingUpIcon, sleep: MoonIcon, morning_pricks: SunIcon, log_dinners: CameraIcon,
+  morning_glucose: BeakerIcon, after_meal_glucose: ClockIcon, hba1c: DocumentTextIcon, weight: ScaleIcon, custom: PencilIcon,
+};
+
+/** One suggestion: an icon, a short name and a few words. */
+function Tile({icon, title, short, isDisabled, onClick}: {icon: typeof MapIcon; title: string; short: string; isDisabled?: boolean; onClick: () => void}) {
+  return (
+    <ClickableCard label={title} padding={3} isDisabled={isDisabled} onClick={onClick} height="100%">
+      <VStack gap={1}>
+        <Icon icon={icon} color={isDisabled ? 'secondary' : 'accent'} />
+        <Text weight="semibold">{title}</Text>
+        <Text type="supporting">{isDisabled ? 'Already set' : short}</Text>
+      </VStack>
+    </ClickableCard>
+  );
+}
+
+function Picker({have, running, onPick, onChallenge, onOwn, onClose}: {have: Set<GoalKind>; running: Set<GoalKind>; onPick: (k: GoalKind) => void;
+  onChallenge: (c: ChallengeDef) => void; onOwn: (text: string) => void; onClose: () => void}) {
+  const [own, setOwn] = useState('');
+  const section = (title: string, sub?: string) => (
+    <VStack gap={0.5}>
       <Text weight="semibold">{title}</Text>
-      <Text type="supporting">{sub}</Text>
-      <List edge="outset">
-        {GOAL_DEFS.filter(d => d.group === g).map(d => (
-          <ListItem key={d.kind} label={d.title} description={have.has(d.kind) ? 'Already set: tap it in your list to change it' : d.help}
-            isDisabled={have.has(d.kind)} onClick={() => onPick(d.kind)} />
-        ))}
-      </List>
+      {sub && <Text type="supporting">{sub}</Text>}
     </VStack>
   );
   return (
-    <VStack gap={4}>
+    <VStack gap={5}>
       <HStack justify="between" vAlign="center"><Heading level={2}>Add a goal</Heading><Button variant="ghost" label="Close" clickAction={onClose} /></HStack>
-      <VStack gap={1}>
-        <Text weight="semibold">Challenges</Text>
-        <Text type="supporting">A short push of 1 or 2 weeks, starting today. Good for trying a habit and seeing it on your curves.</Text>
-        <List edge="outset">
-          {CHALLENGES.map(c => (
-            <ListItem key={c.id} label={c.title} description={running.has(c.kind) ? 'A challenge like this is already running' : c.help}
-              isDisabled={running.has(c.kind)} onClick={() => onChallenge(c)} />
+
+      <Card padding={4} variant="muted">
+        <VStack gap={2}>
+          <Text weight="semibold">Your own goal</Text>
+          <TextInput label="Your own goal" isLabelHidden value={own} onChange={setOwn} placeholder="For example: half the rice, more dhal" onEnter={() => own.trim() && onOwn(own)} />
+          <HStack><Button variant="primary" label="Add" icon={<Icon icon={PlusIcon} />} isDisabled={!own.trim()} clickAction={() => onOwn(own)} /></HStack>
+        </VStack>
+      </Card>
+
+      <VStack gap={2}>
+        {section('Habits')}
+        <Grid columns={2} gap={2}>
+          {GOAL_DEFS.filter(d => d.group === 'habit').map(d => (
+            <Tile key={d.kind} icon={ICONS[d.kind]} title={d.title} short={d.short} isDisabled={have.has(d.kind)} onClick={() => onPick(d.kind)} />
           ))}
-        </List>
+        </Grid>
       </VStack>
-      {group('habit', 'Habits', 'Small things to do most days. Each starts with a suggestion you can change.')}
-      {group('number', 'A number from your doctor', 'Type in the target your doctor gave you, or one you chose. The app doesn\'t suggest these.')}
-      {group('own', 'In your own words', 'Advice from your doctor, or anything else you want to keep in mind.')}
+
+      <VStack gap={2}>
+        {section('Challenges', 'A 1 or 2 week push, starting today.')}
+        <Grid columns={2} gap={2}>
+          {CHALLENGES.map(c => (
+            <Tile key={c.id} icon={FlagIcon} title={c.name} short={running.has(c.kind) ? 'One is running' : c.short} isDisabled={running.has(c.kind)} onClick={() => onChallenge(c)} />
+          ))}
+        </Grid>
+      </VStack>
+
+      <VStack gap={2}>
+        {section('From your doctor', 'A number they gave you. The app never suggests these.')}
+        <Grid columns={2} gap={2}>
+          {GOAL_DEFS.filter(d => d.group === 'number').map(d => (
+            <Tile key={d.kind} icon={ICONS[d.kind]} title={d.title} short={d.short} isDisabled={have.has(d.kind)} onClick={() => onPick(d.kind)} />
+          ))}
+        </Grid>
+      </VStack>
     </VStack>
   );
 }
