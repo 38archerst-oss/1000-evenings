@@ -24,6 +24,7 @@ import {ChartCard, MealCurves, PairBars, RiseBars, Stat, TypicalDayChart, clean,
 import {ComparePanel} from '../components/insights/ComparePanel';
 import {ActivitySection, FingerPrickSection} from '../components/insights/FingerPricks';
 import {BodyAndBlood} from '../components/insights/BodyAndBlood';
+import {GoalsSection} from '../components/insights/GoalsSection';
 
 type Report = {id?: number; week_start: string; summary: string; focus: string | null; created_at: string};
 type Days = 7 | 14 | 28;
@@ -109,6 +110,8 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
           </VStack>
         </Card>
       )}
+
+      {!viewingOther && <GoalsSection uid={uid} data={data} refreshKey={refreshKey} />}
 
       <VStack gap={2}>
         <SegmentedControl label="Period" value={String(days)} onChange={v => pick(Number(v) as Days)} layout="fill">

@@ -12,6 +12,8 @@ const TABLES: {name: string; column: string; order?: string}[] = [
   {name: 'meter_averages', column: 'user_id', order: 'seen_at'},
   {name: 'body_measurements', column: 'user_id', order: 'measured_at'},
   {name: 'lab_reports', column: 'user_id', order: 'collected_on'},
+  {name: 'goals', column: 'user_id', order: 'created_at'},
+  {name: 'coach_notes', column: 'user_id', order: 'created_at'},
   {name: 'lab_results', column: 'user_id', order: 'collected_on'},
   {name: 'meals', column: 'user_id', order: 'eaten_at'},
   {name: 'activity_daily', column: 'user_id', order: 'day'},

@@ -20,6 +20,8 @@ import {MealReminders} from '../components/MealReminders';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {BodyLog} from '../components/BodyLog';
 import {LabLog} from '../components/LabLog';
+import {GoalsSetup} from '../components/Goals';
+import {CoachNotes} from '../components/CoachNotes';
 import {useUnits} from '../lib/units';
 import type {Unit} from '../lib/meter';
 import {COLOURS, LOOKS, useAppearance, type Colour, type Look} from '../lib/appearance';
@@ -98,6 +100,9 @@ export function Me({session, onProfileChange, onDataChange}: {session: Session; 
           <HStack><Button label="Save" clickAction={saveName} /></HStack>
         </VStack>
       </Card>
+
+      <Card padding={4}><GoalsSetup uid={uid} onChanged={onDataChange} /></Card>
+      <Card padding={4}><CoachNotes uid={uid} /></Card>
 
       <Card padding={4}><AppearanceSettings /></Card>
       <Card padding={4}><MealReminders uid={uid} /></Card>

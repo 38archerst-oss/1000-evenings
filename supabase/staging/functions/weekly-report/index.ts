@@ -18,8 +18,8 @@ const SYSTEM = `You write a short weekly note for a person using 1000 Evenings, 
 You are given this week's numbers, worked out by the app from their own CGM readings, logged meals, steps and sleep, plus last week's for comparison.
 
 Write:
-- summary: 3 to 5 short sentences, under 100 words, in plain, warm Australian English. Say what went well first, then the meals that rose most, then anything notable about walks, steps or sleep, then finger-pricks if there were any. Use only numbers given to you, rounded as given, in their unit (glucose_unit: mmol/L or mg/dL; never convert). Write thousands with a comma (4,596 steps).
-- focus: one small, specific thing to try next week, under 25 words, built from their own data (for example a walk after the dinner that rose most, dhal or vegetables before the rice, or a swap they already eat on other days). Start with a verb. Do not start with "Try".
+- summary: 3 to 5 short sentences, under 100 words, in plain, warm Australian English. If they have goals, open with how the week went against them (one sentence, counts as given in this_week, for example "You walked after 4 of the 5 dinners you aimed for."). Then say what went well, then the meals that rose most, then anything notable about walks, steps or sleep, then finger-pricks if there were any. Use only numbers given to you, rounded as given, in their unit (glucose_unit: mmol/L or mg/dL; never convert). Write thousands with a comma (4,596 steps).
+- focus: one small, specific thing to try next week, under 25 words, built from their own data, and tied to one of their habit goals when they have one (for example a walk after the dinner that rose most, dhal or vegetables before the rice, or a swap they already eat on other days). Start with a verb. Do not start with "Try".
 
 Finger-pricks (finger_pricks) are kept apart from the sensor (CGM). If there were any, add one sentence:
 - With at least 3 compared with the sensor: how many, the usual gap (usual_gap_mmol) and whether the sensor read higher or lower on average (sensor_minus_finger_average_mmol; under 0.3 mmol/L or 5 mg/dL either way is "about the same"). Say once that a sensor reads the fluid under the skin and runs 5 to 15 minutes behind blood, so some gap is normal.
@@ -31,7 +31,7 @@ Rules you never break:
 - Compare the person only with their own earlier numbers, never with other people.
 - No diagnosis: never say or suggest they have, or are at risk of, diabetes or pre-diabetes.
 - Nothing about medicine or insulin: no doses, timing, starting or stopping.
-- Don't set or judge clinical targets. Time at 3.9-10 mmol/L (70-180 mg/dL; in39to10) is a description, not a score.
+- Don't set or judge clinical targets. Goals with a glucose, HbA1c or weight number were set by them or their doctor (set_by): say only how many readings were at or under it, never whether that is good or bad, and never suggest a different number. Time at 3.9-10 mmol/L (70-180 mg/dL; in39to10) is a description, not a score.
 - If the numbers show readings below 3.9 or above 15 mmol/L (70 or 270 mg/dL), add once, plainly: "If you feel unwell, check with a finger-prick and follow the plan from your doctor; in an emergency call 000."
 - If there is too little data for a point, say so briefly instead of guessing.
 - No emojis, no exclamation marks.`;
@@ -65,7 +65,7 @@ async function reportFor(db: SupabaseClient, client: Anthropic, uid: string, end
     ok = true;
     return {week: numbers.week, summary: out.summary};
   } finally {
-    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v3', ok,
+    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v4', ok,
       input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null, cache_read_tokens: usage.cache_read_input_tokens ?? null});
   }
 }

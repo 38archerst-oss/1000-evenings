@@ -9,9 +9,9 @@ with the app; \`tools/sync_shared.mjs\` copies it to the coach function.
 - **Today:** the last 24 hours on a dial. Midnight is at the top and time runs clockwise. The further out the line, the higher the glucose. The shaded band is 3.9 to 10 mmol/L (70 to 180 mg/dL). Gold leaves are meals, hollow diamonds are finger-pricks, and the line turns coral only above 10. The big number in the middle is the latest sensor reading. Below that: time in range and the average, each finger-prick next to the sensor, each meal with its rise, and today's steps, sleep and workouts. A "Getting set up" card shows at the top until setup is done.
 - **Log:** two buttons, "Log a meal" and "Add a finger-prick reading". Each opens a panel from the bottom. Below them is a list of today's meals.
 - **Coach:** this chat.
-- **Insights:** the weekly report (written each Sunday at 7 pm), then a period switch (7 days, 14 days, 4 weeks) and "Compare two things". Below: four number cards against the period before (in range, average, steps, sleep); "Your typical day" (each time of day across the period: the line is the usual level, the shading where most readings fall); "Day by day" averages; "Foods that raised you most" as bars (tap one to see those meals' curves laid over each other); a Finger-pricks section that works without a sensor (average, morning average, lowest and highest; every reading on a chart; morning readings day by day; averages by meal tag and by time of day; and the meter's own averages if its average screen was photographed); Habits (meal rise with and without a walk, and glucose the day after by how long they slept); sensor against finger-prick; Activity and sleep (steps and hours asleep each day); Body (weight over time and the last two DEXA scans side by side); Blood tests (each result beside the lab's own range; tap one to see it over time); and every meal (tap for its curve).
+- **Insights:** the weekly report (written each Sunday at 7 pm), then "Your goals" (how the last 7 days went against each goal, with "Change goals"), then a period switch (7 days, 14 days, 4 weeks) and "Compare two things". Below: four number cards against the period before (in range, average, steps, sleep); "Your typical day" (each time of day across the period: the line is the usual level, the shading where most readings fall); "Day by day" averages; "Foods that raised you most" as bars (tap one to see those meals' curves laid over each other); a Finger-pricks section that works without a sensor (average, morning average, lowest and highest; every reading on a chart; morning readings day by day; averages by meal tag and by time of day; and the meter's own averages if its average screen was photographed); Habits (meal rise with and without a walk, and glucose the day after by how long they slept); sensor against finger-prick; Activity and sleep (steps and hours asleep each day); Body (weight over time and the last two DEXA scans side by side); Blood tests (each result beside the lab's own range; tap one to see it over time); and every meal (tap for its curve).
 - **Compare two things** (Insights): two periods (rolling, or any of the last 8 weeks), two foods, meals with and without a walk (all, breakfasts, lunches or dinners), or weekdays and weekends. It shows both numbers, a small chart and one sentence, or how many more meals are needed (3 each) when there isn't enough data.
-- **Me:** your name, Display (glucose unit mmol/L or mg/dL; Turquoise or Blue; Auto, Light or Dark), meal reminders, connections (Health Connect, and "Import from a file" for Google Fit history or a Dexcom Clarity file), "Body and blood tests", family sharing, "Report a problem or idea", and "Your data" (send me my data, delete my account).
+- **Me:** your name, "Your goals", "What the coach knows about you", Display (glucose unit mmol/L or mg/dL; Turquoise or Blue; Auto, Light or Dark), meal reminders, connections (Health Connect, and "Import from a file" for Google Fit history or a Dexcom Clarity file), "Body and blood tests", family sharing, "Report a problem or idea", and "Your data" (send me my data, delete my account).
 
 ## Logging a meal
 - Log → Log a meal → Take a photo, from above, before eating. A coin, a card face down or a drink can beside the plate helps the app judge portion size. A second photo at an angle is optional.
@@ -34,6 +34,24 @@ with the app; \`tools/sync_shared.mjs\` copies it to the coach function.
 - DEXA gives weight, body fat %, fat mass, lean mass and visceral fat (the fat around the organs). "More from the scan" holds fat by region and bone results. Bone results are kept but not interpreted: those are for the doctor.
 - Weight from a smart scale comes in by itself through Health Connect: Me → Connections → Allow weight (Samsung Health or the scale's app must share to Health Connect).
 - They show on Insights under Body. To remove one, tap it under Saved scans and weigh-ins.
+
+## Goals
+
+- Me → Your goals → Set a goal (or Insights → Your goals → Change goals). Pick one:
+  - Habits, each with a suggested number you can change: walk after dinner (nights a week), steps a day, sleep (hours a night), morning finger-pricks (a week), log your dinners (nights a week).
+  - A number from your doctor: morning glucose, glucose after meals (finger-pricks tagged "after a meal"), HbA1c (% or mmol/mol, as on your blood test), or weight. You type the number in; the app doesn't suggest these.
+  - Your own goal, in your words, such as advice from your doctor.
+- For each goal choose who set it (Me or My doctor), and optionally the doctor's name, what they said, and the date of your next check-up or blood test.
+- One goal of each kind (any number of your own). To change or remove one, tap it in the list.
+- Insights shows the last 7 days for each: for example walked after 3 of 5 dinners, or 4 of 5 mornings at or under your doctor's number. Morning glucose uses your first morning finger-prick each day, or your sensor from 5 to 7 am when there isn't one. HbA1c and weight show your latest result beside the target.
+- The weekly report and the coach use your goals too. The coach never suggests or changes a glucose, HbA1c or weight target: that's for you and your doctor.
+
+## What the coach knows about you
+
+- Me → What the coach knows about you → Tell the coach something. Short notes (up to 10, a few sentences each) about your routine: a workout, how your family eats (for example Jain, no onion or garlic), fasting days, a trainer's plan.
+- In the coach you can also say "remember that"; the coach asks first, and saves the note only when you say yes. Notes it saved are marked "Saved by the coach".
+- Tap a note to change or remove it. Only you and the coach see them; family sharing doesn't include them.
+- The coach uses them to shape its ideas, but its safety rules come first: no medicine advice, and fasting plans are for checking with your doctor if you take diabetes tablets or insulin.
 
 ## Blood test results
 - Me → Body and blood tests → Add blood test results. Photograph each page of the pathology report, tap Read the results, check each result, unit and range, then Save. Results can also be added by hand.

@@ -269,3 +269,88 @@ export function morningByDay(pts: FingerPoint[], hourOf: (t: number) => number, 
   for (const p of [...pts].sort((a, b) => a.t - b.t)) if (isMorningPrick(p, hourOf) && !by.has(dayOf(p.t))) by.set(dayOf(p.t), p.mmol);
   return [...by.entries()].map(([day, mmol]) => ({day, mmol})).sort((a, b) => a.day.localeCompare(b.day));
 }
+
+// ---- Goals ----
+// Progress for each goal over one week, worked out the same way for Insights, the coach and the weekly report.
+// Only counts and averages: the app never judges a glucose, HbA1c or weight number, it only places it beside the
+// target the person (or their doctor) set.
+
+export type GoalKind = 'walk_after_dinner' | 'steps' | 'sleep' | 'morning_pricks' | 'log_dinners' | 'morning_glucose' | 'after_meal_glucose' | 'hba1c' | 'weight' | 'custom';
+export type Goal = {
+  id: string; kind: GoalKind; target: number | null; unit: string | null; source: 'me' | 'doctor'; doctor_name: string | null;
+  note: string | null; text: string | null; set_on: string; review_on: string | null;
+};
+export type GoalInputs = {
+  /** The week: from (inclusive) to (exclusive), epoch ms. */
+  from: number; to: number;
+  meals: {t: number; mealType: string | null; walkedAfter: boolean}[];
+  /** One row per local day (YYYY-MM-DD). */
+  days: {day: string; steps: number | null; sleepMinutes: number | null}[];
+  fingers: FingerPoint[];
+  /** Sensor readings, used for morning glucose when there are no morning finger-pricks. */
+  series: Point[];
+  weight: {kg: number; at: string} | null;
+  hba1c: {value: number; unit: string | null; on: string} | null;
+};
+/**
+ * met of `of`: nights, days or readings that reached the goal (null for goals without a count).
+ * value: the week's average (steps, sleep minutes, mmol/L) or the latest result (HbA1c, kg). basis: where it came from.
+ */
+export type GoalProgress = {met: number | null; of: number | null; value: number | null; at: string | null; basis: 'finger-pricks' | 'sensor' | null};
+
+/** A dinner: tagged dinner, or untagged and eaten 5 to 10 pm. */
+export const isDinner = (m: {t: number; mealType: string | null}, hourOf: (t: number) => number) =>
+  m.mealType === 'dinner' || (!m.mealType && hourOf(m.t) >= 17 && hourOf(m.t) < 22);
+
+export function goalProgress(g: Goal, inp: GoalInputs, hourOf: (t: number) => number, dayOf: (t: number) => string): GoalProgress {
+  const none: GoalProgress = {met: null, of: null, value: null, at: null, basis: null};
+  const inWeek = (t: number) => t >= inp.from && t < inp.to;
+  // Steps and sleep: the 7 calendar days ending on the last day of the week (a rolling week touches 8 dates).
+  const toDay = dayOf(inp.to - 1), fromDay = dayOf(inp.to - 1 - 6 * 864e5);
+  const days = inp.days.filter(d => d.day >= fromDay && d.day <= toDay);
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
+  const target = g.target ?? 0;
+  const dinners = inp.meals.filter(m => inWeek(m.t) && isDinner(m, hourOf));
+  const fingers = inp.fingers.filter(p => inWeek(p.t));
+  switch (g.kind) {
+    case 'walk_after_dinner':
+      return {...none, met: new Set(dinners.filter(m => m.walkedAfter).map(m => dayOf(m.t))).size, of: target};
+    case 'log_dinners':
+      return {...none, met: new Set(dinners.map(m => dayOf(m.t))).size, of: target};
+    case 'morning_pricks':
+      return {...none, met: fingers.filter(p => isMorningPrick(p, hourOf)).length, of: target};
+    case 'steps': {
+      const v = days.map(d => d.steps).filter((x): x is number => x != null && x > 0);
+      const a = avg(v);
+      return {...none, met: v.filter(x => x >= target).length, of: v.length, value: a == null ? null : Math.round(a)};
+    }
+    case 'sleep': {
+      const v = days.map(d => d.sleepMinutes).filter((x): x is number => x != null && x > 0);
+      const a = avg(v);
+      return {...none, met: v.filter(x => x >= target * 60).length, of: v.length, value: a == null ? null : Math.round(a)};
+    }
+    case 'morning_glucose': {
+      let v = morningByDay(fingers, hourOf, dayOf).map(d => d.mmol), basis: GoalProgress['basis'] = 'finger-pricks';
+      if (!v.length) {
+        // Waking level from the sensor: the average from 5 to 7 am, one per day.
+        const by = new Map<string, number[]>();
+        for (const p of inp.series) if (inWeek(p.t) && hourOf(p.t) >= 5 && hourOf(p.t) < 7) by.set(dayOf(p.t), [...(by.get(dayOf(p.t)) ?? []), p.mmol]);
+        v = [...by.values()].filter(xs => xs.length >= 3).map(xs => round(avg(xs)!));
+        basis = 'sensor';
+      }
+      if (!v.length) return none;
+      return {met: v.filter(x => x <= target).length, of: v.length, value: round(avg(v)!), at: null, basis};
+    }
+    case 'after_meal_glucose': {
+      const v = fingers.filter(p => p.marker === 'after_meal').map(p => p.mmol);
+      if (!v.length) return none;
+      return {met: v.filter(x => x <= target).length, of: v.length, value: round(avg(v)!), at: null, basis: 'finger-pricks'};
+    }
+    case 'hba1c':
+      return inp.hba1c ? {...none, value: inp.hba1c.value, at: inp.hba1c.on} : none;
+    case 'weight':
+      return inp.weight ? {...none, value: inp.weight.kg, at: inp.weight.at} : none;
+    default:
+      return none;
+  }
+}

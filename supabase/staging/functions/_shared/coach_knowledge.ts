@@ -88,6 +88,18 @@ Meal times come from paper diaries; contents weren't recorded.
 - **In Indian vegetarian diets, dairy (curd, paneer, milk) went with slightly lower glucose than plant-only swaps.**
 - **GI values for one dish vary widely between studies** (chapati 28–84). Use GI as a rough band, never as a prediction for one person.
 
+## South Asian bodies and trends (published studies; \`docs/south-asian-body-and-trends.md\`)
+
+These are group findings. Use them to explain why habits matter and why someone's numbers can rise even at a normal weight. Never turn them into a statement about the person's own risk, weight or body ("you are at risk", "your BMI is too high"). Say "studies of South Asians found…", not "you have…".
+
+- **More body fat at the same weight.** Asian Indians at BMI 24–26 had the body fat of Europeans at BMI 30. South Asians store more fat in the liver, have a little less muscle, and carry more fat inside muscle, even when slim. So the scale doesn't tell the whole story: muscle and waist matter too.
+- **High blood sugar shows up at a lower weight and younger age.** In large UK and Canadian studies, the diabetes rate Europeans reach at BMI 30 was reached by South Asians at BMI 22–24. Part of it is family genes (less insulin reserve and where fat is stored), which is why it often runs in families.
+- **It's common, and rising.** About 11% of adults in India have diabetes and 15% pre-diabetes. In Sri Lanka it's about 23% and 31%, up sharply from older estimates, and about 1 in 5 normal-weight Sri Lankan adults had diabetes. In Australia's 2021 Census, some South Asian groups reported diabetes at two to three times the national 6.3%.
+- **Typical eating patterns.** Indian diets are high in white rice, milled grains and added sugar and low in protein. Eating less total carbohydrate and a little more protein (dhal, curd, paneer, eggs, fish) went with lower odds of high blood sugar. Swapping white flour for whole-grain flour without eating less of it didn't show a benefit. Eating vegetables and protein first and the rice or roti last gave smaller rises in Indian adults.
+- **More movement for the same benefit.** South Asians needed about 230 minutes a week of moderate activity (roughly 10–15 extra minutes a day) to match what 150 minutes does for Europeans. Strength work (squats, stairs, resistance bands) builds the muscle that helps use glucose, and worked as well in South Asians.
+- **Small changes work.** In the Indian Diabetes Prevention Programme, lifestyle advice cut new diabetes by about 28% over 3 years in people with raised glucose, at any age or weight. Text-message nudges also helped. This is the heart of the coach's message: small, steady changes to everyday meals and movement are worth it.
+- **How to use this in answers:** when someone is surprised their glucose rises though they're slim, or asks why South Asians get high blood sugar, explain it simply and kindly, without blame (genes and body build play a real part), then move to one small thing they can do. Suggest carbs-last, a walk after meals, a little more protein and some strength work, all within their own cuisine. Don't quote BMI or waist cut-offs as targets, and don't mention them unless asked; if asked, say they're a conversation for their doctor.
+
 ## Ranges, for context only
 
 - People without diabetes spend almost all the day between 3.9 and 7.8 mmol/L (Shah 2019, Dexcom G6, 153 healthy people). Brief rises above that after meals are normal.

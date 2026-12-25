@@ -5,7 +5,7 @@ import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {fingerStats, morningByDay, compareFingerpricks, compareRises, dailyStats, quantile, sleepVsNextDay, typicalDay, exerciseResponse, fingerSummary, fingerpricks, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
+import {goalProgress, type Goal, fingerStats, morningByDay, compareFingerpricks, compareRises, dailyStats, quantile, sleepVsNextDay, typicalDay, exerciseResponse, fingerSummary, fingerpricks, foodKey, mealResponse, oneSource, overlaps, rankFoods, summarise} from '../src/lib/glucoseMetrics.ts';
 const file = join(mkdtempSync(join(tmpdir(), 'metrics-')), 'cases.json');
 execFileSync('python3', [fileURLToPath(new URL('./make_metric_cases.py', import.meta.url)), file]);
 const cases = JSON.parse(readFileSync(file, 'utf8'));
@@ -77,4 +77,23 @@ check(fst.byMarker.map(g => `${g.key}:${g.n}:${g.mean}`).join() === 'fasting:1:5
 const mbd = morningByDay(pricks, hourOfUtc, t => new Date(t).toISOString().slice(0, 10));
 check(mbd.length === 2 && mbd[0].mmol === 6 && mbd[1].mmol === 5, 'first morning reading of each day');
 check(fingerStats([], hourOfUtc) === null, 'no finger-pricks, no numbers');
+
+const dayUtc = (t: number) => new Date(t).toISOString().slice(0, 10);
+const goal = (kind: Goal['kind'], target: number): Goal => ({id: kind, kind, target, unit: null, source: 'me', doctor_name: null, note: null, text: null, set_on: '2026-12-01', review_on: null});
+const wk = {from: Date.UTC(2026, 11, 20), to: Date.UTC(2026, 11, 27),
+  meals: [{t: hr(19), mealType: 'dinner', walkedAfter: true}, {t: hr(20, 21), mealType: null, walkedAfter: false}, {t: hr(19, 22), mealType: null, walkedAfter: true},
+    {t: hr(13, 22), mealType: 'lunch', walkedAfter: true}, {t: hr(19, 10), mealType: 'dinner', walkedAfter: true}],
+  days: [{day: '2026-12-20', steps: 8000, sleepMinutes: 420}, {day: '2026-12-21', steps: 5000, sleepMinutes: 390}, {day: '2026-12-22', steps: null, sleepMinutes: 0}, {day: '2026-12-10', steps: 20000, sleepMinutes: 600}],
+  fingers: pricks, series: [] as {t: number; mmol: number}[], weight: {kg: 78.4, at: '2026-12-22'}, hba1c: null};
+const gp = (kind: Goal['kind'], target: number, inp = wk) => goalProgress(goal(kind, target), inp, hourOfUtc, dayUtc);
+check(gp('walk_after_dinner', 5).met === 2 && gp('walk_after_dinner', 5).of === 5 && gp('log_dinners', 5).met === 3, 'goals: dinners this week (tagged, or 5–10 pm), walked after');
+check(gp('steps', 7000).met === 1 && gp('steps', 7000).of === 2 && gp('steps', 7000).value === 6500 && gp('sleep', 7).met === 1 && gp('sleep', 7).value === 405, 'goals: steps and sleep days that reached it, this week only');
+check(gp('morning_pricks', 3).met === 2, 'goals: morning finger-pricks counted');
+const mg = gp('morning_glucose', 5.5);
+check(mg.met === 1 && mg.of === 2 && mg.value === 5.5 && mg.basis === 'finger-pricks', 'goals: first morning finger-prick each day against the target');
+const sensorMornings = {...wk, fingers: [], series: [5, 5.5, 6, 6.5].flatMap((m, i) => [0, 20, 40].map(k => ({t: Date.UTC(2026, 11, 20 + i, 5, k), mmol: m})))};
+const ms2 = gp('morning_glucose', 5.5, sensorMornings);
+check(ms2.met === 2 && ms2.of === 4 && ms2.basis === 'sensor', 'goals: sensor 5–7 am when there are no morning finger-pricks');
+check(gp('after_meal_glucose', 8.5).met === 1 && gp('after_meal_glucose', 8.5).of === 2, 'goals: finger-pricks tagged after a meal');
+check(gp('weight', 75).value === 78.4 && gp('hba1c', 6).value === null && gp('custom', 1).met === null, 'goals: latest weight, nothing invented');
 process.exitCode = bad ? 1 : 0;

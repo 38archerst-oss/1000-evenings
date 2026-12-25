@@ -16,18 +16,20 @@ import {readSettings} from '../lib/reminders';
 
 type Msg = {id: string; role: 'user' | 'assistant'; content: string};
 
-type Have = {sensor: boolean; fingers: number; tagged: boolean; meals: number};
+type Have = {sensor: boolean; fingers: number; tagged: boolean; meals: number; goals: number};
 
 /** Questions that fit what this person has logged, so the first tap gets a useful answer. */
 function startersFor(h: Have | null): string[] {
   if (!h) return ['What do my numbers show this week?', 'What\'s one small change I could try this week?', 'How do I get my Dexcom readings into the app?'];
   const out: string[] = [];
+  if (h.goals) out.push('How am I going with my goals this week?');
   if (h.sensor) out.push('Which of my meals raised my glucose most this week?', 'Compare this week with last week', 'What does my typical day look like?');
   if (h.fingers) out.push('What do my finger-pricks show this week?', 'How are my morning readings looking?');
   if (h.tagged) out.push('Are my readings higher after meals than before?');
   if (h.sensor && h.fingers) out.push('Why are my sensor and finger-pricks different?');
   if (h.sensor && h.meals) out.push('Did walking after dinner make a difference?', 'What could I change about my usual lunch?');
   if (!h.meals) out.push('How do I log a meal?');
+  if (!h.goals) out.push('What would be a good habit goal for me?');
   out.push('What\'s one small change I could try this week?');
   return out.slice(0, 5);
 }
@@ -72,7 +74,8 @@ export function Coach({uid}: {uid: string}) {
       count(supabase.from('glucose_readings').select('id', {count: 'exact', head: true}).eq('user_id', uid).eq('source', 'fingerprick').gte('measured_at', week)),
       count(supabase.from('meter_readings').select('id', {count: 'exact', head: true}).eq('user_id', uid).not('meal_marker', 'is', null).gte('measured_at', week)),
       count(supabase.from('meals').select('id', {count: 'exact', head: true}).eq('user_id', uid).gte('eaten_at', week)),
-    ]).then(([sensor, fingers, tagged, meals]) => setHave({sensor: sensor > 0, fingers, tagged: tagged > 0, meals}));
+      count(supabase.from('goals').select('id', {count: 'exact', head: true}).eq('user_id', uid)),
+    ]).then(([sensor, fingers, tagged, meals, goals]) => setHave({sensor: sensor > 0, fingers, tagged: tagged > 0, meals, goals}));
   }, [uid, messages.length]);
 
   const send = async (text: string) => {
