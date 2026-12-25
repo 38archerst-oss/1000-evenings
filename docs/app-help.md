@@ -50,8 +50,9 @@ with the app; `tools/sync_shared.mjs` copies it to the coach function.
 
 ## What the coach knows about you
 
-- Me → What the coach knows about you → Tell the coach something. Short notes (up to 10, a few sentences each) about your routine: a workout, how your family eats (for example Jain, no onion or garlic), fasting days, a trainer's plan.
+- Me → What the coach knows about you → Tell the coach something. Short notes (up to 15, a few sentences each) about your routine: a workout, how your family eats (for example Jain, no onion or garlic), fasting days, a trainer's plan.
 - In the coach you can also say "remember that"; the coach asks first, and saves the note only when you say yes. Notes it saved are marked "Saved by the coach".
+- Combine notes: tap Combine notes, tick the ones that belong together (for example several workout notes), then tidy them into one note and save. The old notes are replaced. Use it when all 15 are used.
 - Tap a note to change or remove it. Only you and the coach see them; family sharing doesn't include them.
 - The coach uses them to shape its ideas, but its safety rules come first: no medicine advice, and fasting plans are for checking with your doctor if you take diabetes tablets or insulin.
 
@@ -60,7 +61,7 @@ with the app; `tools/sync_shared.mjs` copies it to the coach function.
 - Me → Bring in what another AI knows → Bring it in. For people who've already told ChatGPT, Gemini or another AI about their health.
 - Copy the ready-made request, paste it into that other AI, then paste its answer back (or add a .txt, .md or .json file) and tap Sort it.
 - The app sorts it into goals, notes for the coach, weigh-ins and body scans, and blood test results. Tick what to keep; a reading with no date needs one added first. Nothing is saved until you tap Keep.
-- Symptoms, medicines, supplements, diagnoses and the other AI's advice are left out on purpose. Goals of a kind you already have are skipped, and notes stop at 10.
+- Symptoms, medicines, supplements, diagnoses and the other AI's advice are left out on purpose. Goals of a kind you already have are skipped, and notes stop at 15.
 - Everything kept can be changed afterwards in Your goals, What the coach knows about you, and Body and blood tests. Up to 10 summaries a day.
 
 ## Blood test results
