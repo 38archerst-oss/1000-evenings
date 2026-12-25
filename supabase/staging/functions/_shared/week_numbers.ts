@@ -1,7 +1,7 @@
 // "This week in numbers" for one person, worked out from the database. Used by the weekly report and the coach,
 // so both describe the same numbers. Every number comes from here, never from the model.
 import type {SupabaseClient} from 'npm:@supabase/supabase-js@2.121.0';
-import {compareFingerpricks, exerciseResponse, fingerStats, goalProgress, type Goal, fingerSummary, fingerpricks, mealResponse, oneSource, overlaps, rankFoods, summarise, type Reading} from './glucose_metrics.ts';
+import {challengeWindow, compareFingerpricks, exerciseResponse, fingerStats, goalProgress, type Goal, fingerSummary, fingerpricks, mealResponse, oneSource, overlaps, rankFoods, summarise, type Reading} from './glucose_metrics.ts';
 
 const DAY = 864e5;
 export const TZ = 'Australia/Sydney';
@@ -9,6 +9,13 @@ export const TZ = 'Australia/Sydney';
 export const sydneyDay = (t: number) => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(t);
 const hourFmt = new Intl.DateTimeFormat('en-AU', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hourCycle: 'h23'});
 const sydneyHour = (t: number) => { const p = hourFmt.formatToParts(t); return Number(p.find(x => x.type === 'hour')!.value) + Number(p.find(x => x.type === 'minute')!.value) / 60; };
+// Sydney midnight for a YYYY-MM-DD date, allowing for daylight saving.
+const wallFmt = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+const sydneyMidnight = (date: string) => {
+  const utc = Date.parse(date + 'T00:00:00Z');
+  const p = Object.fromEntries(wallFmt.formatToParts(utc).map(x => [x.type, x.value]));
+  return utc - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - utc);
+};
 const sydneyLabel = (iso: string) => new Intl.DateTimeFormat('en-AU', {timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit'}).format(Date.parse(iso));
 
 type Row = Reading & {meter_reading_id: string | null};
@@ -64,13 +71,15 @@ export async function weekNumbers(db: SupabaseClient, uid: string, end: number) 
     const v = [...days.values()].filter(x => x > 0);
     return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
   };
-  const goals = await goalsFor(db, uid, {from: start, to: end, series,
-    meals: ms.map(m => ({t: Date.parse(m.eaten_at), mealType: m.meal_type, walkedAfter: m.walkedAfter})),
+  // Goals use this week; challenges (up to 14 days) use their own window, so they get both weeks of meals and finger-pricks.
+  const walked = (t: number) => (workouts ?? []).some(w => { const s = Date.parse(w.start_at); return s >= t && s - t <= 3600e3; });
+  const goals = await goalsFor(db, uid, end, {from: start, to: end, series,
+    meals: ((meals ?? []) as {eaten_at: string; meal_type: string | null}[]).map(m => ({t: Date.parse(m.eaten_at), mealType: m.meal_type, walkedAfter: walked(Date.parse(m.eaten_at))})),
     days: [...new Set(acts.map(a => a.day))].map(day => {
       const rs = acts.filter(a => a.day === day), pick = (k: 'steps' | 'sleep_minutes') => (rs.find(a => a.source === 'health_connect' && a[k] != null) ?? rs.find(a => a[k] != null))?.[k] ?? null;
       return {day, steps: pick('steps'), sleepMinutes: pick('sleep_minutes')};
     }),
-    fingers: fingers.map(p => ({...p, marker: markAt.get(p.t) ?? null}))});
+    fingers: fingerpricks(rows).map(p => ({...p, marker: markAt.get(p.t) ?? null}))});
   const ws = ((workouts ?? []) as {start_at: string; end_at: string; workout_type: string}[]).filter(w => Date.parse(w.start_at) >= start && Date.parse(w.start_at) < end);
   return {
     week: {from: sydneyDay(start), to: sydneyDay(end - 1)},
@@ -120,8 +129,8 @@ const GOAL_TITLES: Record<string, string> = {walk_after_dinner: 'Walk after dinn
 const GLUCOSE_GOALS = new Set(['morning_glucose', 'after_meal_glucose']);
 
 /** Each goal with this week's progress, worked out by the same code as Insights. */
-async function goalsFor(db: SupabaseClient, uid: string, inp: Omit<Parameters<typeof goalProgress>[1], 'weight' | 'hba1c'>) {
-  const {data} = await db.from('goals').select('id, kind, target, unit, source, doctor_name, note, text, set_on, review_on').eq('user_id', uid).order('created_at');
+async function goalsFor(db: SupabaseClient, uid: string, now: number, inp: Omit<Parameters<typeof goalProgress>[1], 'weight' | 'hba1c'>) {
+  const {data} = await db.from('goals').select('id, kind, target, unit, source, doctor_name, note, text, set_on, review_on, ends_on').eq('user_id', uid).order('created_at');
   const goals = ((data ?? []) as Goal[]).map(g => ({...g, target: g.target == null ? null : Number(g.target)}));
   if (!goals.length) return [];
   const [{data: w}, {data: a1c}] = await Promise.all([
@@ -130,18 +139,21 @@ async function goalsFor(db: SupabaseClient, uid: string, inp: Omit<Parameters<ty
   ]);
   const weight = w?.[0] ? {kg: Number(w[0].weight_kg), at: sydneyDay(Date.parse(w[0].measured_at))} : null;
   const a1cUnit = (u: string | null) => (u?.includes('%') ? '%' : u?.toLowerCase().includes('mmol') ? 'mmol/mol' : null);
-  return goals.map(g => {
+  return goals.flatMap(g => {
     const r = ((a1c ?? []) as {value: number; unit: string | null; collected_on: string}[]).find(x => a1cUnit(x.unit) === g.unit);
-    const p = goalProgress(g, {...inp, weight, hba1c: r ? {value: Number(r.value), unit: r.unit, on: r.collected_on} : null}, sydneyHour, sydneyDay);
+    const w = challengeWindow(g, now, sydneyMidnight);
+    if (w?.finished && now - w.to > 7 * DAY) return []; // challenges that ended over a week ago
+    const p = goalProgress(g, {...inp, ...(w ? {from: w.from, to: w.to} : {}), weight, hba1c: r ? {value: Number(r.value), unit: r.unit, on: r.collected_on} : null}, sydneyHour, sydneyDay);
     const glucose = GLUCOSE_GOALS.has(g.kind);
-    return {
-      goal: GOAL_TITLES[g.kind], ...(g.kind === 'custom' ? {in_their_words: g.text} : glucose ? {target_mmol: g.target} : {target: g.target, unit: g.unit ?? undefined}),
+    return [{
+      goal: w ? `Challenge: ${GOAL_TITLES[g.kind]}` : GOAL_TITLES[g.kind],
+      challenge: w ? {day: w.day, of_days: w.days, ends_on: g.ends_on, finished: w.finished} : undefined, ...(g.kind === 'custom' ? {in_their_words: g.text} : glucose ? {target_mmol: g.target} : {target: g.target, unit: g.unit ?? undefined}),
       set_by: g.source === 'doctor' ? `their doctor${g.doctor_name ? ` (${g.doctor_name})` : ''}` : 'themselves',
       note: g.note ?? undefined, next_check: g.review_on ?? undefined,
-      this_week: g.kind === 'custom' ? undefined : {
+      [w ? 'so_far' : 'this_week']: g.kind === 'custom' ? undefined : {
         met: p.met, out_of: p.of, based_on: p.basis ?? undefined,
         ...(glucose ? {average_mmol: p.value} : g.kind === 'sleep' ? {average_sleep_minutes: p.value} : g.kind === 'steps' ? {average_steps: p.value} : g.kind === 'hba1c' || g.kind === 'weight' ? {latest: p.value, latest_on: p.at} : {}),
       },
-    };
+    }];
   });
 }

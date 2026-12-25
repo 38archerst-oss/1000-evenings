@@ -5,7 +5,7 @@
  * same as the coach and the weekly report.
  */
 import {supabase} from './supabase';
-import type {Goal, GoalKind, GoalProgress} from './glucoseMetrics';
+import type {ChallengeWindow, Goal, GoalKind, GoalProgress} from './glucoseMetrics';
 import {fmtLevel} from './units';
 import type {Unit} from './meter';
 import {PREVIEW} from './previewData';
@@ -41,6 +41,17 @@ export const GOAL_DEFS: GoalDef[] = [
 ];
 export const defOf = (k: GoalKind) => GOAL_DEFS.find(d => d.kind === k)!;
 
+/** Short challenges: a habit goal with an end date. Only kinds that count nights or mornings. */
+export type ChallengeDef = {id: string; kind: GoalKind; target: number; days: number; title: string; help: string};
+export const CHALLENGES: ChallengeDef[] = [
+  {id: 'walk7', kind: 'walk_after_dinner', target: 5, days: 7, title: 'Walk after dinner on 5 of the next 7 nights', help: 'Even 10 minutes counts. Your phone or watch logs the walk.'},
+  {id: 'walk14', kind: 'walk_after_dinner', target: 10, days: 14, title: 'Walk after dinner on 10 of the next 14 nights', help: 'Two weeks is long enough to see the difference on your curves.'},
+  {id: 'dinners7', kind: 'log_dinners', target: 7, days: 7, title: 'Log every dinner for a week', help: 'A photo of your plate each night, so your rises can be compared.'},
+  {id: 'pricks7', kind: 'morning_pricks', target: 5, days: 7, title: 'A morning finger-prick on 5 of the next 7 days', help: 'Before breakfast, so your mornings can be compared.'},
+];
+const NOUN: Partial<Record<GoalKind, string>> = {walk_after_dinner: 'nights walked after dinner', log_dinners: 'dinners logged', morning_pricks: 'morning finger-pricks'};
+export const isChallenge = (g: Pick<Goal, 'ends_on'>) => !!g.ends_on;
+
 /** Limits for glucose targets (stored in mmol/L) and HbA1c, so a typo doesn't become a goal. */
 export const GLUCOSE_LIMITS = {min: 3.9, max: 15};
 export const HBA1C_LIMITS: Record<string, {min: number; max: number; step: number}> = {'%': {min: 4, max: 12, step: 0.1}, 'mmol/mol': {min: 20, max: 110, step: 1}};
@@ -55,25 +66,26 @@ let previewGoals: Goal[] = [
 
 export async function loadGoals(uid: string): Promise<Goal[]> {
   if (PREVIEW) return [...previewGoals];
-  const {data, error} = await supabase.from('goals').select('id, kind, target, unit, source, doctor_name, note, text, set_on, review_on')
+  const {data, error} = await supabase.from('goals').select('id, kind, target, unit, source, doctor_name, note, text, set_on, review_on, ends_on')
     .eq('user_id', uid).order('created_at');
   if (error) throw new Error(error.message);
   const order = (g: Goal) => GOAL_DEFS.findIndex(d => d.kind === g.kind);
   return ((data as Goal[]) ?? []).map(g => ({...g, target: g.target == null ? null : Number(g.target)})).sort((a, b) => order(a) - order(b));
 }
 
-export type GoalDraft = Omit<Goal, 'id' | 'set_on'> & {id?: string};
+export type GoalDraft = Omit<Goal, 'id' | 'set_on'> & {id?: string; set_on?: string};
 
 export async function saveGoal(uid: string, d: GoalDraft) {
   if (PREVIEW) {
-    if (!d.id && d.kind !== 'custom' && previewGoals.some(g => g.kind === d.kind)) throw new Error('You already have that goal. Tap it to change it.');
+    if (!d.id && d.kind !== 'custom' && !d.ends_on && previewGoals.some(g => g.kind === d.kind && !g.ends_on)) throw new Error('You already have that goal. Tap it to change it.');
     const g = {...d, id: d.id ?? crypto.randomUUID(), set_on: new Date().toLocaleDateString('en-CA')} as Goal;
     previewGoals = d.id ? previewGoals.map(x => (x.id === d.id ? g : x)) : [...previewGoals, g];
     return;
   }
   const row = {kind: d.kind, target: d.kind === 'custom' ? null : d.target, unit: d.unit, source: d.source,
     doctor_name: d.source === 'doctor' ? d.doctor_name?.trim().slice(0, 80) || null : null, note: d.note?.trim().slice(0, 500) || null,
-    text: d.kind === 'custom' ? d.text?.trim().slice(0, 200) || null : null, review_on: d.review_on || null, updated_at: new Date().toISOString()};
+    text: d.kind === 'custom' ? d.text?.trim().slice(0, 200) || null : null, review_on: d.review_on || null, updated_at: new Date().toISOString(),
+    ...(d.ends_on ? {ends_on: d.ends_on, set_on: d.set_on ?? new Date().toLocaleDateString('en-CA')} : {})};
   const {error} = d.id
     ? await supabase.from('goals').update(row).eq('id', d.id)
     : await supabase.from('goals').insert({...row, user_id: uid});
@@ -86,6 +98,17 @@ export async function deleteGoal(id: string) {
   if (error) throw new Error(`The goal could not be removed: ${error.message}`);
 }
 
+/** A challenge's title on lists: "Challenge: walk after dinner". */
+export const challengeTitle = (g: Goal) => `Challenge: ${defOf(g.kind).title.toLowerCase()}`;
+
+/** Where a challenge stands: "Day 3 of 7. 2 of 5 nights walked after dinner so far." */
+export function challengeText(g: Goal, p: GoalProgress, w: ChallengeWindow): {line: string; figure: string} {
+  const met = p.met ?? 0, target = g.target ?? 0, noun = NOUN[g.kind] ?? '';
+  if (w.finished) return {line: met >= target ? `Finished ${shortDate(g.ends_on!)}: ${met} ${noun}. You did it.` : `Finished ${shortDate(g.ends_on!)}: ${met} of ${target} ${noun}.`, figure: `${met} of ${target}`};
+  const left = Math.max(0, target - met);
+  return {line: `Day ${w.day} of ${w.days}. ${met} of ${target} ${noun} so far${left ? `, ${left} to go` : ', target reached'}.`, figure: `${met} of ${target}`};
+}
+
 const hm = (min: number) => `${Math.floor(min / 60)} h ${Math.round(min % 60)} min`;
 const shortDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});
 
@@ -95,6 +118,7 @@ export const setBy = (g: Goal) => (g.source === 'doctor' ? `Your doctor's goal${
 /** The target in words: "5 nights a week", "7,000 steps a day", "6.5 mmol/L or under". */
 export function targetText(g: Goal, unit: Unit): string {
   const t = g.target;
+  if (g.ends_on && t != null) return `${t} ${NOUN[g.kind] ?? ''} by ${shortDate(g.ends_on)}`;
   if (g.kind === 'custom' || t == null) return g.text ?? '';
   switch (g.kind) {
     case 'steps': return `${t.toLocaleString('en-AU')} steps a day`;

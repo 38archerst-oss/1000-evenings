@@ -278,6 +278,8 @@ export type GoalKind = 'walk_after_dinner' | 'steps' | 'sleep' | 'morning_pricks
 export type Goal = {
   id: string; kind: GoalKind; target: number | null; unit: string | null; source: 'me' | 'doctor'; doctor_name: string | null;
   note: string | null; text: string | null; set_on: string; review_on: string | null;
+  /** Set for a challenge: the last day (inclusive). Progress then counts from set_on to ends_on. */
+  ends_on?: string | null;
 };
 export type GoalInputs = {
   /** The week: from (inclusive) to (exclusive), epoch ms. */
@@ -296,6 +298,20 @@ export type GoalInputs = {
  * value: the week's average (steps, sleep minutes, mmol/L) or the latest result (HbA1c, kg). basis: where it came from.
  */
 export type GoalProgress = {met: number | null; of: number | null; value: number | null; at: string | null; basis: 'finger-pricks' | 'sensor' | null};
+
+export type ChallengeWindow = {from: number; to: number; days: number; day: number; finished: boolean};
+
+/**
+ * A challenge's window: from midnight on set_on to the end of ends_on (midnightOf gives local midnight for a YYYY-MM-DD
+ * date), cut off at now. day is today's day number (1-based); finished once the last day is over. Null for ongoing goals.
+ */
+export function challengeWindow(g: Goal, now: number, midnightOf: (day: string) => number): ChallengeWindow | null {
+  if (!g.ends_on) return null;
+  const from = midnightOf(g.set_on), end = midnightOf(g.ends_on) + DAY_MS;
+  const days = Math.round((end - from) / DAY_MS);
+  return {from, to: Math.min(now, end), days, day: Math.min(days, Math.max(1, Math.ceil((now - from) / DAY_MS))), finished: now >= end};
+}
+const DAY_MS = 864e5;
 
 /** A dinner: tagged dinner, or untagged and eaten 5 to 10 pm. */
 export const isDinner = (m: {t: number; mealType: string | null}, hourOf: (t: number) => number) =>

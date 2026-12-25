@@ -15,6 +15,8 @@
     "@astryxdesign/cli": "^0.7.33",
     "@astryxdesign/core": "^0.7.33",
     "@astryxdesign/theme-neutral": "^0.7.33",
+    "@capacitor-community/speech-recognition": "^9.0.0",
+    "@capacitor-mlkit/barcode-scanning": "^9.0.0",
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
     "@capacitor/browser": "^9.0.3",

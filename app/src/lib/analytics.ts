@@ -33,7 +33,7 @@ export function initAnalytics() {
 type Props = {tab?: string; ok?: boolean; with_photo?: boolean; edited?: boolean; source?: string; count?: number};
 
 export type Event =
-  | 'screen_viewed' | 'meal_photo_taken' | 'meal_estimated' | 'meal_saved' | 'fingerprick_saved' | 'fingerprick_edited' | 'coach_starter_used' | 'report_read' | 'body_saved' | 'labs_saved' | 'coach_followup_used' | 'fingerprick_deleted' | 'goal_saved' | 'goal_removed' | 'coach_note_saved' | 'coach_note_removed'
+  | 'screen_viewed' | 'meal_photo_taken' | 'meal_estimated' | 'meal_saved' | 'fingerprick_saved' | 'fingerprick_edited' | 'coach_starter_used' | 'report_read' | 'body_saved' | 'labs_saved' | 'coach_followup_used' | 'fingerprick_deleted' | 'goal_saved' | 'goal_removed' | 'coach_note_saved' | 'coach_note_removed' | 'meal_repeated' | 'meal_spoken' | 'barcode_scanned' | 'challenge_started'
   | 'coach_message_sent' | 'coach_cleared' | 'insights_meal_opened' | 'health_connect_synced' | 'dexcom_connect_started'
   | 'clarity_imported' | 'fit_imported' | 'family_invite_created' | 'family_invite_accepted' | 'family_view_switched' | 'appearance_changed' | 'feedback_sent' | 'reminders_changed' | 'reminder_opened' | 'setup_step_skipped' | 'setup_hidden' | 'coach_report_filed' | 'insights_compare' | 'insights_compare_opened' | 'insights_food_opened';
 

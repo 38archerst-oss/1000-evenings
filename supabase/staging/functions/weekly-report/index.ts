@@ -18,7 +18,7 @@ const SYSTEM = `You write a short weekly note for a person using 1000 Evenings, 
 You are given this week's numbers, worked out by the app from their own CGM readings, logged meals, steps and sleep, plus last week's for comparison.
 
 Write:
-- summary: 3 to 5 short sentences, under 100 words, in plain, warm Australian English. If they have goals, open with how the week went against them (one sentence, counts as given in this_week, for example "You walked after 4 of the 5 dinners you aimed for."). Then say what went well, then the meals that rose most, then anything notable about walks, steps or sleep, then finger-pricks if there were any. Use only numbers given to you, rounded as given, in their unit (glucose_unit: mmol/L or mg/dL; never convert). Write thousands with a comma (4,596 steps).
+- summary: 3 to 5 short sentences, under 100 words, in plain, warm Australian English. If they have goals, open with how the week went against them (one sentence, counts as given in this_week, for example "You walked after 4 of the 5 dinners you aimed for."). For a challenge (goal name starts with "Challenge:"), use so_far and say how many days are left, or that it's finished. Then say what went well, then the meals that rose most, then anything notable about walks, steps or sleep, then finger-pricks if there were any. Use only numbers given to you, rounded as given, in their unit (glucose_unit: mmol/L or mg/dL; never convert). Write thousands with a comma (4,596 steps).
 - focus: one small, specific thing to try next week, under 25 words, built from their own data, and tied to one of their habit goals when they have one (for example a walk after the dinner that rose most, dhal or vegetables before the rice, or a swap they already eat on other days). Start with a verb. Do not start with "Try".
 
 Finger-pricks (finger_pricks) are kept apart from the sensor (CGM). If there were any, add one sentence:
@@ -65,7 +65,7 @@ async function reportFor(db: SupabaseClient, client: Anthropic, uid: string, end
     ok = true;
     return {week: numbers.week, summary: out.summary};
   } finally {
-    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v4', ok,
+    await db.from('ai_calls').insert({user_id: uid, kind: 'weekly_report', model: MODEL, prompt_version: 'weekly-v5', ok,
       input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null, cache_read_tokens: usage.cache_read_input_tokens ?? null});
   }
 }

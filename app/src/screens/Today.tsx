@@ -14,6 +14,8 @@ import {supabase} from '../lib/supabase';
 import {useUnits} from '../lib/units';
 import {localDay} from '../lib/healthSync';
 import {PREVIEW, sampleDay, sampleMeals, sampleReadings, sampleWorkouts} from '../lib/previewData';
+import {dailyInsight, type DailyInsight} from '../lib/dailyInsight';
+import {mealHistory} from '../lib/repeatMeals';
 
 type Reading = {measured_at: string; mmol: number; source: string};
 type Day = {day: string; steps: number | null; active_kcal: number | null; resting_hr: number | null; sleep_minutes: number | null};
@@ -26,6 +28,11 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {
   const [today, setToday] = useState<Day | null>(null);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [meals, setMeals] = useState<Meal[]>([]);
+  const [insight, setInsight] = useState<DailyInsight | null>(null);
+  useEffect(() => {
+    if (viewingOther) { setInsight(null); return; }
+    mealHistory(uid, refreshKey > 0).then(d => setInsight(dailyInsight(d, u)), () => setInsight(null));
+  }, [uid, viewingOther, refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = useCallback(async () => {
     if (PREVIEW && !viewingOther) { const r = sampleReadings(); setReadings(r); setToday(sampleDay); setWorkouts(sampleWorkouts); setMeals(sampleMeals(r)); return; }
@@ -71,6 +78,16 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {
       {!viewingOther && onGo && <SetupChecklist uid={uid} onGo={onGo} refreshKey={refreshKey} />}
 
       <GlucoseDial readings={readings} series={cgm} fingers={fingers} meals={meals} responses={responses} />
+
+      {insight && (
+        <Card padding={4}>
+          <VStack gap={1}>
+            <Text weight="semibold">{insight.title}</Text>
+            <Text>{insight.text}</Text>
+            {insight.kind !== 'tip' && <Text type="supporting">From your own numbers.</Text>}
+          </VStack>
+        </Card>
+      )}
 
       {fingers.length > 0 && <FingerChecks fingers={fingers} checks={checks} hasSensor={cgm.length > 0} />}
 

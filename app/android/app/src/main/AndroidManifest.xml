@@ -41,11 +41,23 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- Barcode scanning for packaged foods: Google's scanner module downloads on install (no camera permission needed). -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />
     </application>
+
+    <!-- "Say your meal": the phone's own speech recogniser. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- "Say your meal": the microphone, only while the person is speaking a meal. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Health Connect: read data from before the app was first given permission (Android 14+, newer Health Connect) -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
 </manifest>

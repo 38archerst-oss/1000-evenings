@@ -9,10 +9,22 @@ export type Estimate = {
   confidence: 'low' | 'medium' | 'high';
 };
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
-export type EditItem = {name: string; grams: number | null};
+/** A food on the plate. Packaged foods from a barcode also carry their carbs per 100 g, so their carbs follow the grams. */
+export type EditItem = {name: string; grams: number | null; carbs_per_100g?: number | null; barcode?: string | null};
 
 export async function analyseMeal(paths: string[], note: string): Promise<{estimate: Estimate; prompt_version: string; model: string}> {
   const {data, error} = await supabase.functions.invoke('analyse-meal', {body: {paths, note}});
+  if (error) {
+    let message = error.message;
+    try { message = (await (error as {context?: Response}).context?.json())?.error ?? message; } catch { /* not JSON */ }
+    throw new Error(message);
+  }
+  return data;
+}
+
+/** Estimates a meal from a description ("two roti, dhal and curd"), said aloud or typed. No photo. */
+export async function analyseMealText(description: string): Promise<{estimate: Estimate; prompt_version: string; model: string}> {
+  const {data, error} = await supabase.functions.invoke('analyse-meal', {body: {description}});
   if (error) {
     let message = error.message;
     try { message = (await (error as {context?: Response}).context?.json())?.error ?? message; } catch { /* not JSON */ }
@@ -50,11 +62,13 @@ export type SaveMeal = {
 };
 
 export async function saveMeal(m: SaveMeal) {
-  const totals = m.estimate ? scaleTotals(m.estimate, m.items) : null;
+  // Barcode foods have their own carbs; the AI's totals are scaled over the other foods only.
+  const totals = m.estimate ? scaleTotals(m.estimate, m.items.filter(i => i.carbs_per_100g == null)) : null;
   const {error} = await supabase.from('meals').upsert({
     id: m.id, user_id: m.uid, eaten_at: m.eatenAt.toISOString(), meal_type: m.mealType,
     photo_paths: m.photoPaths, notes: m.note || null,
-    items: m.items.filter(i => i.name.trim()).map(i => ({name: i.name.trim(), grams: i.grams})),
+    items: m.items.filter(i => i.name.trim()).map(i => ({name: i.name.trim(), grams: i.grams,
+      ...(i.carbs_per_100g != null ? {carbs_per_100g: i.carbs_per_100g} : {}), ...(i.barcode ? {barcode: i.barcode} : {})})),
     ai_estimate: m.estimate ? {...m.estimate, model: m.model} : null, prompt_version: m.promptVersion ?? null,
     kcal: totals?.kcal ?? null, carbs_g: m.carbs_g ?? totals?.carbs_g ?? null, sugar_g: totals?.sugar_g ?? null,
     fibre_g: totals?.fibre_g ?? null, protein_g: totals?.protein_g ?? null, fat_g: totals?.fat_g ?? null,

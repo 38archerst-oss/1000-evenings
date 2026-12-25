@@ -10,8 +10,8 @@ import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {goalProgress, type GoalInputs} from '../../lib/glucoseMetrics';
-import {defOf, loadGoals, progressText, setBy, targetText, type Goal} from '../../lib/goals';
+import {challengeWindow, goalProgress, type GoalInputs} from '../../lib/glucoseMetrics';
+import {challengeText, challengeTitle, defOf, loadGoals, progressText, setBy, targetText, type Goal} from '../../lib/goals';
 import {loadBody, loadLabs, type BodyRow, type LabResultRow} from '../../lib/health';
 import {PREVIEW, sampleBody, sampleLabs} from '../../lib/previewData';
 import type {Insights} from '../../lib/insightsData';
@@ -50,11 +50,16 @@ export function GoalsSection({uid, data, refreshKey}: {uid: string; data: Insigh
   }, [data, body]);
 
   if (!goals) return null;
-  const rows = goals.map(g => {
+  const midnight = (day: string) => new Date(`${day}T00:00:00`).getTime();
+  const rows = goals.flatMap(g => {
     // HbA1c is only placed beside a target in the same unit.
     const a1c = labs.find(r => r.test_key === 'hba1c' && r.value != null && a1cUnit(r.unit) === g.unit);
-    const p = goalProgress(g, {...inputs, hba1c: a1c ? {value: a1c.value!, unit: a1c.unit, on: a1c.collected_on} : null}, hourOfLocal, dayOfLocal);
-    return {g, ...progressText(g, p, unit)};
+    const w = challengeWindow(g, inputs.to, midnight);
+    // Finished challenges stay for a week, then drop off the list (they're still on Me).
+    if (w?.finished && inputs.to - w.to > 7 * DAY) return [];
+    const inp = {...inputs, ...(w ? {from: w.from, to: w.to} : {}), hba1c: a1c ? {value: a1c.value!, unit: a1c.unit, on: a1c.collected_on} : null};
+    const p = goalProgress(g, inp, hourOfLocal, dayOfLocal);
+    return [{g, ...(w ? challengeText(g, p, w) : progressText(g, p, unit))}];
   });
 
   return (
@@ -66,8 +71,8 @@ export function GoalsSection({uid, data, refreshKey}: {uid: string; data: Insigh
       {rows.length > 0 && (
         <List edge="outset">
           {rows.map(({g, line, figure}) => (
-            <ListItem key={g.id} label={g.kind === 'custom' ? g.text ?? '' : `${defOf(g.kind).title}: ${targetText(g, unit)}`}
-              description={g.kind === 'custom' ? [setBy(g), g.note].filter(Boolean).join('. ') : `${line}${line.endsWith('.') ? '' : '.'} ${setBy(g)}.`}
+            <ListItem key={g.id} label={g.kind === 'custom' ? g.text ?? '' : g.ends_on ? challengeTitle(g) : `${defOf(g.kind).title}: ${targetText(g, unit)}`}
+              description={g.kind === 'custom' ? [setBy(g), g.note].filter(Boolean).join('. ') : g.ends_on ? line : `${line}${line.endsWith('.') ? '' : '.'} ${setBy(g)}.`}
               endContent={figure ? <Text type="code">{figure}</Text> : undefined} onClick={() => setOpen(true)} />
           ))}
         </List>

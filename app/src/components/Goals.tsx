@@ -18,7 +18,7 @@ import type {ISODateString} from '@astryxdesign/core/Calendar';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {deleteGoal, defOf, GLUCOSE_LIMITS, GOAL_DEFS, HBA1C_LIMITS, loadGoals, saveGoal, setBy, targetText, type Goal, type GoalDraft, type GoalKind} from '../lib/goals';
+import {CHALLENGES, challengeTitle, deleteGoal, defOf, GLUCOSE_LIMITS, GOAL_DEFS, HBA1C_LIMITS, loadGoals, saveGoal, setBy, targetText, type ChallengeDef, type Goal, type GoalDraft, type GoalKind} from '../lib/goals';
 import {useUnits} from '../lib/units';
 import {MGDL_PER_MMOL} from '../lib/meter';
 import {track} from '../lib/analytics';
@@ -32,7 +32,9 @@ export function GoalsSetup({uid, onChanged, compact = false}: {uid: string; onCh
   const load = useCallback(() => loadGoals(uid).then(setGoals, () => setGoals([])), [uid]);
   useEffect(() => { load(); }, [load]);
   const done = (text: string) => { setEditing(null); setNote(text); load(); onChanged?.(); };
-  const have = new Set((goals ?? []).filter(g => g.kind !== 'custom').map(g => g.kind));
+  const have = new Set((goals ?? []).filter(g => g.kind !== 'custom' && !g.ends_on).map(g => g.kind));
+  const today = new Date().toLocaleDateString('en-CA');
+  const running = new Set((goals ?? []).filter(g => g.ends_on && g.ends_on >= today).map(g => g.kind));
 
   return (
     <VStack gap={3}>
@@ -46,7 +48,7 @@ export function GoalsSetup({uid, onChanged, compact = false}: {uid: string; onCh
       {goals && goals.length > 0 && (
         <List edge="outset">
           {goals.map(g => (
-            <ListItem key={g.id} label={g.kind === 'custom' ? g.text ?? '' : `${defOf(g.kind).title}: ${targetText(g, unit)}`}
+            <ListItem key={g.id} label={g.kind === 'custom' ? g.text ?? '' : g.ends_on ? `${challengeTitle(g)}: ${targetText(g, unit)}` : `${defOf(g.kind).title}: ${targetText(g, unit)}`}
               description={[setBy(g), g.note].filter(Boolean).join('. ')}
               onClick={() => { setNote(null); setEditing({...g}); }} />
           ))}
@@ -56,7 +58,7 @@ export function GoalsSetup({uid, onChanged, compact = false}: {uid: string; onCh
       <HStack><Button label={goals?.length ? 'Add another goal' : 'Set a goal'} clickAction={() => { setNote(null); setEditing('pick'); }} /></HStack>
 
       <BottomSheet isOpen={editing != null} onOpenChange={o => !o && setEditing(null)} label="Goal" purpose="form" padding={4} height="tall">
-        {editing === 'pick' && <Picker have={have} onPick={k => setEditing(blank(k))} onClose={() => setEditing(null)} />}
+        {editing === 'pick' && <Picker have={have} running={running} onPick={k => setEditing(blank(k))} onChallenge={c => setEditing(challengeDraft(c))} onClose={() => setEditing(null)} />}
         {editing && editing !== 'pick' && <GoalForm uid={uid} initial={editing} onDone={done} onClose={() => setEditing(null)} />}
       </BottomSheet>
     </VStack>
@@ -69,7 +71,12 @@ function blank(kind: GoalKind): GoalDraft {
     source: d.group === 'number' ? 'doctor' : 'me', doctor_name: null, note: null, text: null, review_on: null};
 }
 
-function Picker({have, onPick, onClose}: {have: Set<GoalKind>; onPick: (k: GoalKind) => void; onClose: () => void}) {
+function challengeDraft(c: ChallengeDef): GoalDraft {
+  const start = new Date(), end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + c.days - 1);
+  return {...blank(c.kind), target: c.target, source: 'me', set_on: start.toLocaleDateString('en-CA'), ends_on: end.toLocaleDateString('en-CA'), note: null};
+}
+
+function Picker({have, running, onPick, onChallenge, onClose}: {have: Set<GoalKind>; running: Set<GoalKind>; onPick: (k: GoalKind) => void; onChallenge: (c: ChallengeDef) => void; onClose: () => void}) {
   const group = (g: 'habit' | 'number' | 'own', title: string, sub: string) => (
     <VStack gap={1}>
       <Text weight="semibold">{title}</Text>
@@ -85,6 +92,16 @@ function Picker({have, onPick, onClose}: {have: Set<GoalKind>; onPick: (k: GoalK
   return (
     <VStack gap={4}>
       <HStack justify="between" vAlign="center"><Heading level={2}>Add a goal</Heading><Button variant="ghost" label="Close" clickAction={onClose} /></HStack>
+      <VStack gap={1}>
+        <Text weight="semibold">Challenges</Text>
+        <Text type="supporting">A short push of 1 or 2 weeks, starting today. Good for trying a habit and seeing it on your curves.</Text>
+        <List edge="outset">
+          {CHALLENGES.map(c => (
+            <ListItem key={c.id} label={c.title} description={running.has(c.kind) ? 'A challenge like this is already running' : c.help}
+              isDisabled={running.has(c.kind)} onClick={() => onChallenge(c)} />
+          ))}
+        </List>
+      </VStack>
       {group('habit', 'Habits', 'Small things to do most days. Each starts with a suggestion you can change.')}
       {group('number', 'A number from your doctor', 'Type in the target your doctor gave you, or one you chose. The app doesn\'t suggest these.')}
       {group('own', 'In your own words', 'Advice from your doctor, or anything else you want to keep in mind.')}
@@ -131,6 +148,27 @@ function GoalForm({uid, initial, onDone, onClose}: {uid: string; initial: GoalDr
     try { await deleteGoal(d.id!); track('goal_removed', {source: d.kind}); onDone('Goal removed.'); }
     catch (e) { setError(e instanceof Error ? e.message : String(e)); setBusy(null); }
   };
+
+  if (d.ends_on) {
+    const days = Math.round((Date.parse(`${d.ends_on}T12:00:00`) - Date.parse(`${d.set_on ?? new Date().toLocaleDateString('en-CA')}T12:00:00`)) / 864e5) + 1;
+    return (
+      <VStack gap={4}>
+        <HStack justify="between" vAlign="center"><Heading level={2}>{d.id ? 'Your challenge' : 'Start a challenge'}</Heading><Button variant="ghost" label="Close" clickAction={onClose} /></HStack>
+        {error && <Banner status="error" title={error} />}
+        <Text weight="semibold">{defOf(d.kind).title}: {d.target} in {days} days</Text>
+        <Text type="supporting">{d.id ? `Runs until ${new Date(`${d.ends_on}T12:00:00`).toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'})}. Progress shows on Insights under Your goals.` : `Starts today and ends ${new Date(`${d.ends_on}T12:00:00`).toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'})}. Progress shows on Insights, and the coach will cheer you on.`}</Text>
+        <HStack gap={2} wrap="wrap">
+          {!d.id && <Button variant="primary" label="Start challenge" isLoading={busy === 'save'} clickAction={async () => {
+            setBusy('save'); setError(null);
+            try { await saveGoal(uid, d); track('challenge_started', {source: d.kind, count: days}); onDone('Challenge started. Good luck.'); }
+            catch (e) { setError(e instanceof Error ? e.message : String(e)); setBusy(null); }
+          }} />}
+          {d.id && !confirmRemove && <Button variant="ghost" label="Remove challenge" clickAction={() => setConfirmRemove(true)} />}
+          {confirmRemove && <Button variant="destructive" label="Remove for good" isLoading={busy === 'remove'} clickAction={remove} />}
+        </HStack>
+      </VStack>
+    );
+  }
 
   return (
     <VStack gap={4}>
