@@ -25,6 +25,7 @@ import {ComparePanel} from '../components/insights/ComparePanel';
 import {ActivitySection, FingerPrickSection} from '../components/insights/FingerPricks';
 import {BodyAndBlood} from '../components/insights/BodyAndBlood';
 import {GoalsSection} from '../components/insights/GoalsSection';
+import {Discoveries} from '../components/insights/Discoveries';
 
 type Report = {id?: number; week_start: string; summary: string; focus: string | null; created_at: string};
 type Days = 7 | 14 | 28;
@@ -112,6 +113,8 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
       )}
 
       {!viewingOther && <GoalsSection uid={uid} data={data} refreshKey={refreshKey} />}
+
+      {!viewingOther && <Discoveries data={data} />}
 
       <VStack gap={2}>
         <SegmentedControl label="Period" value={String(days)} onChange={v => pick(Number(v) as Days)} layout="fill">

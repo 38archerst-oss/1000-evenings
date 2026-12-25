@@ -16,6 +16,7 @@ import {localDay} from '../lib/healthSync';
 import {PREVIEW, sampleDay, sampleMeals, sampleReadings, sampleWorkouts} from '../lib/previewData';
 import {dailyInsight, type DailyInsight} from '../lib/dailyInsight';
 import {mealHistory} from '../lib/repeatMeals';
+import {EveningsPath} from '../components/EveningsPath';
 
 type Reading = {measured_at: string; mmol: number; source: string};
 type Day = {day: string; steps: number | null; active_kcal: number | null; resting_hr: number | null; sleep_minutes: number | null};
@@ -78,6 +79,8 @@ export function Today({name, uid, refreshKey = 0, viewingOther = false, onGo}: {
       {!viewingOther && onGo && <SetupChecklist uid={uid} onGo={onGo} refreshKey={refreshKey} />}
 
       <GlucoseDial readings={readings} series={cgm} fingers={fingers} meals={meals} responses={responses} />
+
+      {!viewingOther && <EveningsPath uid={uid} refreshKey={refreshKey} />}
 
       {insight && (
         <Card padding={4}>

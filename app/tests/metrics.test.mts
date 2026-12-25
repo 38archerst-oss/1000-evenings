@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {eveningDays, eveningStats, pathMessage} from '../src/lib/progress.ts';
 // Run: npm run test:metrics  (needs python3; compares with tools/cgm/analyse_meals.py, then checks the other helpers)
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync} from 'node:fs';
@@ -105,4 +106,12 @@ check(done.finished && done.day === 7 && done.to === Date.UTC(2026, 11, 27), 'ch
 check(challengeWindow(goal('steps', 7000), Date.now(), midUtc) === null, 'ongoing goals have no challenge window');
 const cp = goalProgress(ch, {...wk, from: cw.from, to: cw.to}, hourOfUtc, dayUtc);
 check(cp.met === 2 && cp.of === 5, 'challenge progress counts inside its own window');
+const evDays = eveningDays({meals: [{t: hr(19, 20), mealType: null}, {t: hr(8, 21), mealType: 'breakfast'}, {t: hr(13, 22), mealType: 'dinner'}],
+  walks: [{t: hr(18, 23)}, {t: hr(7, 24)}]}, hourOfUtc, dayUtc);
+check([...evDays].sort().join() === '2026-12-20,2026-12-22,2026-12-23', 'evenings: dinner (tagged or 5–10 pm) or a walk after 5 pm; breakfast and morning walks do not count');
+const many = new Set(Array.from({length: 30}, (_, i) => dayUtc(Date.UTC(2026, 10, 1) + i * 864e5)));
+const evs = eveningStats(many, Date.UTC(2026, 10, 30, 20), dayUtc);
+check(evs.total === 30 && evs.fresh === 30 && evs.reached.map(r => r.at).join() === '1,7,14,30' && evs.next?.at === 50 && evs.next.left === 20 && evs.last7 === 7, 'evenings: milestones, next milestone and the last 7');
+const later = eveningStats(many, Date.UTC(2026, 11, 20, 20), dayUtc);
+check(later.total === 30 && later.fresh === null && later.last7 === 0 && /20 more to reach 50/.test(pathMessage(later)), 'evenings: missed days never reduce the total, and the message never mentions them');
 process.exitCode = bad ? 1 : 0;
