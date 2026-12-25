@@ -20,6 +20,7 @@ import {capturePhoto, type Photo} from '../lib/photos';
 import {loadLabs, readReport, saveLabReport, uploadReportPhoto, TEST_NAMES, type LabDraft, type LabReportRow, type LabsRead} from '../lib/health';
 import {supabase} from '../lib/supabase';
 import {track} from '../lib/analytics';
+import {TapCue} from './TapCue';
 
 type Note = {status: 'error' | 'success' | 'info' | 'warning'; text: string};
 const MAX_PHOTOS = 8;
@@ -163,7 +164,8 @@ export function LabLog({uid, onSaved}: {uid: string; onSaved?: () => void}) {
             {reports.map(r => (
               <ListItem key={r.id} isSelected={confirmDelete === r.id} onClick={() => setConfirmDelete(confirmDelete === r.id ? null : r.id)}
                 label={new Date(`${r.collected_on}T12:00:00`).toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'})}
-                description={[r.lab, `${r.count} result${r.count === 1 ? '' : 's'}`, r.photo_paths.length && `${r.photo_paths.length} page${r.photo_paths.length === 1 ? '' : 's'}`].filter(Boolean).join(', ')} />
+                description={[r.lab, `${r.count} result${r.count === 1 ? '' : 's'}`, r.photo_paths.length && `${r.photo_paths.length} page${r.photo_paths.length === 1 ? '' : 's'}`].filter(Boolean).join(', ')}
+                endContent={<TapCue kind="expands" isOpen={confirmDelete === r.id} />} />
             ))}
           </List>
           {confirmDelete && (

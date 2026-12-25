@@ -18,6 +18,7 @@ import type {Insights} from '../../lib/insightsData';
 import {useUnits} from '../../lib/units';
 import {dayOfLocal, hourOfLocal} from './charts';
 import {GoalsSetup} from '../Goals';
+import {TapCue} from '../TapCue';
 
 const DAY = 864e5;
 const a1cUnit = (u: string | null) => (u?.includes('%') ? '%' : u?.toLowerCase().includes('mmol') ? 'mmol/mol' : null);
@@ -73,7 +74,7 @@ export function GoalsSection({uid, data, refreshKey}: {uid: string; data: Insigh
           {rows.map(({g, line, figure}) => (
             <ListItem key={g.id} label={g.kind === 'custom' ? g.text ?? '' : g.ends_on ? challengeTitle(g) : `${defOf(g.kind).title}: ${targetText(g, unit)}`}
               description={g.kind === 'custom' ? [setBy(g), g.note].filter(Boolean).join('. ') : g.ends_on ? line : `${line}${line.endsWith('.') ? '' : '.'} ${setBy(g)}.`}
-              endContent={figure ? <Text type="code">{figure}</Text> : undefined} onClick={() => setOpen(true)} />
+              endContent={<TapCue>{figure ? <Text type="code">{figure}</Text> : undefined}</TapCue>} onClick={() => setOpen(true)} />
           ))}
         </List>
       )}

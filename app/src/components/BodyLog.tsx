@@ -19,6 +19,7 @@ import {capturePhoto, type Photo} from '../lib/photos';
 import {loadBody, readReport, saveBody, uploadReportPhoto, type BodyDraft, type BodyRead, type BodyRow} from '../lib/health';
 import {supabase} from '../lib/supabase';
 import {track} from '../lib/analytics';
+import {TapCue} from './TapCue';
 
 type Note = {status: 'error' | 'success' | 'info' | 'warning'; text: string};
 const MAX_PHOTOS = 6;
@@ -152,7 +153,7 @@ export function BodyLog({uid, onSaved}: {uid: string; onSaved?: () => void}) {
               <ListItem key={r.id} isSelected={confirmDelete === r.id} onClick={() => setConfirmDelete(confirmDelete === r.id ? null : r.id)}
                 label={new Date(r.measured_at).toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'})}
                 description={[SOURCE[r.source], r.body_fat_pct != null && `${r.body_fat_pct}% fat`, r.visceral_fat_g != null && `visceral ${Math.round(r.visceral_fat_g)} g`].filter(Boolean).join(', ')}
-                endContent={<Text type="code">{r.weight_kg != null ? `${r.weight_kg} kg` : ''}</Text>} />
+                endContent={<TapCue kind="expands" isOpen={confirmDelete === r.id}><Text type="code">{r.weight_kg != null ? `${r.weight_kg} kg` : ''}</Text></TapCue>} />
             ))}
           </List>
           {confirmDelete && (

@@ -13,6 +13,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {deleteNote, loadNotes, NOTE_MAX, NOTES_MAX, saveNote, type CoachNote} from '../lib/coachNotes';
 import {track} from '../lib/analytics';
+import {TapCue} from './TapCue';
 
 export function CoachNotes({uid}: {uid: string}) {
   const [notes, setNotes] = useState<CoachNote[] | null>(null);
@@ -54,7 +55,7 @@ export function CoachNotes({uid}: {uid: string}) {
         <List edge="outset">
           {notes.map(n => (
             <ListItem key={n.id} label={n.text} isSelected={editing?.id === n.id}
-              description={n.source === 'coach' ? 'Saved by the coach when you said yes' : undefined}
+              description={n.source === 'coach' ? 'Saved by the coach when you said yes' : undefined} endContent={<TapCue />}
               onClick={() => { setNote(null); setConfirmRemove(false); setEditing({id: n.id, text: n.text}); }} />
           ))}
         </List>

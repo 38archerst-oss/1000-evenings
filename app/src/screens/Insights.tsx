@@ -26,6 +26,7 @@ import {ActivitySection, FingerPrickSection} from '../components/insights/Finger
 import {BodyAndBlood} from '../components/insights/BodyAndBlood';
 import {GoalsSection} from '../components/insights/GoalsSection';
 import {Discoveries} from '../components/insights/Discoveries';
+import {TapCue} from '../components/TapCue';
 
 type Report = {id?: number; week_start: string; summary: string; focus: string | null; created_at: string};
 type Days = 7 | 14 | 28;
@@ -198,7 +199,7 @@ export function Insights({uid, refreshKey = 0, viewingOther = false, name}: {uid
                 <ListItem key={m.id} isSelected={m.id === selected} startContent={<Petal size={22} />}
                   onClick={() => { if (m.id !== selected) track('insights_meal_opened'); setSelected(m.id === selected ? null : m.id); }}
                   label={mealTitle(m)} description={mealLine(m)}
-                  endContent={<Text type="code" size="lg">{m.response && !m.overlapped ? u.d(m.response.rise) : '–'}</Text>} />
+                  endContent={<TapCue kind="expands" isOpen={m.id === selected}><Text type="code" size="lg">{m.response && !m.overlapped ? u.d(m.response.rise) : '–'}</Text></TapCue>} />
               ))}
             </List>
             {data.meals.length > 5 && <HStack><Button variant="ghost" label={showAll ? 'Show fewer' : `Show all ${data.meals.length}`} clickAction={() => setShowAll(!showAll)} /></HStack>}

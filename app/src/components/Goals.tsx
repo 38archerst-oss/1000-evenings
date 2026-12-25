@@ -27,6 +27,7 @@ import {CHALLENGES, challengeTitle, deleteGoal, defOf, GLUCOSE_LIMITS, GOAL_DEFS
 import {useUnits} from '../lib/units';
 import {MGDL_PER_MMOL} from '../lib/meter';
 import {track} from '../lib/analytics';
+import {TapCue} from './TapCue';
 
 /** The goals list with add and change. `compact` drops the heading (used inside the Insights sheet). */
 export function GoalsSetup({uid, onChanged, compact = false}: {uid: string; onChanged?: () => void; compact?: boolean}) {
@@ -55,7 +56,7 @@ export function GoalsSetup({uid, onChanged, compact = false}: {uid: string; onCh
           {goals.map(g => (
             <ListItem key={g.id} label={g.kind === 'custom' ? g.text ?? '' : g.ends_on ? `${challengeTitle(g)}: ${targetText(g, unit)}` : `${defOf(g.kind).title}: ${targetText(g, unit)}`}
               description={[setBy(g), g.note].filter(Boolean).join('. ')}
-              onClick={() => { setNote(null); setEditing({...g}); }} />
+              endContent={<TapCue />} onClick={() => { setNote(null); setEditing({...g}); }} />
           ))}
         </List>
       )}

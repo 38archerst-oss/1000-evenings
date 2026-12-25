@@ -6,8 +6,7 @@ import {Button} from '@astryxdesign/core/Button';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Card} from '@astryxdesign/core/Card';
-import {Icon} from '@astryxdesign/core/Icon';
-import {ChevronRightIcon} from '@heroicons/react/24/outline';
+import {TapCue} from '../components/TapCue';
 import {ChatComposer, ChatMessage, ChatMessageBubble, ChatMessageList} from '@astryxdesign/core/Chat';
 import {supabase} from '../lib/supabase';
 import {track} from '../lib/analytics';
@@ -115,14 +114,14 @@ export function Coach({uid}: {uid: string}) {
           <Text color="secondary">Tap a question to ask it, or type your own below. The coach answers from your own numbers.</Text>
           <Card padding={1}>
             <List>
-              {startersFor(have).map(q => <ListItem key={q} label={<Text>{q}</Text>} endContent={<Icon icon={ChevronRightIcon} color="secondary" />}
+              {startersFor(have).map(q => <ListItem key={q} label={<Text>{q}</Text>} endContent={<TapCue />}
                 onClick={() => { track('coach_starter_used'); send(q); }} />)}
             </List>
           </Card>
           <Text weight="semibold">Help with the app</Text>
           <Card padding={1}>
             <List>
-              {helpFor(have).map(q => <ListItem key={q} label={<Text>{q}</Text>} endContent={<Icon icon={ChevronRightIcon} color="secondary" />}
+              {helpFor(have).map(q => <ListItem key={q} label={<Text>{q}</Text>} endContent={<TapCue />}
                 onClick={() => { track('coach_starter_used'); send(q); }} />)}
             </List>
           </Card>

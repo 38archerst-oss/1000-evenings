@@ -16,6 +16,7 @@ import {ComposedChart, Line, ReferenceArea, ResponsiveContainer, XAxis, YAxis} f
 import {groupTests, loadBody, loadLabs, rangeSide, rangeText, type BodyRow, type LabResultRow, type TestSeries} from '../../lib/health';
 import {PREVIEW, sampleBody, sampleLabs} from '../../lib/previewData';
 import {ChartCard, Stat} from './charts';
+import {TapCue} from '../TapCue';
 
 const fmtDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'});
 const signed = (x: number, digits = 1) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(digits)}`;
@@ -110,7 +111,7 @@ function BloodSection({tests}: {tests: TestSeries[]}) {
             <VStack key={t.key} gap={2}>
               <ListItem isSelected={open === t.key} onClick={() => setOpen(open === t.key ? null : t.key)} label={t.label}
                 description={side ? `${side === 'within' ? 'Within' : side === 'above' ? 'Above' : 'Below'} the lab's range${range ? ` (${range})` : ''}` : range ? `Lab's range ${range}` : fmtDate(r.collected_on)}
-                endContent={<Text type="code" size="lg">{valueText(r)}</Text>} />
+                endContent={<TapCue kind="expands" isOpen={open === t.key}><Text type="code" size="lg">{valueText(r)}</Text></TapCue>} />
               {open === t.key && <Card padding={3}><TestDetail series={t} /></Card>}
             </VStack>
           );

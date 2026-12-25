@@ -27,6 +27,7 @@ import {canScan, carbsFor, lookupBarcode, scanBarcode} from '../lib/barcode';
 import {canSpeak, listen} from '../lib/speech';
 import {useUnits} from '../lib/units';
 import {track} from '../lib/analytics';
+import {TapCue} from '../components/TapCue';
 
 type Note = {status: 'error' | 'success' | 'info' | 'warning'; text: string};
 type Slot = 'top' | 'side';
@@ -201,7 +202,7 @@ export function Log({uid, onSaved, openPanel = null, onPanelOpened}: {uid: strin
           </VStack>
           <List edge="outset">
             {steadiestMeals(groups).map(g => (
-              <ListItem key={g.key} label={g.label} startContent={<Petal size={22} />} onClick={() => repeat(g, 'steadiest')}
+              <ListItem key={g.key} label={g.label} startContent={<Petal size={22} />} endContent={<TapCue />} onClick={() => repeat(g, 'steadiest')}
                 description={`Usually rose ${u.d(g.medianRise!)} ${u.unit}, ${g.risenMeals} time${g.risenMeals === 1 ? '' : 's'} measured`} />
             ))}
           </List>
@@ -245,7 +246,7 @@ export function Log({uid, onSaved, openPanel = null, onPanelOpened}: {uid: strin
                   <Text weight="semibold">Log a meal again</Text>
                   <List edge="outset">
                     {recentMeals(groups, 4).map(g => (
-                      <ListItem key={g.key} label={g.label} startContent={<Icon icon={ArrowPathIcon} color="secondary" />} onClick={() => repeat(g, 'recent')}
+                      <ListItem key={g.key} label={g.label} startContent={<Icon icon={ArrowPathIcon} color="secondary" />} endContent={<TapCue />} onClick={() => repeat(g, 'recent')}
                         description={[g.mealType ? cap(g.mealType) : null, `last ${ago(g.lastAt)}`, g.medianRise != null ? `usually rose ${u.d(g.medianRise)}` : null].filter(Boolean).join(', ')} />
                     ))}
                   </List>

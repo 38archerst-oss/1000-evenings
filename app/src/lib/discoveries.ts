@@ -38,7 +38,7 @@ export function discoveries(data: Insights, f: Fmt): Discovery[] {
         text: `${starch} rose less when you had ${partner} with it: usually ${f.g(c.a.median!)} ${f.unit}, against ${f.g(c.b.median!)} without (${c.a.n} and ${c.b.n} meals).`});
     }
   }
-  out.push(...partners.sort((a, b) => a.gap - b.gap).slice(0, 2).map(({gap: _gap, ...d}) => d));
+  out.push(...partners.sort((a, b) => a.gap - b.gap).slice(0, 2).map(p => ({id: p.id, kind: p.kind, title: p.title, text: p.text})));
 
   // 2. Walking after meals.
   const walk = compareRises(rise(meals.filter(m => m.walkedAfter)), rise(meals.filter(m => !m.walkedAfter)));

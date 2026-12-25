@@ -21,6 +21,7 @@ import {capturePhoto, type Photo} from '../lib/photos';
 import {MARKERS, deleteMeterReading, editMeterReading, fromMmol, readMeterPhotos, saveMeterAverages, saveMeterReadings, toMmol, uploadMeterPhoto,
   type Draft, type MeterRead, type Unit} from '../lib/meter';
 import {track} from '../lib/analytics';
+import {TapCue} from './TapCue';
 
 type Note = {status: 'error' | 'success' | 'info' | 'warning'; text: string};
 type Saved = {id: string; measured_at: string; glucose_mmol: number | null; out_of_range: string | null; ketone_mmol: number | null;
@@ -314,7 +315,7 @@ export function MeterLog({uid, onSaved}: {uid: string; onSaved?: () => void}) {
                 description={[MARKERS.find(m => m.value === r.meal_marker)?.label, r.ketone_mmol != null && `ketones ${r.ketone_mmol} mmol/L`,
                   r.is_control_solution && 'control solution', r.photo_paths.length && `${r.photo_paths.length} photo${r.photo_paths.length === 1 ? '' : 's'}`, r.edited_at && 'edited']
                   .filter(Boolean).join(', ') || undefined}
-                endContent={<Text hasTabularNumbers>{r.out_of_range ?? show(r.glucose_mmol)}</Text>} />
+                endContent={<TapCue kind="expands" isOpen={editing?.id === r.id}><Text hasTabularNumbers>{r.out_of_range ?? show(r.glucose_mmol)}</Text></TapCue>} />
             ))}
           </List>
           {editing && (
